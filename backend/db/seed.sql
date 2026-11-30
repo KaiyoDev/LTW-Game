@@ -74,7 +74,8 @@ INSERT INTO DO_VAT (ma_do_vat, ma_phong, ten_do_vat, vi_tri_x, vi_tri_y) VALUES
 (9, 12, 'Bang gio xe chay', 200, 150),
 (10, 16, 'Ket sat nha thuoc', 350, 200),
 (11, 14, 'Lo thuoc khong nhan', 420, 300),
-(12, 19, 'Con dau qua den', 320, 200);
+(12, 19, 'Con dau qua den', 320, 200),
+(13, 2, 'Day phoi', 410, 210);
 
 -- 5. Vat pham nhat duoc. Trang so 1 den 6 la thuong khi giai xong moi chuong.
 INSERT INTO VAT_PHAM (ma_vat_pham, ten_vat_pham, mo_ta, ma_do_vat) VALUES
@@ -176,7 +177,6 @@ INSERT INTO MANH_MOI (ma_cau_do, noi_dung) VALUES
 
 -- 10. Chuong 1, do vat con thieu theo bang phong cua kich ban.
 INSERT INTO DO_VAT (ma_do_vat, ma_phong, ten_do_vat, vi_tri_x, vi_tri_y) VALUES
-(13, 2, 'Day phoi', 410, 210),
 (14, 2, 'Dien thoai ban', 210, 310),
 (15, 2, 'Cau thang len san thuong', 695, 264),
 (16, 3, 'Bon nuoc', 380, 300),
