@@ -7,115 +7,232 @@
   <title>Quạ Đen: Sáu Vụ Án Sài Gòn 1998</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=qd22" />
 </head>
 <body>
-  <header class="topnav">
+  <header class="topnav home-nav">
     <div class="wrap">
-      <a class="brand" href="index.html"><span class="crow">&#10022;</span> QUẠ ĐEN <small>Sài Gòn 1998</small></a>
-      <a class="navlink active" href="index.html">Trang chủ</a>
-      <a class="navlink" href="game.html">Chơi game</a>
-      <a class="navlink" href="leaderboard.html">Bảng xếp hạng</a>
-      <span class="nav-user hidden" id="navUser"></span>
-      <a class="navlink hidden" id="navLogout" href="#" onclick="return false;">Đăng xuất</a>
-      <a class="navlink" id="navLogin" href="auth.html">Đăng nhập</a>
-      <a class="btn small" id="navRegister" href="auth.html#dang-ky">Đăng ký</a>
+      <a class="brand" href="index.html">
+        <span class="brand-sub">SÀI GÒN 1998</span>
+        <span class="brand-main">QUẠ ĐEN</span>
+      </a>
+      <nav class="nav-center" aria-label="Điều hướng chính">
+        <a class="nav-top-link active" href="index.html">Trang chủ</a>
+        <a class="nav-top-link" href="#khoHoSo">6 chương</a>
+        <a class="nav-top-link" href="leaderboard.html">Xếp hạng</a>
+        <a class="nav-top-link" href="#surveySection">Khảo sát</a>
+        <a class="nav-top-link hidden" id="navAdminTop" href="admin.html">Admin</a>
+      </nav>
+      <div class="nav-right">
+        <span class="nav-user hidden" id="navUser"></span>
+        <a class="nav-login-btn hidden" id="navLogout" href="#" onclick="return false;">Đăng xuất</a>
+        <a class="nav-login-btn" id="navLogin" href="auth.html">Đăng nhập</a>
+        <a class="nav-login-btn hidden" id="navRegister" href="auth.html#dang-ky" style="display:none;">Đăng ký</a>
+        <button class="burger-btn" id="btnMenu" type="button" aria-label="Mở menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <nav class="nav-drawer" id="navDrawer" aria-label="Menu điều hướng">
+    <div class="drawer-head">
+      <strong style="font-size:1rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#ffffff;">QUẠ ĐEN · 1998</strong>
+      <button class="drawer-close" id="btnDrawerClose" type="button">✕</button>
+    </div>
+    <a class="drawer-link active" href="index.html">Trang chủ <span>→</span></a>
+    <a class="drawer-link" href="#khoHoSo" id="linkKhoHoSo">6 chương vụ án <span>→</span></a>
+    <a class="drawer-link" href="game.html">Vào chơi · Chương 1 <span>→</span></a>
+    <a class="drawer-link" href="leaderboard.html">Bảng xếp hạng <span>→</span></a>
+    <a class="drawer-link" href="#surveySection" id="linkKhaoSat">Đánh giá &amp; Khảo sát <span>→</span></a>
+    <a class="drawer-link hidden" id="navAdminDrawer" href="admin.html">Quản trị Admin <span>→</span></a>
+    <a class="drawer-link" id="navRegisterDrawer" href="auth.html#dang-ky">Đăng ký tài khoản <span>→</span></a>
+  </nav>
+
   <main>
-    <section class="hero">
+    <!-- 1. HERO BỐ CỤC RIÊNG: 2 CỘT BẤT ĐỐI XỨNG (CHỮ + HỒ SƠ TUYẾN ĐƯỜNG) -->
+    <section class="qd-hero">
       <div class="wrap">
-        <p class="kicker">Game point and click giải đố, phong cách Rusty Lake</p>
-        <h1>QUẠ ĐEN:<br />Sáu Vụ Án <span class="year">Sài Gòn 1998</span></h1>
-        <p class="tagline">Một vụ án duy nhất. 6 trang sổ. 1 ngày 1 đêm.</p>
-        <div class="story">
-          <b>Chú Bảo</b> giữ sổ giao hàng của Công ty Vận tải và Kho vận Hòa Bình.
-          Chú phát hiện quản lý <b>Phạm Đức Long</b> sửa số cân để rút thuốc giá cao đem bán chợ đen.
-          Trước khi biến mất, chú chép tay số thật của 6 chuyến hàng vào 6 trang rời đóng dấu quạ đen,
-          giấu mỗi trang ở một nơi trên tuyến đường làm việc cuối cùng của mình.
-          Bạn vào vai <b>An</b>, cháu ruột của chú Bảo, chạy đua từ sáng 10/03 đến 09:00 sáng 11/03
-          để tìm đủ 6 trang sổ trước giờ kiểm tra sổ.
-        </div>
-        <div class="btn-row">
-          <a class="btn" href="game.html">Chơi ngay, Chương 1</a>
-          <a class="btn ghost" href="auth.html">Đăng nhập / Đăng ký</a>
-          <a class="btn ghost" href="leaderboard.html">Xem bảng xếp hạng</a>
-        </div>
-        <div class="stats">
-          <div class="stat"><b>6</b><span>Chương</span></div>
-          <div class="stat"><b>20</b><span>Phòng</span></div>
-          <div class="stat"><b>46</b><span>Câu đố</span></div>
-          <div class="stat"><b>116 kg</b><span>Tổng lệch số cân</span></div>
+        <div class="hero-split">
+          <div>
+            <p class="hero-kicker">Point &amp; Click Giải Đố · Rusty Lake Style</p>
+            <h1 class="hero-title">QUẠ <em>ĐEN</em></h1>
+            <p class="hero-lead">
+              <b>Sáu Vụ Án Sài Gòn 1998.</b> Một cuốn sổ bìa đen bị xé làm 6 trang rời,
+              một đêm truy vết xuyên qua 6 địa điểm trước giờ kiểm tra sổ <b>09:00 sáng 11/03</b>.
+            </p>
+            <div class="hero-actions">
+              <a class="corner-cta" href="game.html">
+                <span class="cc-b"></span>
+                <strong>KHÁM PHÁ</strong>
+                <span>BẮT ĐẦU CHƯƠNG 01 →</span>
+              </a>
+              <a class="btn ghost" href="#khoHoSo">Xem 6 chương</a>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat"><b>06</b><span>Chương</span></div>
+              <div class="hero-stat"><b>20</b><span>Phòng</span></div>
+              <div class="hero-stat"><b>46</b><span>Câu đố</span></div>
+              <div class="hero-stat"><b>24</b><span>Đoạn thoại</span></div>
+            </div>
+          </div>
+
+          <aside class="dossier-box">
+            <div class="dossier-head">
+              <span class="dossier-code">HỒ SƠ #1998-QD</span>
+              <span class="dossier-badge">ĐANG MỞ</span>
+            </div>
+            <p class="dossier-summary">
+              <b>Chú Đặng Quốc Bảo</b> phát hiện quản lý <b>Phạm Đức Long</b> sửa số cân để rút thuốc giá cao bán chợ đen.
+              Trước khi mất tích, chú giấu 6 trang sổ thật đóng dấu <b>quạ đen</b> dọc tuyến làm việc cuối cùng.
+              Bạn vào vai <b>An</b>, gom đủ bằng chứng trong 24 giờ.
+            </p>
+            <ul class="route-mini">
+              <li><div><b>01</b> Nhà trọ hẻm 41 Nguyễn Trãi</div><span>08:00</span></li>
+              <li><div><b>02</b> Rạp chiếu bóng Lệ Thanh</div><span>10:30</span></li>
+              <li><div><b>03</b> Tiệm radio Chính Phát</div><span>14:00</span></li>
+              <li><div><b>04</b> Bến xe đò Chợ Lớn</div><span>23:10</span></li>
+              <li><div><b>05</b> Nhà thuốc An Bình</div><span>05:00</span></li>
+              <li><div><b>06</b> Nhà in Mực Tím, Quận 1</div><span>07:30</span></li>
+            </ul>
+          </aside>
         </div>
       </div>
     </section>
 
-    <section class="section">
+    <!-- 2. KHO HỒ SƠ 6 CHƯƠNG: LƯỚT XUỐNG HIỆN MƯỢT TỪNG CHƯƠNG -->
+    <section class="section" id="khoHoSo">
       <div class="wrap">
-        <h2>6 chương của vụ án</h2>
-        <p class="muted">Chỉ Chương 1 chơi được trong bản demo hiện tại. Các chương sau sẽ mở dần khi nhóm hoàn thành code.</p>
-        <div class="grid" id="chapterGrid">
-          <article class="card current">
-            <p class="meta">Chương 1, chơi được</p>
-            <h3><span class="no">01</span>Căn phòng khóa trái ở hẻm 41</h3>
-            <p>Nhà trọ Sáu Lành, hẻm 41, Quận 5. Tìm Trang sổ số 1 trong phòng trọ của chú Bảo.</p>
-            <p><a class="btn small" href="game.html">Vào chơi</a></p>
-          </article>
-          <article class="card locked">
-            <p class="meta">Chương 2, sắp mở</p>
-            <h3><span class="no">02</span>Buổi chiếu cuối ở rạp Lệ Thanh</h3>
-            <p>Trang sổ số 2 giấu trong rạp chiếu bóng cũ ở Chợ Lớn.</p>
-          </article>
-          <article class="card locked">
-            <p class="meta">Chương 3, sắp mở</p>
-            <h3><span class="no">03</span>Tiệm radio Chính Phát ở Nhật Tảo</h3>
-            <p>Trang sổ số 3 nằm sau quầy radio của ông chủ tiệm khó tính.</p>
-          </article>
-          <article class="card locked">
-            <p class="meta">Chương 4, sắp mở</p>
-            <h3><span class="no">04</span>Chuyến xe đò lúc nửa đêm</h3>
-            <p>Trang sổ số 4 theo chuyến xe đò rời Bến xe Chợ Lớn lúc nửa đêm.</p>
-          </article>
-          <article class="card locked">
-            <p class="meta">Chương 5, sắp mở</p>
-            <h3><span class="no">05</span>Nhà thuốc An Bình và lọ thuốc không nhãn</h3>
-            <p>Trang sổ số 5 nằm trong két nhà thuốc, mã két là 0312.</p>
-          </article>
-          <article class="card locked">
-            <p class="meta">Chương 6, sắp mở</p>
-            <h3><span class="no">06</span>Nhà in Mực Tím trong đêm cuối</h3>
-            <p>Trang sổ số 6 và cuộc gặp mặt cuối cùng với chú Bảo, trước 09:00 ngày 11/03.</p>
-          </article>
+        <div class="reveal">
+          <p class="section-kicker">Tuyến điều tra · 10/03 - 11/03/1998</p>
+          <h2 class="section-title">6 chương của vụ án</h2>
+          <p class="muted">Cuộn xuống để mở lần lượt từng hồ sơ địa điểm và bước thẳng vào chương bạn muốn chơi.</p>
+        </div>
+        <div class="chapter-stream" id="chapterGrid"></div>
+      </div>
+    </section>
+
+    <!-- 3. ĐIỂM NỔI BẬT (SPLIT TAB DỌC + KHUNG CHI TIẾT) -->
+    <section class="section reveal">
+      <div class="wrap">
+        <p class="section-kicker">Cơ chế &amp; Công nghệ</p>
+        <h2 class="section-title">Điểm nổi bật trong Quạ Đen</h2>
+        <div class="feature-split">
+          <div class="feature-tabs" id="dossierTabs">
+            <button class="feature-tab active" type="button" data-tab="0">01 · Mạch truyện 24 giờ</button>
+            <button class="feature-tab" type="button" data-tab="1">02 · 46 câu đố thao tác</button>
+            <button class="feature-tab" type="button" data-tab="2">03 · Bàn phím &amp; Visual Novel</button>
+            <button class="feature-tab" type="button" data-tab="3">04 · Lưu tiến trình &amp; Xếp hạng</button>
+          </div>
+          <div class="feature-panel" id="dossierContent">
+            <h3>Mạch truyện một ngày một đêm nối trọn 6 chương</h3>
+            <p>Mỗi trang sổ tìm được ở cuối chương trước luôn kẹp theo một vật dẫn đường sang địa điểm kế tiếp: từ cuống vé ghế G7, nắp hộp phim khắc tay, vé xe đò số 7 tới bản in thử dính mực tím.</p>
+            <p>Mọi chương đều có đồng hồ riêng, biến cố giữa chương, manh mối giả cần đối chiếu và nhánh phụ khi quá giờ.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section">
+    <!-- 4. HƯỚNG DẪN NHANH (LƯỚI 3 CỘT NGANG) -->
+    <section class="section reveal">
       <div class="wrap">
-        <h2>Bảng xếp hạng, Chương 1</h2>
-        <p class="muted">Tốc độ phá đảo (speedrun) theo từng chương. Hoàn thành càng nhanh, xếp hạng càng cao.</p>
+        <p class="section-kicker">Trước khi mở cửa phòng số 4</p>
+        <h2 class="section-title">Hướng dẫn nhanh</h2>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <div class="guide-num">BƯỚC 01</div>
+            <h3>Di chuyển &amp; Vùng sáng</h3>
+            <p>Chạm sàn hoặc giữ phím WASD / Mũi tên để đi lại. Khi An đứng gần đồ vật, vùng sáng tự hiện lên; bấm E để tương tác, F để nhặt đồ và dùng phím mũi tên giải trực tiếp trong khung câu đố.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-num">BƯỚC 02</div>
+            <h3>Gợi ý &amp; Sổ bìa đen</h3>
+            <p>Mỗi tài khoản có sẵn 3 lượt gợi ý ngắn miễn phí giúp định hướng vừa đủ mà không làm mất vui. Bạn có thể mở Sổ &amp; Thoại bất cứ lúc nào để đọc lại manh mối hoặc nạp thêm lượt gợi ý demo.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-num">BƯỚC 03</div>
+            <h3>Lưu tiến trình &amp; Xếp hạng</h3>
+            <p>Đăng nhập bằng tài khoản của bạn để hệ thống tự động lưu tiến trình từng chương, túi đồ và ghi nhận tốc độ phá án lên Bảng xếp hạng.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BẢNG XẾP HẠNG CHƯƠNG 1 -->
+    <section class="section reveal">
+      <div class="wrap">
+        <p class="section-kicker">Tốc độ phá án · Chương 1</p>
+        <h2 class="section-title">Bảng xếp hạng</h2>
         <p class="status-line" id="homeLbStatus">Đang tải bảng xếp hạng...</p>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>Hạng</th><th>Người chơi</th><th>Thời gian</th><th>Gợi ý đã dùng</th><th>Ngày hoàn thành</th></tr>
-            </thead>
+            <thead><tr><th>Hạng</th><th>Người chơi</th><th>Thời gian</th><th>Gợi ý đã dùng</th><th>Ngày hoàn thành</th></tr></thead>
             <tbody id="homeLbBody"></tbody>
           </table>
-          <p class="empty-note hidden" id="homeLbEmpty">Chương 1 chưa có ai hoàn thành. Bạn có thể là người đầu tiên.</p>
+          <p class="empty-note hidden" id="homeLbEmpty">Chương 1 chưa có ai hoàn thành.</p>
         </div>
-        <p style="margin-top:14px;"><a href="leaderboard.html">Xem đầy đủ bảng xếp hạng theo từng chương</a></p>
+        <p style="margin-top:16px;"><a class="btn ghost small" href="leaderboard.html">Xem bảng xếp hạng đầy đủ 6 chương →</a></p>
+      </div>
+    </section>
+
+    <!-- 6. KHẢO SÁT & ĐÁNH GIÁ NGƯỜI CHƠI -->
+    <section class="section reveal" id="surveySection">
+      <div class="wrap">
+        <p class="section-kicker">Phản hồi từ người chơi</p>
+        <h2 class="section-title">Đánh giá &amp; Khảo sát</h2>
+        <p class="muted" id="fbSummary">Hãy để lại đánh giá để Nhóm 5 tiếp tục hoàn thiện Quạ Đen.</p>
+
+        <div class="survey-grid">
+          <form class="panel" id="feedbackForm">
+            <h3 style="margin-top:0;text-transform:uppercase;">Gửi đánh giá của bạn</h3>
+            <div class="field">
+              <label for="fbName">Tên hiển thị</label>
+              <input class="survey-input" id="fbName" type="text" placeholder="Để trống nếu muốn ẩn danh" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="field">
+                <label for="fbStars">Mức độ hài lòng</label>
+                <select class="survey-input" id="fbStars">
+                  <option value="5">★★★★★ (5/5)</option>
+                  <option value="4">★★★★☆ (4/5)</option>
+                  <option value="3">★★★☆☆ (3/5)</option>
+                  <option value="2">★★☆☆☆ (2/5)</option>
+                  <option value="1">★☆☆☆☆ (1/5)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fbDiff">Độ khó câu đố</label>
+                <select class="survey-input" id="fbDiff">
+                  <option value="Vua phai">Vừa phải</option>
+                  <option value="Hoi de">Hơi dễ</option>
+                  <option value="Hoi kho">Hơi khó</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fbText">Nhận xét &amp; góp ý</label>
+              <textarea class="survey-input" id="fbText" rows="3" placeholder="Cảm nhận của bạn về cốt truyện, đồ họa, câu đố..."></textarea>
+            </div>
+            <p id="fbMsg" class="status-line"></p>
+            <button class="btn small" type="submit">Gửi khảo sát</button>
+          </form>
+
+          <div>
+            <div class="review-list" id="fbList">
+              <p class="muted">Đang tải danh sách đánh giá...</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="wrap">
-      <b>QUẠ ĐEN, Sáu Vụ Án Sài Gòn 1998</b><br />
-      Nhóm 5, môn Lập trình website, GVHD: ThS. Trần Thịnh Mạnh Đức<br />
-      Game thuần HTML, CSS, JavaScript, lưu trữ trên MySQL.
+      <b>QUẠ ĐEN · Sáu Vụ Án Sài Gòn 1998</b><br/>
+      Nhóm 5 · Môn Lập trình Website · GVHD: ThS. Trần Thịnh Mạnh Đức
     </div>
   </footer>
 
@@ -123,79 +240,183 @@
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script>
-    /* Bảng xếp hạng thu nhỏ trên trang chủ (top 5, Chương 1). */
     document.addEventListener("DOMContentLoaded", function () {
-      var status = document.getElementById("homeLbStatus");
-      var body = document.getElementById("homeLbBody");
-      var empty = document.getElementById("homeLbEmpty");
+      var drawer = document.getElementById("navDrawer"), bd = document.getElementById("drawerBackdrop");
+      function toggleDrawer(open) { drawer.classList.toggle("open", open); bd.classList.toggle("open", open); }
+      document.getElementById("btnMenu").addEventListener("click", function () { toggleDrawer(!drawer.classList.contains("open")); });
+      document.getElementById("btnDrawerClose").addEventListener("click", function () { toggleDrawer(false); });
+      bd.addEventListener("click", function () { toggleDrawer(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") toggleDrawer(false); });
+      document.getElementById("linkKhoHoSo").addEventListener("click", function () { toggleDrawer(false); });
+      document.getElementById("linkKhaoSat").addEventListener("click", function () { toggleDrawer(false); });
+
+      /* Chỉ hiện mục Quản trị Admin khi tài khoản đang đăng nhập có quyền admin,
+         và ẩn nút Đăng ký trong drawer khi đã đăng nhập. */
+      QD.api("me").then(function (res) {
+        var u = res && res.data;
+        if (u && u.vai_tro === "admin") {
+          var t = document.getElementById("navAdminTop");
+          var d = document.getElementById("navAdminDrawer");
+          if (t) t.classList.remove("hidden");
+          if (d) d.classList.remove("hidden");
+        }
+        if (u && u.ma_nguoi_choi) {
+          var regD = document.getElementById("navRegisterDrawer");
+          if (regD) regD.classList.add("hidden");
+        }
+      }).catch(function () {});
+
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) en.target.classList.add("in"); });
+        }, { threshold: 0.12 });
+        document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+      } else {
+        document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
+      }
+
+      var PAGES = [
+        { h: "Mạch truyện một ngày một đêm nối trọn 6 chương", p1: "Mỗi trang sổ tìm được ở cuối chương trước luôn kẹp theo một vật dẫn đường sang địa điểm kế tiếp: từ cuống vé ghế G7, nắp hộp phim khắc tay, vé xe đò số 7 tới bản in thử dính mực tím.", p2: "Mọi chương đều có đồng hồ riêng, biến cố giữa chương, manh mối giả cần đối chiếu và nhánh phụ khi quá giờ." },
+        { h: "46 câu đố thao tác đa dạng, bảo mật đáp án tuyệt đối", p1: "Không lặp lại kiểu nhập mật mã nhàm chán: bạn trực tiếp trượt chốt rãnh chữ L, soi gương hứng nắng, lắp phim 35mm, nối dây loa theo hình đầu cắm, ghép nam châm buộc dây hay hơ đèn cồn hiện chữ chìm.", p2: "Mọi đáp án đều được đối chiếu bảo mật trên hệ thống để giữ trọn tính công bằng." },
+        { h: "Hỗ trợ bàn phím trực tiếp & Hội thoại Visual Novel", p1: "Di chuyển 4 hướng bằng WASD / Mũi tên, tự động phát sáng vùng đồ vật khi lại gần, bấm E tương tác, F nhặt đồ và thao tác ngay bằng phím mũi tên trong khung câu đố.", p2: "24 đoạn thoại Visual Novel kèm chân dung từng nhân vật được vẽ đồng bộ theo phong cách Rusty Lake." },
+        { h: "Lưu tiến trình, Bảng xếp hạng & Quản trị viên", p1: "Đăng nhập để lưu tiến trình từng chương, đồng bộ túi đồ, quản lý lượt gợi ý và ghi nhận tốc độ phá đảo lên Bảng xếp hạng trực tuyến.", p2: "Tích hợp đầy đủ khảo sát người dùng và trang Quản trị dành cho vai trò Admin." }
+      ];
+      var dBox = document.getElementById("dossierContent");
+      document.querySelectorAll("#dossierTabs .feature-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#dossierTabs .feature-tab").forEach(function (x) { x.classList.remove("active"); });
+          btn.classList.add("active");
+          var p = PAGES[parseInt(btn.dataset.tab, 10) || 0];
+          if (dBox && p) dBox.innerHTML = "<h3>" + p.h + "</h3><p>" + p.p1 + "</p><p>" + p.p2 + "</p>";
+        });
+      });
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
       function fmtTime(v) {
         if (v === null || v === undefined || v === "") return "-";
         var s = parseInt(v, 10);
-        if (isNaN(s)) return String(v);
-        return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+        return isNaN(s) ? String(v) : (Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2));
       }
       function fmtDate(v) {
         if (!v) return "-";
         var d = new Date(String(v).replace(" ", "T"));
-        if (isNaN(d.getTime())) return String(v);
-        return d.toLocaleDateString("vi-VN") + " " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+        return isNaN(d.getTime()) ? String(v) : (d.toLocaleDateString("vi-VN") + " " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }));
       }
-      function esc(s) {
-        return String(s).replace(/[&<>"']/g, function (c) {
-          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-        });
-      }
+
+      var status = document.getElementById("homeLbStatus"), body = document.getElementById("homeLbBody"), empty = document.getElementById("homeLbEmpty");
       QD.getLeaderboard(1).then(function (data) {
         var rows = (data && (data.rows || data.bang_xep_hang || data.data)) || [];
         status.classList.add("hidden");
         if (!rows.length) { empty.classList.remove("hidden"); return; }
         rows.slice(0, 5).forEach(function (row, i) {
           var tr = document.createElement("tr");
-          var ten = row.ten_dang_nhap || row.ten || row.nguoi_choi || "Người chơi ẩn danh";
-          var thoiGian = row.thoi_gian_hoan_thanh !== undefined ? row.thoi_gian_hoan_thanh : row.thoi_gian;
-          var ngay = row.ngay_hoan_thanh || row.ngay_tao || row.created_at;
-          var soGoiY = row.so_goi_y_da_dung !== undefined ? row.so_goi_y_da_dung : (row.so_goi_y || "-");
-          tr.innerHTML = "<td>" + (i + 1) + "</td><td>" + esc(ten) + "</td><td>" + fmtTime(thoiGian) + "</td><td>" + esc(String(soGoiY)) + "</td><td>" + esc(fmtDate(ngay)) + "</td>";
+          tr.innerHTML = "<td>" + (i + 1) + "</td><td><b>" + esc(row.ten_dang_nhap || "Ẩn danh") + "</b></td><td>" + fmtTime(row.thoi_gian_hoan_thanh) + "</td><td>" + esc(String(row.so_goi_y_da_dung ?? "-")) + "</td><td>" + esc(fmtDate(row.ngay_ghi_nhan || row.ngay_hoan_thanh)) + "</td>";
           body.appendChild(tr);
         });
-      }).catch(function () {
-        status.textContent = "Chưa tải được bảng xếp hạng vì backend chưa chạy. Hãy thử lại sau.";
-      });
-    });
-  </script>
-  <script>
-    /* Danh sách chương: lấy từ backend, nếu backend chưa chạy thì giữ bản cứng hiện có. */
-    document.addEventListener("DOMContentLoaded", function () {
-      var grid = document.getElementById("chapterGrid");
-      if (!grid) return;
-      function esc(s) {
-        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      }).catch(function () { status.textContent = "Chưa tải được bảng xếp hạng."; });
+
+      var CH_META = {
+        1: { time:"08:00 · 10/03", place:"Hẻm 41 Nguyễn Trãi, Quận 5", rooms:"3 phòng", puzzles:"8 câu đố", art:'<svg viewBox="0 0 360 220"><rect width="360" height="220" fill="#181c1a"/><rect y="152" width="360" height="68" fill="#261e18"/><rect x="34" y="34" width="76" height="106" fill="#35423e" stroke="#101214" stroke-width="4"/><line x1="72" y1="34" x2="72" y2="140" stroke="#101214" stroke-width="3"/><rect x="136" y="72" width="84" height="80" fill="#442f20" stroke="#16100c" stroke-width="3"/><circle cx="178" cy="112" r="5" fill="#e04338"/><rect x="248" y="42" width="78" height="110" fill="#322217" stroke="#120d0a" stroke-width="3"/><circle cx="287" cy="96" r="10" fill="#e04338" opacity=".9"/></svg>' },
+        2: { time:"10:30 · 10/03", place:"Rạp Lệ Thanh, Chợ Lớn", rooms:"3 phòng", puzzles:"7 câu đố", art:'<svg viewBox="0 0 360 220"><rect width="360" height="220" fill="#1b0e0e"/><rect x="44" y="24" width="272" height="36" rx="4" fill="#0d0707" stroke="#e04338" stroke-width="2"/><text x="180" y="47" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="900" letter-spacing="2">RẠP LỆ THANH · 1962</text><rect x="58" y="76" width="144" height="96" fill="#e4e2dc" stroke="#640e0e" stroke-width="6"/><polygon points="294,116 202,76 202,172 294,132" fill="#ffffff" opacity=".16"/><circle cx="298" cy="108" r="18" fill="#16181c" stroke="#e04338" stroke-width="2"/><circle cx="322" cy="126" r="14" fill="#16181c" stroke="#e04338" stroke-width="2"/></svg>' },
+        3: { time:"14:00 · 10/03", place:"Khu Nhật Tảo, Quận 10", rooms:"4 phòng", puzzles:"8 câu đố", art:'<svg viewBox="0 0 360 220"><rect width="360" height="220" fill="#161614"/><rect x="48" y="24" width="264" height="34" rx="4" fill="#111816" stroke="#e04338" stroke-width="2"/><text x="180" y="46" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="900" letter-spacing="2">RADIO CHÍNH PHÁT</text><rect x="92" y="84" width="176" height="94" rx="8" fill="#181a1e" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><circle cx="136" cy="136" r="24" fill="#0d0e11" stroke="#596068" stroke-width="2"/><circle cx="224" cy="136" r="24" fill="#0d0e11" stroke="#596068" stroke-width="2"/><rect x="116" y="96" width="128" height="10" fill="#d4d7de"/><line x1="210" y1="96" x2="210" y2="106" stroke="#e04338" stroke-width="3"/></svg>' },
+        4: { time:"23:10 · 10/03", place:"Bến xe Chợ Lớn · Đêm mưa", rooms:"3 phòng", puzzles:"7 câu đố", art:'<svg viewBox="0 0 360 220"><rect width="360" height="220" fill="#090d14"/><rect y="156" width="360" height="64" fill="#12161c"/><rect x="52" y="64" width="256" height="108" rx="10" fill="#1b3442" stroke="#e04338" stroke-width="2"/><rect x="52" y="124" width="256" height="18" fill="#eceef2"/><rect x="72" y="78" width="48" height="36" rx="3" fill="#0b1118"/><rect x="132" y="78" width="48" height="36" rx="3" fill="#0b1118"/><rect x="192" y="78" width="48" height="36" rx="3" fill="#0b1118"/><text x="180" y="137" text-anchor="middle" fill="#11151b" font-size="10" font-weight="900">XE SỐ 7 · SÀI GÒN - CẦN THƠ</text><circle cx="106" cy="172" r="18" fill="#0c0e12" stroke="#5c6670" stroke-width="3"/><circle cx="254" cy="172" r="18" fill="#0c0e12" stroke="#5c6670" stroke-width="3"/></svg>' },
+        5: { time:"05:00 · 11/03", place:"Nhà thuốc An Bình, Quận 10", rooms:"3 phòng", puzzles:"8 câu đố", art:'<svg viewBox="0 0 360 220"><rect width="360" height="220" fill="#0f1816"/><rect x="54" y="24" width="252" height="34" rx="4" fill="#101f1b" stroke="#e04338" stroke-width="2"/><text x="180" y="46" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="900" letter-spacing="2">✚ NHÀ THUỐC AN BÌNH</text><rect x="66" y="88" width="96" height="92" rx="6" fill="#1c2126" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><circle cx="114" cy="134" r="20" fill="#0e1114" stroke="#e04338" stroke-width="2.5"/><rect x="218" y="102" width="42" height="72" rx="8" fill="#7c4524" stroke="#ffffff" stroke-width="2"/><rect x="224" y="88" width="30" height="14" rx="2" fill="#e04338"/><text x="239" y="144" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">114</text></svg>' },
+        6: { time:"07:30 · 11/03", place:"Nhà in Mực Tím, Quận 1", rooms:"4 phòng", puzzles:"8 câu đố", art:'<svg viewBox="0 0 360 220"><rect width="360" height="220" fill="#14101a"/><rect x="50" y="24" width="260" height="34" rx="4" fill="#1b1226" stroke="#e04338" stroke-width="2"/><text x="180" y="46" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="900" letter-spacing="2">NHÀ IN MỰC TÍM · Q.1</text><rect x="88" y="82" width="184" height="104" rx="6" fill="#1c1e24" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><rect x="108" y="96" width="144" height="34" rx="3" fill="#4b2668"/><circle cx="180" cy="156" r="18" fill="#0d0f12" stroke="#e04338" stroke-width="2"/><line x1="180" y1="156" x2="192" y2="146" stroke="#e04338" stroke-width="3" stroke-linecap="round"/></svg>' }
+      };
+      var FALLBACK_CH = [
+        { ma_chuong:1, ten_chuong:"Căn phòng khóa trái ở hẻm 41", mo_ta:"Nhà trọ Sáu Lành, hẻm 41 Nguyễn Trãi, Q.5. Trèo cửa sổ vào phòng trọ số 4, lần theo thói quen của chú Bảo để tìm Trang sổ số 1." },
+        { ma_chuong:2, ten_chuong:"Buổi chiếu cuối ở rạp Lệ Thanh", mo_ta:"Rạp chiếu bóng cũ từ năm 1962 ở Chợ Lớn. Đối chiếu cuống vé G7, quay máy chiếu 35mm và tách áp phích trong cơn cúp điện." },
+        { ma_chuong:3, ten_chuong:"Tiệm radio Chính Phát ở Nhật Tảo", mo_ta:"Gõ cửa theo nhịp riêng, dò khoảng hết rè trên radio, ghép nam châm dây dù và leo lên ống thông gió trên gác xép." },
+        { ma_chuong:4, ten_chuong:"Chuyến xe đò lúc nửa đêm", mo_ta:"Bến xe Chợ Lớn sau cơn mưa đêm. Soi đúng xe số 7 trước giờ xuất bến sớm, mở hộp đồ 3 chốt và đối chất tài xế Năm." },
+        { ma_chuong:5, ten_chuong:"Nhà thuốc An Bình và lọ thuốc không nhãn", mo_ta:"Cân tiểu ly lật tẩy lọ thuốc nhẹ bất thường, hơ nhãn trên đèn cồn và xoay mã két sắt 4 số duy nhất cả game." },
+        { ma_chuong:6, ten_chuong:"Nhà in Mực Tím trong đêm cuối", mo_ta:"In bản sao Trang 5, đối mặt quản lý Long, cùng mở vách ngăn gác lưu trữ đoàn tụ chú Bảo trước giờ kiểm tra 09:00." }
+      ];
+      var chObserver = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) en.target.classList.add("shown");
+        });
+      }, { threshold: 0.16, rootMargin: "0px 0px -40px 0px" }) : null;
+
+      function renderChapters(rows) {
+        var grid = document.getElementById("chapterGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        rows.forEach(function (ch, idx) {
+          var ma = ch.ma_chuong || ch.thu_tu || (idx + 1);
+          var num = ("0" + ma).slice(-2);
+          var m = CH_META[ma] || CH_META[1];
+          var href = ma === 1 ? "game.html" : ("game" + ma + ".html");
+          var card = document.createElement("article");
+          card.className = "chapter-card" + (idx % 2 === 1 ? " rev" : "");
+          card.innerHTML =
+            '<div class="ch-art">' + m.art +
+              '<span class="ch-stamp">Hồ sơ ' + num + '</span>' +
+              '<span class="ch-time">' + m.time + '</span>' +
+            '</div>' +
+            '<div class="ch-body">' +
+              '<div class="ch-meta"><span>Chương ' + num + '</span><span>·</span><span>' + esc(m.place) + '</span></div>' +
+              '<h3>' + esc(ch.ten_chuong) + '</h3>' +
+              '<p>' + esc(ch.mo_ta || "") + '</p>' +
+              '<div class="ch-tags"><span class="ch-tag">' + m.rooms + '</span><span class="ch-tag">' + m.puzzles + '</span><span class="ch-tag">Trang sổ số ' + ma + '</span></div>' +
+              '<div class="ch-actions"><a class="btn small" href="' + href + '">Mở hồ sơ chương ' + ma + ' →</a></div>' +
+            '</div>';
+          grid.appendChild(card);
+          if (chObserver) chObserver.observe(card);
+          else card.classList.add("shown");
         });
       }
+      renderChapters(FALLBACK_CH);
       QD.getChapters().then(function (data) {
         var rows = (data && (data.chapters || data.rows || data.data)) || [];
         if (!rows.length) return;
-        rows.sort(function (a, b) {
-          return (a.thu_tu || a.ma_chuong || 0) - (b.thu_tu || b.ma_chuong || 0);
+        rows.sort(function (a, b) { return (a.thu_tu || a.ma_chuong || 0) - (b.thu_tu || b.ma_chuong || 0); });
+        renderChapters(rows);
+      }).catch(function () {});
+
+      function loadFeedback() {
+        QD.api("feedback").then(function (res) {
+          var d = (res && res.data) || {};
+          var sum = document.getElementById("fbSummary"), list = document.getElementById("fbList");
+          if (sum && d.tong > 0) sum.textContent = "Điểm trung bình: " + d.trung_binh + "/5 ★ từ " + d.tong + " lượt khảo sát người chơi.";
+          var rows = d.rows || [];
+          if (!rows.length) { list.innerHTML = '<p class="muted">Chưa có đánh giá nào. Hãy là người đầu tiên góp ý!</p>'; return; }
+          list.innerHTML = rows.slice(0, 8).map(function (r) {
+            var s = Math.max(1, Math.min(5, parseInt(r.so_sao, 10) || 5));
+            return '<div class="review-card">' +
+              '<div class="rc-top"><b>' + esc(r.ten_hien_thi) + '</b></div>' +
+              '<div class="rc-meta">Độ khó: ' + esc(r.do_kho || "Vừa phải") + '</div>' +
+              '<div class="rc-text">' + esc(r.nhan_xet || "Trải nghiệm rất tốt!") + '</div>' +
+              '<span class="rc-badge">' + s + '★</span>' +
+            '</div>';
+          }).join("");
+        }).catch(function () {});
+      }
+      loadFeedback();
+      document.getElementById("feedbackForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var msg = document.getElementById("fbMsg");
+        QD.api("feedback", {
+          method: "POST",
+          body: {
+            ten_hien_thi: (document.getElementById("fbName").value || "").trim(),
+            so_sao: parseInt(document.getElementById("fbStars").value, 10) || 5,
+            do_kho: document.getElementById("fbDiff").value || "Vua phai",
+            nhan_xet: (document.getElementById("fbText").value || "").trim()
+          }
+        }).then(function () {
+          msg.className = "status-line msg-ok";
+          msg.textContent = "Cảm ơn bạn đã gửi đánh giá!";
+          document.getElementById("fbText").value = "";
+          loadFeedback();
+        }, function (err) {
+          msg.className = "status-line msg-error";
+          msg.textContent = "Gửi thất bại: " + (err.message || "lỗi kết nối");
         });
-        grid.innerHTML = "";
-        rows.forEach(function (ch) {
-          var ma = ch.ma_chuong || ch.thu_tu || 0;
-          var ten = ch.ten_chuong || ch.ten || ("Chương " + ma);
-          var moTa = ch.mo_ta || "";
-          var playable = ma === 1;
-          var card = document.createElement("article");
-          card.className = "card" + (playable ? " current" : " locked");
-          var num = ("0" + ma).slice(-2);
-          card.innerHTML =
-            '<p class="meta">' + (playable ? "Chương " + ma + ", chơi được" : "Chương " + ma + ", sắp mở") + "</p>" +
-            '<h3><span class="no">' + num + "</span>" + esc(ten) + "</h3>" +
-            "<p>" + esc(moTa) + "</p>" +
-            (playable ? '<p><a class="btn small" href="game.html">Vào chơi</a></p>' : "");
-          grid.appendChild(card);
-        });
-      }).catch(function () { /* giữ bản cứng khi backend chưa chạy */ });
+      });
     });
   </script>
 </body>

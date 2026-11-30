@@ -183,3 +183,17 @@
 
 - Tổng 16 khóa ngoại, khớp đúng 16 dòng quan hệ trên
 - Chiều khóa ngoại: bảng con giữ khóa ngoại trỏ về bảng cha, ví dụ VAT_PHAM.ma_do_vat trỏ về DO_VAT, không có chiều ngược lại
+
+
+---
+
+## 5. Phần mở rộng v2 (`backend/db/migrate-v2.sql` & `schema.sql`)
+
+Để đáp ứng yêu cầu góp ý nhóm (phân quyền quản trị Admin, quản lý lượt gợi ý & nạp gợi ý demo, khảo sát đánh giá người dùng), hệ thống bổ sung trên nền 11 bảng gốc:
+
+- **Bổ sung 2 cột vào `NGUOI_CHOI`:**
+  - `vai_tro VARCHAR(20) NOT NULL DEFAULT 'player'` (`player` hoặc `admin`).
+  - `luot_goi_y INT NOT NULL DEFAULT 3` (mỗi tài khoản mới có 3 lượt gợi ý ngắn miễn phí).
+- **Bổ sung bảng thứ 12: `DANH_GIA`** (1 khóa ngoại thứ 17 `fk_danh_gia_nguoi_choi` trỏ `NGUOI_CHOI.ma_nguoi_choi` `ON DELETE SET NULL`):
+  - `ma_danh_gia` (PK, AUTO_INCREMENT), `ma_nguoi_choi` (FK nullable), `ten_hien_thi`, `so_sao` (1-5), `do_kho`, `nhan_xet`, `ngay_tao`.
+- File `backend/db/migrate-v2.sql` tự kiểm tra `INFORMATION_SCHEMA.COLUMNS` trước khi `ALTER TABLE` nên chạy an toàn nhiều lần trên MySQL 8.4+.

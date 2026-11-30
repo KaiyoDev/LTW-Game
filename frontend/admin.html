@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Quản trị hệ thống · Quạ Đen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=qd22" />
+</head>
+<body>
+  <header class="topnav">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <span class="brand-sub">SÀI GÒN 1998</span>
+        <span class="brand-main">QUẠ ĐEN</span>
+      </a>
+      <a class="navlink" href="index.html">Trang chủ</a>
+      <a class="navlink" href="game.html">Chơi game</a>
+      <a class="navlink" href="leaderboard.html">Bảng xếp hạng</a>
+      <a class="navlink active" href="admin.html">Quản trị</a>
+      <span class="nav-user hidden" id="navUser"></span>
+      <a class="nav-login-btn hidden" id="navLogout" href="#" onclick="return false;">Đăng xuất</a>
+      <a class="nav-login-btn" id="navLogin" href="auth.html">Đăng nhập</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="wrap">
+        <p class="section-kicker">Hệ thống quản trị · Role Admin</p>
+        <h1 class="section-title">Bảng điều khiển Quản trị viên</h1>
+        <p class="status-line" id="admStatus">Đang kiểm tra quyền quản trị...</p>
+
+        <div id="admContent" class="hidden">
+          <div class="stats" style="margin-bottom:24px;">
+            <div class="stat"><b id="stUsers">0</b><span>Người chơi</span></div>
+            <div class="stat"><b id="stSaves">0</b><span>Bản lưu game</span></div>
+            <div class="stat"><b id="stScores">0</b><span>Lượt phá đảo</span></div>
+            <div class="stat"><b id="stRating">0 ★</b><span>Điểm khảo sát</span></div>
+          </div>
+
+          <h2>1. Quản lý tài khoản &amp; Phân quyền</h2>
+          <div class="table-wrap" style="margin-bottom:26px;">
+            <table>
+              <thead><tr><th>ID</th><th>Tên đăng nhập</th><th>Email</th><th>Vai trò</th><th>Lượt gợi ý</th><th>Thao tác</th></tr></thead>
+              <tbody id="admUsers"></tbody>
+            </table>
+          </div>
+
+          <h2>2. Quản lý Bảng xếp hạng</h2>
+          <div class="table-wrap" style="margin-bottom:26px;">
+            <table>
+              <thead><tr><th>ID</th><th>Chương</th><th>Người chơi</th><th>Thời gian (giây)</th><th>Ngày đạt</th><th>Thao tác</th></tr></thead>
+              <tbody id="admScores"></tbody>
+            </table>
+          </div>
+
+          <h2>3. Kết quả Khảo sát &amp; Đánh giá người dùng</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Người gửi</th><th>Sao</th><th>Độ khó</th><th>Nhận xét</th><th>Thao tác</th></tr></thead>
+              <tbody id="admReviews"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function adminPost(payload) {
+        return QD.api("admin_action", { method: "POST", body: payload }).then(loadOverview);
+      }
+      function loadOverview() {
+        var st = document.getElementById("admStatus");
+        var box = document.getElementById("admContent");
+        QD.api("admin_overview").then(function (res) {
+          var d = (res && res.data) || {};
+          st.textContent = "Đã xác thực quyền Quản trị viên. Dữ liệu hệ thống đã sẵn sàng.";
+          box.classList.remove("hidden");
+          var s = d.stats || {};
+          document.getElementById("stUsers").textContent = s.tong_nguoi_choi || 0;
+          document.getElementById("stSaves").textContent = s.tong_ban_luu || 0;
+          document.getElementById("stScores").textContent = s.tong_hoan_thanh || 0;
+          document.getElementById("stRating").textContent = (s.sao_trung_binh || 0) + " ★ (" + (s.tong_danh_gia || 0) + ")";
+
+          var ub = document.getElementById("admUsers");
+          ub.innerHTML = (d.users || []).map(function (u) {
+            var nextRole = u.vai_tro === "admin" ? "player" : "admin";
+            return "<tr><td>" + u.ma_nguoi_choi + "</td><td><b>" + esc(u.ten_dang_nhap) + "</b></td><td>" + esc(u.email || "-") +
+              '</td><td><span class="role-pill ' + esc(u.vai_tro) + '">' + esc(u.vai_tro) + "</span></td><td>" + u.luot_goi_y +
+              '</td><td style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button class="adm-btn" data-act="role" data-id="' + u.ma_nguoi_choi + '" data-val="' + nextRole + '">Đổi thành ' + nextRole + "</button>" +
+              '<button class="adm-btn" data-act="hints" data-id="' + u.ma_nguoi_choi + '">+5 gợi ý</button></td></tr>';
+          }).join("");
+
+          var sb = document.getElementById("admScores");
+          sb.innerHTML = (d.scores || []).map(function (r) {
+            return "<tr><td>" + r.ma_xep_hang + "</td><td>Chương " + r.ma_chuong + "</td><td>" + esc(r.ten_dang_nhap) + "</td><td>" + r.thoi_gian_hoan_thanh + "s</td><td>" + esc(r.ngay_ghi_nhan) +
+              '</td><td><button class="adm-btn danger" data-act="del_score" data-id="' + r.ma_xep_hang + '">Xóa</button></td></tr>';
+          }).join("");
+
+          var rb = document.getElementById("admReviews");
+          rb.innerHTML = (d.reviews || []).map(function (r) {
+            return "<tr><td>" + r.ma_danh_gia + "</td><td>" + esc(r.ten_hien_thi) + "</td><td>" + r.so_sao + " ★</td><td>" + esc(r.do_kho) + "</td><td>" + esc(r.nhan_xet || "-") +
+              '</td><td><button class="adm-btn danger" data-act="del_fb" data-id="' + r.ma_danh_gia + '">Xóa</button></td></tr>';
+          }).join("");
+
+          box.querySelectorAll("button[data-act]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var a = btn.dataset.act, id = parseInt(btn.dataset.id, 10);
+              if (a === "role") adminPost({ type: "set_role", id: id, value: btn.dataset.val });
+              else if (a === "hints") adminPost({ type: "add_hints", id: id, value: 5 });
+              else if (a === "del_score") adminPost({ type: "delete_score", id: id });
+              else if (a === "del_fb") adminPost({ type: "delete_feedback", id: id });
+            });
+          });
+        }, function (err) {
+          box.classList.add("hidden");
+          st.innerHTML = (err.status === 401 || err.status === 403)
+            ? 'Bạn cần đăng nhập bằng tài khoản <b>Quản trị viên</b> tại <a href="auth.html">trang Đăng nhập</a>.'
+            : ("Không tải được trang quản trị: " + esc(err.message || "lỗi kết nối"));
+        });
+      }
+      document.addEventListener("DOMContentLoaded", loadOverview);
+    })();
+  </script>
+</body>
+</html>

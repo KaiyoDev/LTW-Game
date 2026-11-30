@@ -7,6 +7,8 @@ CREATE TABLE NGUOI_CHOI (
   ten_dang_nhap VARCHAR(50) UNIQUE NOT NULL,
   mat_khau      VARCHAR(255) NOT NULL,
   email         VARCHAR(100) UNIQUE,
+  vai_tro       VARCHAR(20) NOT NULL DEFAULT 'player',
+  luot_goi_y    INT NOT NULL DEFAULT 3,
   ngay_tao      DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

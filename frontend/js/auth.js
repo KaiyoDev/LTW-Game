@@ -151,7 +151,7 @@
         return;
       }
       if (!window.QD || typeof QD.login !== "function") {
-        showMsg(msg, "Không tìm thấy mô-đun kết nối máy chủ (api.js).", true);
+        showMsg(msg, "Hệ thống kết nối tạm thời chưa sẵn sàng. Vui lòng tải lại trang.", true);
         return;
       }
 
@@ -216,7 +216,7 @@
         return;
       }
       if (!window.QD || typeof QD.register !== "function" || typeof QD.login !== "function") {
-        showMsg(msg, "Không tìm thấy mô-đun kết nối máy chủ (api.js).", true);
+        showMsg(msg, "Hệ thống kết nối tạm thời chưa sẵn sàng. Vui lòng tải lại trang.", true);
         return;
       }
 
