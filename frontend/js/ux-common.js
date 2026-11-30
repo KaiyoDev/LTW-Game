@@ -783,6 +783,223 @@
     } catch(e){ return null; }
   };
 
+  /* 9. Dẫn chuyện mở đầu dạng 3 thẻ slide (Bối cảnh -> Manh mối & Mục tiêu -> Cách chơi nhanh) cho cả 6 chương */
+  var STORY_BRIEFS = {
+    1: {
+      stamp: "CHƯƠNG 01 · 10/03/1998 · 08:00 SÁNG",
+      place: "Nhà trọ Sáu Lành · Hẻm 41 Nguyễn Trãi, Quận 5",
+      cta: "Trèo cửa sổ vào Phòng trọ số 4 →",
+      slides: [
+        {
+          kicker: "PHẦN 1 / 3 · MỞ ĐẦU VỤ ÁN",
+          title: "Chú Bảo biến mất cùng sự thật sau 6 chuyến hàng",
+          body: "Chú Đặng Quốc Bảo giữ sổ giao hàng của Công ty Vận tải Hòa Bình. Chú phát hiện quản lý Phạm Đức Long sửa số cân để rút thuốc đắt tiền tuồn ra chợ đen. Trước khi mất tích, chú xé 6 trang sổ thật đóng dấu quạ đen, giấu dọc tuyến đường cuối cùng."
+        },
+        {
+          kicker: "PHẦN 2 / 3 · NHIỆM VỤ CHƯƠNG 1",
+          title: "Tìm Trang sổ số 1 trước mốc 09:40",
+          body: "Bạn vào vai Đặng Minh An, cháu chú Bảo. Phòng trọ số 4 của chú bị gài chốt từ bên trong, có người lạ liên tục dò hỏi. Hãy trèo cửa sổ vào phòng, lần theo thói quen của chú Bảo để lấy Trang sổ số 1 và vật dẫn đường sang địa điểm kế tiếp."
+        },
+        {
+          kicker: "PHẦN 3 / 3 · CÁCH ĐIỀU TRA NHANH",
+          title: "3 thao tác cơ bản để phá án",
+          guide: true
+        }
+      ]
+    },
+    2: {
+      stamp: "CHƯƠNG 02 · 10/03/1998 · 10:30 TRƯA",
+      place: "Rạp chiếu bóng Lệ Thanh (1962) · Chợ Lớn",
+      cta: "Bước vào sảnh rạp Lệ Thanh →",
+      slides: [
+        {
+          kicker: "PHẦN 1 / 3 · DẪN CHUYỆN TỪ CHƯƠNG 1",
+          title: "Cuống vé ghế G7 dẫn tới rạp chiếu bóng cũ",
+          body: "Kẹp cùng Trang sổ số 1 là cuống vé rạp Lệ Thanh hàng ghế G7 ngày 24/02. Chú Bảo từng hẹn gặp người quen tại buổi chiếu muộn ở đây trước khi biến mất."
+        },
+        {
+          kicker: "PHẦN 2 / 3 · NHIỆM VỤ CHƯƠNG 2",
+          title: "Giải mã cuộn phim 35mm & tìm Trang sổ số 2 (hạn 12:10)",
+          body: "Đối chiếu sổ vé ở quầy chị Phượng, mượn đèn pin soi kỹ hàng ghế G7, lắp phim lên máy chiếu 35mm và cẩn thận khi cả rạp đột ngột cúp điện giữa chừng."
+        },
+        {
+          kicker: "PHẦN 3 / 3 · LƯU Ý ĐIỀU TRA",
+          title: "Đèn pin & bằng chứng đối chất",
+          guide: true
+        }
+      ]
+    },
+    3: {
+      stamp: "CHƯƠNG 03 · 10/03/1998 · 14:00 CHIỀU",
+      place: "Tiệm sửa radio Chính Phát · Khu Nhật Tảo, Quận 10",
+      cta: "Tới trước cửa sắt tiệm radio →",
+      slides: [
+        {
+          kicker: "PHẦN 1 / 3 · DẪN CHUYỆN TỪ CHƯƠNG 2",
+          title: "Nắp hộp phim khắc tay chỉ về khu chợ điện tử Nhật Tảo",
+          body: "Ông Tư ở rạp Lệ Thanh đã trao Trang sổ số 2 cùng nắp hộp phim có khắc địa chỉ tiệm radio Chính Phát. Nơi đây chú Bảo từng gửi sửa một chiếc radio cũ mang theo bí mật."
+        },
+        {
+          kicker: "PHẦN 2 / 3 · NHIỆM VỤ CHƯƠNG 3",
+          title: "Gõ đúng mật hiệu, dò sóng & lấy Trang sổ số 3 (hạn 16:20)",
+          body: "Gõ cửa theo nhịp riêng chú Bảo ghi trong sổ bìa đen, tìm đúng chiếc radio của chú trong kho linh kiện, ghép đồ lấy chiếc vít rơi và cẩn thận khi đàn em của Long tới tiệm."
+        },
+        {
+          kicker: "PHẦN 3 / 3 · LƯU Ý ĐIỀU TRA",
+          title: "Ghép đồ & quan sát kỹ mạch điện",
+          guide: true
+        }
+      ]
+    },
+    4: {
+      stamp: "CHƯƠNG 04 · 10/03/1998 · 23:10 ĐÊM MƯA",
+      place: "Bến xe Chợ Lớn · Tuyến Sài Gòn - Cần Thơ",
+      cta: "Bước vào sảnh chờ bến xe →",
+      slides: [
+        {
+          kicker: "PHẦN 1 / 3 · DẪN CHUYỆN TỪ CHƯƠNG 3",
+          title: "Tấm vé xe đò cũ kẹp trong ống thông gió",
+          body: "Rời khu Nhật Tảo cùng Trang sổ số 3, An cầm trong tay tấm vé xe đò chuyến đêm Sài Gòn - Cần Thơ. Dưới cơn mưa đêm 23:10, chuyến xe sắp xuất bến sớm hơn lịch."
+        },
+        {
+          kicker: "PHẦN 2 / 3 · NHIỆM VỤ CHƯƠNG 4",
+          title: "Tìm đúng xe số 7 & mở hộp đồ 3 chốt (hạn 00:30)",
+          body: "Soi bảng giờ bị mưa nhòe, đối chiếu sổ bán vé để mượn đèn pin, phân biệt xe số 7 thật với xe số 9 đánh lạc hướng và thuyết phục tài xế Năm bằng 2 bằng chứng."
+        },
+        {
+          kicker: "PHẦN 3 / 3 · LƯU Ý ĐIỀU TRA",
+          title: "Đua với giờ xuất bến",
+          guide: true
+        }
+      ]
+    },
+    5: {
+      stamp: "CHƯƠNG 05 · 11/03/1998 · 05:00 RẠNG SÁNG",
+      place: "Nhà thuốc An Bình · Quận 10",
+      cta: "Bước vào quầy thuốc An Bình →",
+      slides: [
+        {
+          kicker: "PHẦN 1 / 3 · DẪN CHUYỆN TỪ CHƯƠNG 4",
+          title: "Nhãn thùng thuốc lô 114 dẫn về điểm tiêu thụ",
+          body: "Sau đêm mưa ở bến xe Chợ Lớn, An đã có 4 trang sổ và nhãn thùng thuốc lô 114. Trời vừa hửng sáng 05:00, An tìm tới Nhà thuốc An Bình nơi lô thuốc bị rút ruột được giao tới."
+        },
+        {
+          kicker: "PHẦN 2 / 3 · NHIỆM VỤ CHƯƠNG 5",
+          title: "Lật tẩy lọ thuốc thiếu cân & mở két sắt 4 số (hạn 07:10)",
+          body: "Dùng cân tiểu ly tìm lọ thuốc nhẹ bất thường, đối chất phụ tá Khoa, hơ nhãn mực chìm trên đèn cồn để tìm ngày tháng mở chiếc két sắt 4 số duy nhất trong cả vụ án."
+        },
+        {
+          kicker: "PHẦN 3 / 3 · LƯU Ý ĐIỀU TRA",
+          title: "Cẩn thận cuộc gọi bất ngờ của Long",
+          guide: true
+        }
+      ]
+    },
+    6: {
+      stamp: "CHƯƠNG 06 · 11/03/1998 · 07:30 SÁNG",
+      place: "Nhà in Mực Tím · Quận 1 · Hồi kết",
+      cta: "Tới cửa Nhà in Mực Tím →",
+      slides: [
+        {
+          kicker: "PHẦN 1 / 3 · DẪN CHUYỆN TỪ CHƯƠNG 5",
+          title: "Bản in thử dính mực tím & giờ kiểm tra sổ 09:00",
+          body: "Chỉ còn 90 phút trước giờ thanh tra kiểm tra sổ sách. Bản in thử dính mực tím từ két sắt Nhà thuốc An Bình chỉ thẳng tới Nhà in Mực Tím ở Quận 1, nơi chú Bảo đang ẩn náu suốt 11 ngày."
+        },
+        {
+          kicker: "PHẦN 2 / 3 · NHIỆM VỤ CHƯƠNG CUỐI",
+          title: "In bản sao, mở vách gác lưu trữ & đoàn tụ chú Bảo (hạn 09:00)",
+          body: "Chứng minh thân phận với ông Mực, ghép bản thảo, chọn đúng bản kẽm 218 kg để in bản sao Trang 5, mở lối lên gác gặp chú Bảo và xử lý cuộc đối đầu cuối cùng với quản lý Long."
+        },
+        {
+          kicker: "PHẦN 3 / 3 · SẴN SÀNG PHÁ ÁN",
+          title: "Hoàn tất 6 trang sổ quạ đen",
+          guide: true
+        }
+      ]
+    }
+  };
+
+  function initStoryBriefing(){
+    var ov = $("introOverlay");
+    var startBtn = $("btnStart");
+    if(!ov || !startBtn) return;
+    var chap = detectChapter();
+    var data = STORY_BRIEFS[chap] || STORY_BRIEFS[1];
+    var card = ov.querySelector(".card, .modal, .close-card") || ov.firstElementChild;
+    if(!card) return;
+
+    /* Giữ nguyên #btnStart ẩn bên trong để kích hoạt đúng logic startChapter của từng game*.js */
+    startBtn.style.display = "none";
+    var wrap = document.createElement("div");
+    wrap.className = "brief-wrap";
+    var step = 0;
+
+    function finishBrief(){
+      startBtn.click();
+    }
+
+    function renderSlide(){
+      var s = data.slides[step];
+      var isLast = step === data.slides.length - 1;
+      var dots = data.slides.map(function(_, i){
+        return '<span class="brief-dot' + (i === step ? ' on' : '') + '"></span>';
+      }).join("");
+      var bodyHtml = s.guide
+        ? '<div class="brief-guide">' +
+            '<div class="bg-row"><span class="bg-ic">🚶</span><div><b>Di chuyển:</b> Chạm thẳng xuống sàn, dùng phím <code>WASD / Mũi tên</code> (PC) hoặc thanh mũi tên cảm ứng (Mobile).</div></div>' +
+            '<div class="bg-row"><span class="bg-ic">✨</span><div><b>Tương tác:</b> Lại gần đồ vật sẽ tự phát sáng viền vàng. Chạm vào vật hoặc bấm <code>E</code> (tương tác) / <code>F</code> (nhặt đồ).</div></div>' +
+            '<div class="bg-row"><span class="bg-ic">🎒</span><div><b>Túi đồ &amp; Gợi ý:</b> Chạm vật phẩm hoặc bấm phím <code>1–9</code> để cầm trên tay. Cần định hướng? Bấm nút <b>Gợi ý</b> trên thanh đỏ.</div></div>' +
+          '</div>'
+        : '<p class="brief-body">' + s.body + '</p>';
+
+      wrap.innerHTML =
+        '<div class="brief-top">' +
+          '<span class="brief-stamp">' + data.stamp + '</span>' +
+          '<button class="brief-skip" type="button" id="briefSkip">Bỏ qua ✕</button>' +
+        '</div>' +
+        '<div class="brief-place">' + data.place + '</div>' +
+        '<div class="brief-kicker">' + s.kicker + '</div>' +
+        '<h2 class="brief-title">' + s.title + '</h2>' +
+        bodyHtml +
+        '<div class="brief-foot">' +
+          '<div class="brief-dots">' + dots + '</div>' +
+          '<div class="brief-btns">' +
+            (step > 0 ? '<button class="btn ghost small" type="button" id="briefPrev">← Quay lại</button>' : '') +
+            '<button class="btn small" type="button" id="briefNext">' + (isLast ? data.cta : 'Tiếp tục →') + '</button>' +
+          '</div>' +
+        '</div>';
+
+      var skip = $("briefSkip"), prev = $("briefPrev"), next = $("briefNext");
+      if(skip) skip.onclick = finishBrief;
+      if(prev) prev.onclick = function(){ step = Math.max(0, step - 1); renderSlide(); };
+      if(next) next.onclick = function(){ if(isLast) finishBrief(); else { step++; renderSlide(); } };
+    }
+
+    /* Ẩn nội dung tĩnh cũ trong card, giữ nguyên #btnStart trong DOM */
+    Array.prototype.forEach.call(card.children, function(ch){
+      if(ch !== startBtn) ch.style.display = "none";
+    });
+    card.appendChild(wrap);
+    renderSlide();
+
+    /* Hỗ trợ bấm Enter / mũi tên phải để qua nhanh các thẻ dẫn chuyện */
+    window.addEventListener("keydown", function(e){
+      if(!ov.classList.contains("open")) return;
+      if(e.key === "Enter" || e.key === "ArrowRight"){
+        e.preventDefault();
+        if(step >= data.slides.length - 1) finishBrief();
+        else { step++; renderSlide(); }
+      } else if(e.key === "ArrowLeft" && step > 0){
+        e.preventDefault();
+        step--;
+        renderSlide();
+      } else if(e.key === "Escape"){
+        e.preventDefault();
+        finishBrief();
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function(){
     injectStyles();
     cleanUI();
@@ -792,5 +1009,6 @@
     initHintsAndTopup();
     initModalKeyboard();
     initInventoryHotkeys();
+    initStoryBriefing();
   });
 })();
