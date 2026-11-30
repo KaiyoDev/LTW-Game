@@ -1,10 +1,14 @@
 /* Cấu hình frontend game Quạ Đen.
-   Tự động nhận diện địa chỉ backend theo URL hiện tại (Laragon /LTW-Game/ hoặc php -S localhost:8000). */
+   Tự động nhận diện địa chỉ API theo URL hiện tại (domain root, Laragon /LTW-Game/frontend/, hoặc php -S localhost:8000). */
 window.QUA_DEN_API_BASE = (function () {
-  var p = (window.location && window.location.pathname) || "";
+  var loc = window.location || {};
+  var p = loc.pathname || "";
   var idx = p.indexOf("/frontend/");
-  if (idx !== -1 && window.location.origin && window.location.origin !== "null") {
-    return window.location.origin + p.slice(0, idx) + "/backend/api";
+  if (idx !== -1 && loc.origin && loc.origin !== "null") {
+    return loc.origin + p.slice(0, idx) + "/backend/api";
+  }
+  if (loc.origin && loc.origin !== "null" && /^https?:/.test(loc.protocol || "")) {
+    return loc.origin + "/backend/api";
   }
   return "http://localhost:8000/backend/api";
 })();
