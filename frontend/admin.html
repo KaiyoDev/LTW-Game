@@ -131,7 +131,7 @@
         }, function (err) {
           box.classList.add("hidden");
           st.innerHTML = (err.status === 401 || err.status === 403)
-            ? 'Bạn cần đăng nhập bằng tài khoản <b>Admin</b> (ví dụ: <code>admin</code> / <code>admin123</code> hoặc <code>hoangan</code>) tại <a href="auth.html">trang Đăng nhập</a>.'
+            ? 'Bạn cần đăng nhập bằng tài khoản <b>Quản trị viên</b> tại <a href="auth.html">trang Đăng nhập</a>.'
             : ("Không tải được trang quản trị: " + esc(err.message || "lỗi kết nối"));
         });
       }
