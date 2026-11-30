@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Quạ Đen: Chương 5, Nhà thuốc An Bình và lọ thuốc không nhãn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#070a09; --panel:rgba(13,18,17,.78); --ink:#e2ddd0; --ink-soft:#8d9692;
+        --line:rgba(210,198,170,.14); --accent:#b89146; --accent-2:#5d9685; --blood:#8c2623;
+        --slot:rgba(226,221,208,.04); --slot-line:rgba(210,198,170,.18); --bar:rgba(13,18,17,.78);
+        --shadow:inset 0 1px 0 rgba(242,234,214,.09), 0 16px 42px rgba(0,0,0,.72);
+        --font-display:"Newsreader", Georgia, "Times New Roman", serif;
+        --font-apple:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:var(--font-apple); font-variant-numeric:tabular-nums;
+        background:
+          radial-gradient(ellipse 65% 45% at 18% 8%, rgba(28,82,70,.28), transparent 62%),
+          radial-gradient(ellipse 60% 50% at 85% 22%, rgba(92,72,34,.22), transparent 65%),
+          var(--bg);
+        background-attachment:fixed; color:var(--ink);
+        min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+        padding:14px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+      }
+      body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:40; box-shadow:inset 0 0 130px rgba(0,0,0,.78); }
+      button{ font-family:inherit; cursor:pointer; min-height:2.25rem; touch-action:manipulation; }
+      .wrap{ width:100%; max-width:1240px; display:flex; flex-direction:column; gap:12px; }
+      .game-layout{ display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:14px; align-items:start; }
+      .game-main{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+      .game-side{ display:flex; flex-direction:column; gap:10px; min-width:0; position:sticky; top:12px; }
+
+      .topbar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .topbar .room-name{ font-family:var(--font-display); font-size:clamp(1.08rem, 2.2vw, 1.3rem); font-weight:500; margin-right:auto; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+      .room-name .chap{ font-family:var(--font-apple); font-size:.66rem; font-weight:600; color:var(--ink-soft); letter-spacing:.1em; text-transform:uppercase; }
+      .tbtn{ text-decoration:none; border-radius:999px; background:var(--panel); color:var(--ink); border:1px solid var(--line); backdrop-filter:blur(18px); padding:6px 12px; min-height:38px; font-size:.84rem; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; }
+      .tbtn:hover{ border-color:rgba(207,169,92,.45); color:#cfa95c; }
+      .tbtn.gold{ background:linear-gradient(180deg,#9c2b27,#751d1a); border-color:rgba(214,114,108,.35); color:#f3eee4; }
+      .clock-pill{ display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; font-size:.82rem; font-weight:600; background:rgba(14,16,17,.82); border:1px solid rgba(207,169,92,.32); color:#cfa95c; white-space:nowrap; }
+      .clock-pill.warn{ border-color:rgba(184,59,54,.65); color:#f0b2ad; background:rgba(140,38,35,.28); }
+      .game-user{ font-size:.8rem; font-weight:600; color:#cfa95c; }
+
+      .scene-shell{ position:relative; border-radius:16px; overflow:hidden; border:1px solid rgba(210,198,170,.16); box-shadow:var(--shadow); background:#131f1c; aspect-ratio:4/3; width:100%; max-width:min(100%, calc((100dvh - 140px) * 4 / 3)); margin:0 auto; user-select:none; }
+      .scene{ position:absolute; inset:0; display:none; }
+      .scene.active{ display:block; }
+      .scene svg{ width:100%; height:100%; display:block; }
+
+      .hotspot{ position:absolute; background:transparent; border:none; padding:0; margin:0; min-height:0; cursor:pointer; border-radius:8px; z-index:9; }
+      .hotspot:hover, .hotspot:focus-visible{ box-shadow:inset 0 0 0 2px rgba(255,238,190,.55), inset 0 0 22px rgba(255,238,190,.28); }
+      .hotspot::after{ content:attr(aria-label); position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%) translateY(4px); background:rgba(12,14,16,.92); color:#f3ead2; border:1px solid rgba(207,169,92,.45); font-size:.74rem; font-weight:600; white-space:nowrap; padding:4px 9px; border-radius:999px; pointer-events:none; opacity:0; transition:opacity .15s, transform .15s; z-index:12; }
+      .hotspot:hover::after, .hotspot:focus-visible::after{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+      .nav-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:10; width:44px; height:44px; border-radius:999px; background:rgba(12,14,15,.65); border:1px solid rgba(210,198,170,.16); color:#f3ead2; font-size:1.5rem; display:flex; align-items:center; justify-content:center; min-height:0; }
+      .nav-arrow.left{ left:8px; } .nav-arrow.right{ right:8px; }
+      .vignette{ position:absolute; inset:0; pointer-events:none; z-index:2; box-shadow:inset 0 0 90px rgba(4,10,8,.52), inset 0 0 18px rgba(4,10,8,.35); }
+      .room-tag{ position:absolute; left:12px; bottom:10px; z-index:10; pointer-events:none; border-radius:999px; background:rgba(12,14,15,.72); border:1px solid rgba(210,198,170,.16); color:#f3ead2; font-size:.78rem; font-weight:600; padding:5px 11px; }
+
+      .player{ position:absolute; z-index:6; width:11.2%; aspect-ratio:68/172; left:24%; top:93%; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 10px 10px rgba(0,0,0,.55)); }
+      .player-inner{ width:100%; height:100%; transform-origin:50% 92%; }
+      .player.flip .player-inner{ transform:scaleX(-1); }
+      .player.walking .player-inner{ animation:walkBob .36s ease-in-out infinite alternate; }
+      .player.flip.walking .player-inner{ animation:walkBobFlip .36s ease-in-out infinite alternate; }
+      .player .held-item{ position:absolute; right:-10px; top:48%; width:32px; height:32px; display:none; align-items:center; justify-content:center; background:transparent; border:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.85)); }
+      .player.has-held .held-item{ display:flex; }
+      .player .held-item svg{ width:100%; height:100%; }
+      .player .walk-shadow{ position:absolute; left:12%; right:12%; bottom:-2%; height:10px; border-radius:50%; background:rgba(0,0,0,.35); filter:blur(2px); }
+      @keyframes walkBob{ from{ transform:translateY(0) rotate(-1.2deg);} to{ transform:translateY(-4.5%) rotate(1.2deg);} }
+      @keyframes walkBobFlip{ from{ transform:scaleX(-1) translateY(0) rotate(-1.2deg);} to{ transform:scaleX(-1) translateY(-4.5%) rotate(1.2deg);} }
+      .click-marker{ position:absolute; z-index:5; width:26px; height:26px; margin:-13px 0 0 -13px; border:2px solid rgba(255,238,190,.95); border-radius:50%; pointer-events:none; opacity:0; }
+      .click-marker.pop{ animation:markerPop .5s ease-out forwards; }
+      @keyframes markerPop{ 0%{opacity:1; transform:scale(.4);} 100%{opacity:0; transform:scale(1.5);} }
+      .target-ring{ position:absolute; z-index:5; border:2px dashed rgba(255,238,190,.9); border-radius:8px; pointer-events:none; opacity:0; transition:opacity .2s; }
+      .target-ring.show{ opacity:1; }
+
+      .controls-hint, .dialogue, .inv-wrap, .card{ border-radius:14px; background:var(--panel); border:1px solid var(--line); backdrop-filter:blur(20px); box-shadow:var(--shadow); }
+      .controls-hint{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:.8rem; color:var(--ink-soft); padding:8px 12px; }
+      .controls-hint kbd{ font-family:inherit; font-size:.72rem; font-weight:700; background:var(--slot); border:1px solid var(--slot-line); border-bottom-width:2px; border-radius:5px; padding:1px 6px; color:var(--ink); }
+      .dialogue{ min-height:64px; padding:12px 16px; display:flex; align-items:center; font-family:var(--font-display); font-size:1.05rem; line-height:1.58; border-left:3px solid #8c2623; }
+      .dialogue .who{ font-family:var(--font-display); font-style:italic; color:#b83b36; margin-right:8px; white-space:nowrap; }
+      .objective{ font-size:.82rem; color:var(--ink-soft); display:flex; gap:8px; align-items:center; padding:0 4px; }
+      .objective b{ color:#7fb3a5; }
+      .inv-wrap{ padding:10px 12px; }
+      .inv-label{ font-size:.7rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:8px; }
+      .inv{ display:flex; gap:8px; flex-wrap:wrap; }
+      .slot{ width:60px; height:60px; border-radius:12px; border:1.5px dashed var(--slot-line); background:var(--slot); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:4px 2px; min-height:60px; }
+      .slot.filled{ border-style:solid; cursor:pointer; }
+      .slot.selected{ border-color:#b83b36; box-shadow:0 0 0 2px rgba(184,59,54,.65) inset; background:rgba(255,255,255,.06); }
+      .slot.pulse{ animation:slotPulse .65s ease-in-out 3; }
+      @keyframes slotPulse{ 0%,100%{ border-color:var(--slot-line); box-shadow:none; } 50%{ border-color:#f5c96b; box-shadow:0 0 0 3px rgba(245,201,107,.55); } }
+      .slot svg{ width:30px; height:30px; }
+      .slot .nm{ font-size:.54rem; font-weight:600; text-align:center; line-height:1.12; color:var(--ink); }
+      .inv-server{ margin-top:8px; font-size:.8rem; color:var(--ink-soft); border-top:1px dashed var(--slot-line); padding-top:8px; line-height:1.5; }
+      .save-hint{ font-size:.78rem; color:var(--ink-soft); }
+
+      .vn-overlay{ position:absolute; inset:0; z-index:30; display:none; background:linear-gradient(180deg, rgba(6,7,8,.06) 35%, rgba(6,7,8,.76) 100%); align-items:flex-end; justify-content:center; padding:12px; }
+      .vn-overlay.open{ display:flex; }
+      .vn-card{ width:100%; text-align:left; background:rgba(12,14,16,.9); backdrop-filter:blur(18px); border:1px solid rgba(207,169,92,.36); border-radius:14px; padding:12px 14px; }
+      .vn-head{ display:flex; align-items:flex-end; gap:12px; margin-bottom:8px; }
+      .vn-avatar{ width:68px; height:68px; border-radius:12px; flex-shrink:0; overflow:hidden; border:1.5px solid rgba(207,169,92,.45); margin-top:-30px; background:#141f1c; }
+      .vn-avatar svg{ width:100%; height:100%; display:block; }
+      .vn-meta{ flex:1; min-width:0; }
+      .vn-meta h3{ margin:0; font-family:var(--font-display); font-size:1.12rem; color:#e8c77a; }
+      .vn-meta span{ font-size:.74rem; color:var(--ink-soft); }
+      .vn-close{ background:transparent; border:1px solid rgba(210,198,170,.2); border-radius:8px; width:30px; height:30px; min-height:30px; color:var(--ink-soft); }
+      .vn-body{ font-family:var(--font-display); font-size:1.06rem; line-height:1.58; color:var(--ink); min-height:54px; cursor:pointer; padding:4px 2px 6px; }
+      .vn-clues{ margin:6px 0 8px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(210,198,170,.14); font-size:.82rem; color:#d8d0be; line-height:1.5; max-height:110px; overflow-y:auto; }
+      .vn-clues div{ padding:2px 0; border-bottom:1px dashed rgba(210,198,170,.1); }
+      .vn-choices{ display:flex; flex-direction:column; gap:6px; margin:6px 0; max-height:150px; overflow-y:auto; }
+      .chat-choice{ text-align:left; background:rgba(226,221,208,.06); color:var(--ink); border:1px solid rgba(210,198,170,.18); border-radius:10px; padding:8px 12px; font-size:.86rem; font-weight:500; }
+      .chat-choice:hover:not(:disabled){ border-color:rgba(207,169,92,.55); background:rgba(207,169,92,.14); }
+      .chat-choice:disabled{ opacity:.45; cursor:not-allowed; }
+      .vn-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; }
+      .vn-hint{ font-size:.72rem; color:var(--ink-soft); }
+      .vn-foot .btn{ margin-top:0; padding:6px 16px; min-height:34px; font-size:.84rem; }
+
+      .overlay{ position:fixed; inset:0; z-index:50; display:none; backdrop-filter:blur(10px); background:rgba(5,6,7,.78); align-items:center; justify-content:center; padding:16px; }
+      .overlay.open{ display:flex; }
+      .card{ color:var(--ink); max-width:500px; width:100%; padding:20px; max-height:88vh; overflow-y:auto; text-align:center; }
+      .card:has(.puzzle-split){ max-width:680px; width:min(680px, 94vw); }
+      .card h2{ font-family:var(--font-display); margin:0 0 6px; font-size:1.3rem; font-weight:700; }
+      .card p{ margin:6px 0; line-height:1.6; font-size:.94rem; }
+      .card .sub{ color:var(--ink-soft); font-size:.86rem; }
+      .btn{ border-radius:999px; background:linear-gradient(180deg,#9c2b27,#751d1a); border:1px solid rgba(214,114,108,.35); color:#f3eee4; padding:10px 22px; font-size:.96rem; font-weight:700; margin-top:12px; text-decoration:none; display:inline-block; }
+      .btn.ghost{ background:rgba(226,221,208,.06); color:var(--ink); border:1px solid var(--line); }
+      .close-x{ float:right; background:transparent; border:1px solid var(--line); border-radius:8px; width:36px; height:36px; min-height:36px; color:var(--ink); }
+      .mg-box{ margin:12px auto; padding:12px; border-radius:12px; background:rgba(0,0,0,.32); border:1px solid var(--line); text-align:left; }
+      .mg-row{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:10px 0; }
+      .mg-pill{ padding:8px 13px; border-radius:10px; border:1px solid var(--line); background:rgba(226,221,208,.06); color:var(--ink); font-weight:600; font-size:.86rem; }
+      .mg-pill.active{ border-color:#f5c96b; background:rgba(245,201,107,.22); color:#fff4d2; }
+      .mg-pill.ok{ border-color:#68b38c; background:rgba(93,130,119,.28); color:#c9f0d8; }
+      .gauge-wrap{ position:relative; height:22px; border-radius:999px; background:#15171a; border:1px solid var(--line); overflow:hidden; margin:10px 0; }
+      .gauge-zone{ position:absolute; top:0; bottom:0; left:68%; width:14%; background:rgba(184,59,54,.36); border-left:2px solid #e86b65; border-right:2px solid #e86b65; }
+      .safe-display{ font-family:var(--font-display); font-size:2rem; letter-spacing:.45em; text-indent:.45em; background:#101315; border:1px solid var(--line); border-radius:10px; padding:10px 0; margin:12px auto; max-width:250px; min-height:58px; color:#f5d88e; }
+      .pad{ display:grid; grid-template-columns:repeat(3,64px); gap:8px; justify-content:center; margin-top:6px; }
+      .pad button{ height:48px; border-radius:10px; border:1px solid var(--line); background:rgba(226,221,208,.06); font-size:1.15rem; font-weight:700; color:var(--ink); }
+      .pad button:hover{ border-color:#cfa95c; color:#f5d88e; }
+      .freq-slider{ width:100%; accent-color:#cfa95c; margin:10px 0; }
+      .end-stats{ display:flex; gap:10px; justify-content:center; margin:14px 0 4px; flex-wrap:wrap; }
+      .end-stats .st{ background:var(--slot); border:1px solid var(--line); border-radius:10px; padding:10px 16px; }
+      .end-stats .st b{ display:block; font-family:var(--font-display); font-size:1.4rem; }
+      .end-stats .st span{ font-size:.72rem; color:var(--ink-soft); font-weight:700; text-transform:uppercase; }
+      .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px); z-index:60; border-radius:999px; background:rgba(14,16,17,.9); border:1px solid rgba(210,198,170,.22); color:#f5edd6; padding:10px 18px; font-size:.9rem; font-weight:600; opacity:0; pointer-events:none; transition:all .25s; max-width:92vw; text-align:center; }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      .footer-note{ font-size:.78rem; color:var(--ink-soft); text-align:center; }
+      @media (max-width:820px){ .game-layout{ grid-template-columns:1fr; } .game-side{ position:static; } }
+    </style>
+    <link rel="stylesheet" href="css/game-theme.css?v=qd17" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="room-name"><span id="roomName">Quầy thuốc</span><span class="chap">Quạ Đen · Chương 5</span></div>
+        <span class="clock-pill" id="gameClock">05:00 / 07:10</span>
+        <button class="tbtn" id="btnHint" type="button">Gợi ý</button>
+        <button class="tbtn" id="btnChat" type="button">Sổ &amp; Thoại</button>
+        <button class="tbtn" id="btnSound" type="button"><span id="soundLabel">Âm thanh: bật</span></button>
+        <button class="tbtn" id="btnRestart" type="button">Chơi lại</button>
+        <button class="tbtn gold" id="btnSave" type="button">Lưu game</button>
+        <button class="tbtn" id="btnLoad" type="button">Tải game</button>
+        <a class="tbtn" href="game4.html">Chương 4</a>
+        <a class="tbtn" href="index.html">Trang chủ</a>
+        <span class="game-user" id="gameUser"></span>
+      </div>
+
+      <div class="game-layout">
+        <div class="game-main">
+          <div class="scene-shell" id="sceneShell">
+            <!-- ============ ROOM A : QUẦY THUỐC AN BÌNH ============ -->
+            <div class="scene active" id="scene-A">
+              <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-label="Quầy thuốc Nhà thuốc An Bình">
+                <defs>
+                  <linearGradient id="c5rA_wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#19332d"/>
+                    <stop offset="55%" stop-color="#162d28"/>
+                    <stop offset="100%" stop-color="#0e1e1a"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_wainscot" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1f3b34"/>
+                    <stop offset="100%" stop-color="#122420"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_floor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#293532"/>
+                    <stop offset="45%" stop-color="#1d2624"/>
+                    <stop offset="100%" stop-color="#121817"/>
+                  </linearGradient>
+                  <radialGradient id="c5rA_lampGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffdfa0" stop-opacity="0.46"/>
+                    <stop offset="48%" stop-color="#d99a46" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#d99a46" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="c5rA_dawnGlow" cx="50%" cy="0%" r="75%">
+                    <stop offset="0%" stop-color="#4e8a7d" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#162d28" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="c5rA_cabGreen" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#274940"/>
+                    <stop offset="50%" stop-color="#1f3b34"/>
+                    <stop offset="100%" stop-color="#142924"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_cabIn" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0b1714"/>
+                    <stop offset="100%" stop-color="#152924"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_bottle" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#693818"/>
+                    <stop offset="35%" stop-color="#a86435"/>
+                    <stop offset="70%" stop-color="#8b4d24"/>
+                    <stop offset="100%" stop-color="#4e270f"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_brass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f2d58f"/>
+                    <stop offset="50%" stop-color="#cfa95c"/>
+                    <stop offset="100%" stop-color="#7c5a22"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_wood" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6b4d35"/>
+                    <stop offset="50%" stop-color="#4d3624"/>
+                    <stop offset="100%" stop-color="#2e1f14"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_sign" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1d4439"/>
+                    <stop offset="100%" stop-color="#102922"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_coat" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#ece9df"/>
+                    <stop offset="65%" stop-color="#dad6ca"/>
+                    <stop offset="100%" stop-color="#b9b4a7"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_shirt" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#8aa8a2"/>
+                    <stop offset="60%" stop-color="#6e8d87"/>
+                    <stop offset="100%" stop-color="#4d6762"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_skin" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ebd9be"/>
+                    <stop offset="100%" stop-color="#cbb494"/>
+                  </linearGradient>
+                  <linearGradient id="c5rA_glass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#b8e2da" stop-opacity="0.22"/>
+                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06"/>
+                    <stop offset="100%" stop-color="#122622" stop-opacity="0.28"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Tường 05:00 rạng sáng + ốp chân tường gỗ sơn xanh -->
+                <rect x="0" y="0" width="800" height="432" fill="url(#c5rA_wall)"/>
+                <rect x="0" y="0" width="800" height="220" fill="url(#c5rA_dawnGlow)"/>
+                <!-- Vết ẩm vôi tường 1998 -->
+                <path d="M265 92 Q295 140 278 195 Q255 155 265 92 Z" fill="#0d1b18" opacity="0.28"/>
+                <path d="M620 82 Q648 124 636 175 Q614 136 620 82 Z" fill="#0d1b18" opacity="0.25"/>
+                <rect x="0" y="330" width="800" height="102" fill="url(#c5rA_wainscot)"/>
+                <line x1="0" y1="330" x2="800" y2="330" stroke="#2d544a" stroke-width="2"/>
+                <line x1="0" y1="333" x2="800" y2="333" stroke="#0d1916" stroke-width="2"/>
+
+                <!-- Sàn gạch bông caro cổ Sài Gòn 1998 -->
+                <rect x="0" y="432" width="800" height="168" fill="url(#c5rA_floor)"/>
+                <g stroke="#111716" stroke-width="1.2" opacity="0.55">
+                  <line x1="0" y1="454" x2="800" y2="454"/>
+                  <line x1="0" y1="482" x2="800" y2="482"/>
+                  <line x1="0" y1="518" x2="800" y2="518"/>
+                  <line x1="0" y1="562" x2="800" y2="562"/>
+                  <line x1="90" y1="432" x2="20" y2="600"/>
+                  <line x1="190" y1="432" x2="145" y2="600"/>
+                  <line x1="295" y1="432" x2="270" y2="600"/>
+                  <line x1="400" y1="432" x2="400" y2="600"/>
+                  <line x1="505" y1="432" x2="530" y2="600"/>
+                  <line x1="610" y1="432" x2="655" y2="600"/>
+                  <line x1="710" y1="432" x2="780" y2="600"/>
+                </g>
+                <!-- Ô gạch bông mờ trang trí -->
+                <g fill="#5b726c" opacity="0.14">
+                  <polygon points="190,432 295,432 282,454 176,454"/>
+                  <polygon points="400,432 505,432 512,454 400,454"/>
+                  <polygon points="610,432 710,432 732,454 624,454"/>
+                  <polygon points="164,482 276,482 270,518 152,518"/>
+                  <polygon points="400,482 518,482 524,518 400,518"/>
+                </g>
+                <line x1="0" y1="432" x2="800" y2="432" stroke="#0b1110" stroke-width="3"/>
+
+                <!-- Quầng sáng đèn bàn hổ phách trên quầy -->
+                <ellipse cx="445" cy="296" rx="225" ry="155" fill="url(#c5rA_lampGlow)"/>
+
+                <!-- Bảng hiệu NHÀ THUỐC AN BÌNH · Q.10 -->
+                <g>
+                  <rect x="194" y="26" width="420" height="54" rx="6" fill="#000" opacity="0.32"/>
+                  <rect x="190" y="20" width="420" height="54" rx="6" fill="url(#c5rA_sign)" stroke="#14100c" stroke-width="2.4"/>
+                  <rect x="195" y="25" width="410" height="44" rx="4" fill="none" stroke="url(#c5rA_brass)" stroke-width="2"/>
+                  <circle cx="204" cy="34" r="2.2" fill="#cfa95c"/><circle cx="596" cy="34" r="2.2" fill="#cfa95c"/>
+                  <circle cx="204" cy="60" r="2.2" fill="#cfa95c"/><circle cx="596" cy="60" r="2.2" fill="#cfa95c"/>
+                  <text x="400" y="54" text-anchor="middle" fill="#ecf6f0" font-family="Be Vietnam Pro, sans-serif" font-size="19" font-weight="800" letter-spacing="2">✚ NHÀ THUỐC AN BÌNH · Q.10</text>
+                </g>
+
+                <!-- 1. TỦ THUỐC GỖ SƠN XANH CỔ (Lô 114 nắp sao vs Lô 141 nắp thẳng) -->
+                <g>
+                  <!-- Đổ bóng tiếp xúc sàn -->
+                  <ellipse cx="143" cy="436" rx="116" ry="9" fill="#000" opacity="0.38"/>
+                  <!-- Khung tủ gỗ sơn xanh vintage + gờ mái -->
+                  <rect x="28" y="96" width="230" height="12" rx="3" fill="url(#c5rA_cabGreen)" stroke="#14100c" stroke-width="2.2"/>
+                  <rect x="34" y="106" width="218" height="326" rx="3" fill="url(#c5rA_cabGreen)" stroke="#14100c" stroke-width="2.6"/>
+                  <!-- Vân gỗ nhẹ trên khung -->
+                  <line x1="40" y1="112" x2="40" y2="426" stroke="#315c51" stroke-width="1.2" opacity="0.45"/>
+                  <line x1="246" y1="112" x2="246" y2="426" stroke="#0d1b17" stroke-width="1.4" opacity="0.6"/>
+                  <!-- 3 khoang kính bên trong -->
+                  <rect x="46" y="118" width="194" height="90" rx="2" fill="url(#c5rA_cabIn)" stroke="#121c19" stroke-width="1.8"/>
+                  <rect x="46" y="220" width="194" height="90" rx="2" fill="url(#c5rA_cabIn)" stroke="#121c19" stroke-width="1.8"/>
+                  <rect x="46" y="322" width="194" height="96" rx="2" fill="url(#c5rA_cabIn)" stroke="#121c19" stroke-width="1.8"/>
+
+                  <!-- Biển tên kệ -->
+                  <rect x="64" y="123" width="158" height="19" rx="3" fill="#172e28" stroke="#cfa95c" stroke-width="1.2"/>
+                  <text x="143" y="136" text-anchor="middle" fill="#f3d997" font-family="Be Vietnam Pro, sans-serif" font-size="9.5" font-weight="700">KỆ KHÁNG SINH (114 / 141)</text>
+
+                  <!-- Hàng 1: 5 lọ thủy tinh nâu có bóng kính & nhãn giấy -->
+                  <g>
+                    <!-- Lọ 1 -->
+                    <ellipse cx="68" cy="204" rx="12" ry="3" fill="#000" opacity="0.4"/>
+                    <rect x="57" y="158" width="22" height="44" rx="4" fill="url(#c5rA_bottle)" stroke="#1d120b" stroke-width="1.6"/>
+                    <rect x="62" y="150" width="12" height="8" rx="1.5" fill="url(#c5rA_brass)" stroke="#1d120b" stroke-width="1.2"/>
+                    <rect x="60" y="170" width="16" height="17" rx="1" fill="#e9dfc7" stroke="#5c472e" stroke-width="0.9"/>
+                    <line x1="62" y1="162" x2="62" y2="196" stroke="#f7dfc4" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+                    <!-- Lọ 2 -->
+                    <ellipse cx="105" cy="204" rx="12" ry="3" fill="#000" opacity="0.4"/>
+                    <rect x="94" y="158" width="22" height="44" rx="4" fill="url(#c5rA_bottle)" stroke="#1d120b" stroke-width="1.6"/>
+                    <rect x="99" y="150" width="12" height="8" rx="1.5" fill="#c7bba6" stroke="#1d120b" stroke-width="1.2"/>
+                    <rect x="97" y="170" width="16" height="17" rx="1" fill="#e9dfc7" stroke="#5c472e" stroke-width="0.9"/>
+                    <line x1="99" y1="162" x2="99" y2="196" stroke="#f7dfc4" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+                    <!-- Lọ 3 (Lô 114 nổi bật) -->
+                    <ellipse cx="143" cy="204" rx="12" ry="3" fill="#000" opacity="0.4"/>
+                    <rect x="132" y="156" width="22" height="46" rx="4" fill="url(#c5rA_bottle)" stroke="#1d120b" stroke-width="1.6"/>
+                    <rect x="136" y="148" width="14" height="8" rx="1.5" fill="url(#c5rA_brass)" stroke="#1d120b" stroke-width="1.2"/>
+                    <path d="M135 171 L151 171 L149 186 L136 184 Z" fill="#efe4c6" opacity="0.88"/>
+                    <line x1="137" y1="160" x2="137" y2="197" stroke="#ffebd2" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+                    <!-- Lọ 4 -->
+                    <ellipse cx="181" cy="204" rx="12" ry="3" fill="#000" opacity="0.4"/>
+                    <rect x="170" y="158" width="22" height="44" rx="4" fill="url(#c5rA_bottle)" stroke="#1d120b" stroke-width="1.6"/>
+                    <rect x="175" y="150" width="12" height="8" rx="1.5" fill="#c7bba6" stroke="#1d120b" stroke-width="1.2"/>
+                    <rect x="173" y="170" width="16" height="17" rx="1" fill="#e9dfc7" stroke="#5c472e" stroke-width="0.9"/>
+                    <line x1="175" y1="162" x2="175" y2="196" stroke="#f7dfc4" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+                    <!-- Lọ 5 -->
+                    <ellipse cx="216" cy="204" rx="11" ry="3" fill="#000" opacity="0.4"/>
+                    <rect x="206" y="160" width="20" height="42" rx="4" fill="url(#c5rA_bottle)" stroke="#1d120b" stroke-width="1.6"/>
+                    <rect x="210" y="152" width="12" height="8" rx="1.5" fill="url(#c5rA_brass)" stroke="#1d120b" stroke-width="1.2"/>
+                    <line x1="211" y1="164" x2="211" y2="196" stroke="#f7dfc4" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+                  </g>
+
+                  <!-- Hàng 2: Lọ thuốc nâu + lọ thủy tinh xanh ngọc -->
+                  <g>
+                    <ellipse cx="70" cy="305" rx="12" ry="3" fill="#000" opacity="0.4"/>
+                    <rect x="59" y="256" width="22" height="47" rx="4" fill="url(#c5rA_bottle)" stroke="#1d120b" stroke-width="1.6"/>
+                    <rect x="64" y="248" width="12" height="8" rx="1.5" fill="url(#c5rA_brass)" stroke="#1d120b" stroke-width="1.2"/>
+                    <rect x="62" y="269" width="16" height="16" rx="1" fill="#e9dfc7"/>
+                    <line x1="64" y1="260" x2="64" y2="296" stroke="#f7dfc4" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+
+                    <ellipse cx="108" cy="305" rx="12" ry="3" fill="#000" opacity="0.4"/>
+                    <rect x="97" y="256" width="22" height="47" rx="4" fill="url(#c5rA_bottle)" stroke="#1d120b" stroke-width="1.6"/>
+                    <rect x="102" y="248" width="12" height="8" rx="1.5" fill="url(#c5rA_brass)" stroke="#1d120b" stroke-width="1.2"/>
+                    <rect x="100" y="269" width="16" height="16" rx="1" fill="#e9dfc7"/>
+                    <line x1="102" y1="260" x2="102" y2="296" stroke="#f7dfc4" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+
+                    <ellipse cx="146" cy="305" rx="12" ry="3" fill="#000" opacity="0.4"/>
+                    <rect x="135" y="258" width="22" height="45" rx="4" fill="url(#c5rA_bottle)" stroke="#1d120b" stroke-width="1.6"/>
+                    <rect x="140" y="250" width="12" height="8" rx="1.5" fill="#c7bba6" stroke="#1d120b" stroke-width="1.2"/>
+                    <rect x="138" y="270" width="16" height="15" rx="1" fill="#dfd5bc"/>
+                    <line x1="140" y1="262" x2="140" y2="296" stroke="#f7dfc4" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+
+                    <ellipse cx="186" cy="305" rx="13" ry="3" fill="#000" opacity="0.4"/>
+                    <rect x="174" y="262" width="24" height="41" rx="5" fill="#2c5b53" stroke="#12211e" stroke-width="1.6"/>
+                    <rect x="180" y="255" width="12" height="7" rx="1.5" fill="#cfa95c" stroke="#12211e" stroke-width="1.2"/>
+                    <line x1="179" y1="267" x2="179" y2="296" stroke="#b6ebe0" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+                  </g>
+
+                  <!-- Hàng 3: Ngăn kéo thuốc bắc / hộp thuốc giấy + cối chày sứ -->
+                  <g>
+                    <rect x="54" y="366" width="54" height="42" rx="2" fill="#234139" stroke="#121e1b" stroke-width="1.6"/>
+                    <rect x="74" y="382" width="14" height="5" rx="2" fill="url(#c5rA_brass)"/>
+                    <rect x="114" y="366" width="54" height="42" rx="2" fill="#234139" stroke="#121e1b" stroke-width="1.6"/>
+                    <rect x="134" y="382" width="14" height="5" rx="2" fill="url(#c5rA_brass)"/>
+                    <rect x="174" y="366" width="58" height="42" rx="2" fill="#234139" stroke="#121e1b" stroke-width="1.6"/>
+                    <rect x="196" y="382" width="14" height="5" rx="2" fill="url(#c5rA_brass)"/>
+                  </g>
+                  <!-- Vệt bóng kính tủ thuốc -->
+                  <polygon points="48,120 96,120 58,206 48,206" fill="#d9f5ef" opacity="0.09"/>
+                  <polygon points="150,222 186,222 146,308 118,308" fill="#d9f5ef" opacity="0.07"/>
+                  <!-- Tay nắm đồng giữa tủ -->
+                  <rect x="235" y="256" width="5" height="22" rx="2" fill="url(#c5rA_brass)" stroke="#1d140e" stroke-width="1"/>
+                </g>
+
+                <!-- 2. DƯỢC SĨ PHẠM THỊ NGỌC (49 tuổi) & PHỤ TÁ NGUYỄN ANH KHOA (26 tuổi) -->
+                <g transform="translate(366, 246)">
+                  <!-- Áo blouse trắng 3 lớp -->
+                  <path d="M-26 22 Q0 14 26 22 L30 88 L-30 88 Z" fill="url(#c5rA_coat)" stroke="#1b1815" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M-10 20 L0 44 L10 20" fill="#29463e" stroke="#1b1815" stroke-width="1.4"/>
+                  <line x1="0" y1="44" x2="0" y2="86" stroke="#8a867c" stroke-width="1.3"/>
+                  <rect x="8" y="46" width="13" height="14" rx="1.5" fill="none" stroke="#99958b" stroke-width="1.2"/>
+                  <line x1="15" y1="42" x2="15" y2="50" stroke="#9e2d28" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Cổ & đầu phong cách Rusty Lake -->
+                  <rect x="-5" y="6" width="10" height="16" rx="3" fill="#ccb596" stroke="#1b1815" stroke-width="1.4"/>
+                  <circle cx="0" cy="-24" r="9" fill="#1e1c1b" stroke="#111" stroke-width="1.4"/>
+                  <ellipse cx="0" cy="-10" rx="14" ry="16.5" fill="url(#c5rA_skin)" stroke="#1b1510" stroke-width="1.8"/>
+                  <path d="M-14 -13 C-14 -26 14 -26 14 -13 C9 -20 -9 -20 -14 -13 Z" fill="#201e1c" stroke="#111" stroke-width="1.2"/>
+                  <path d="M-9 -17 Q-2 -21 4 -19" stroke="#7c7a76" stroke-width="1.1" fill="none" opacity="0.65"/>
+                  <path d="M-8 -13 L-3 -12.5 M3 -12.5 L8 -13" stroke="#221c16" stroke-width="1.4" stroke-linecap="round"/>
+                  <circle cx="-5" cy="-9.5" r="2" fill="#121110"/><circle cx="5" cy="-9.5" r="2" fill="#121110"/>
+                  <path d="M-3.5 -1 Q0 0.5 3.5 -1" stroke="#6b4a40" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                </g>
+
+                <g transform="translate(534, 248)">
+                  <!-- Áo sơ mi phụ tá xanh xám -->
+                  <path d="M-24 22 Q0 14 24 22 L28 86 L-28 86 Z" fill="url(#c5rA_shirt)" stroke="#18201e" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M-9 20 L0 35 L9 20" fill="#e2ddd0" stroke="#18201e" stroke-width="1.4"/>
+                  <line x1="0" y1="35" x2="0" y2="84" stroke="#3c544f" stroke-width="1.4"/>
+                  <!-- Cổ & đầu -->
+                  <rect x="-5" y="6" width="10" height="16" rx="3" fill="#c7b192" stroke="#1b1815" stroke-width="1.4"/>
+                  <ellipse cx="0" cy="-10" rx="13.5" ry="16.5" fill="url(#c5rA_skin)" stroke="#1b1510" stroke-width="1.8"/>
+                  <path d="M-14 -12 C-15 -26 14 -27 14 -12 C8 -20 -5 -22 -14 -12 Z" fill="#181614" stroke="#0f0e0d" stroke-width="1.2"/>
+                  <path d="M-8.5 -13.5 L-2.5 -12 M2.5 -12 L8.5 -13.5" stroke="#1f1914" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="-4.8" cy="-9.2" r="2" fill="#121110"/><circle cx="4.8" cy="-9.2" r="2" fill="#121110"/>
+                  <path d="M-4 -1 Q0 -3 4 -1" stroke="#6b4a40" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                </g>
+
+                <!-- 3. QUẦY KÍNH + ĐÈN BÀN HỔ PHÁCH + CÂN TIỂU LY ĐỒNG + SỔ NHẬP KHO -->
+                <g>
+                  <!-- Đổ bóng tiếp xúc sàn -->
+                  <ellipse cx="449" cy="436" rx="176" ry="9" fill="#000" opacity="0.4"/>
+                  <!-- Thân quầy gỗ + ô kính trưng bày -->
+                  <rect x="282" y="328" width="334" height="104" rx="2" fill="url(#c5rA_cabGreen)" stroke="#14100c" stroke-width="2.4"/>
+                  <rect x="296" y="340" width="306" height="58" rx="2" fill="url(#c5rA_cabIn)" stroke="#111b18" stroke-width="1.8"/>
+                  <!-- Hộp thuốc mờ trong tủ kính quầy -->
+                  <rect x="308" y="366" width="36" height="24" rx="2" fill="#9c5c32" opacity="0.55" stroke="#1c120b" stroke-width="1.2"/>
+                  <rect x="354" y="370" width="44" height="20" rx="2" fill="#dcd2bc" opacity="0.48" stroke="#1c120b" stroke-width="1.2"/>
+                  <rect x="520" y="366" width="34" height="24" rx="2" fill="#2c594f" opacity="0.65" stroke="#111d1a" stroke-width="1.2"/>
+                  <rect x="562" y="368" width="28" height="22" rx="2" fill="#9c5c32" opacity="0.5" stroke="#1c120b" stroke-width="1.2"/>
+                  <rect x="296" y="340" width="306" height="58" rx="2" fill="url(#c5rA_glass)"/>
+                  <!-- Mặt quầy gỗ gụ bóng -->
+                  <rect x="272" y="312" width="354" height="18" rx="3" fill="url(#c5rA_wood)" stroke="#17100b" stroke-width="2.2"/>
+                  <line x1="278" y1="316" x2="620" y2="316" stroke="#a67c56" stroke-width="1.4" opacity="0.45"/>
+
+                  <!-- Đèn bàn dược sĩ chao xanh-hổ phách đặt trên quầy -->
+                  <g>
+                    <ellipse cx="584" cy="312" rx="18" ry="4" fill="#000" opacity="0.42"/>
+                    <rect x="572" y="305" width="24" height="7" rx="3" fill="url(#c5rA_brass)" stroke="#1c140c" stroke-width="1.4"/>
+                    <path d="M584 305 L584 268 Q584 256 572 256 L562 256" fill="none" stroke="url(#c5rA_brass)" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M546 266 Q560 246 576 266 Z" fill="#1e4e42" stroke="#14100c" stroke-width="1.8"/>
+                    <ellipse cx="561" cy="266" rx="13" ry="3.5" fill="#ffe19e"/>
+                  </g>
+
+                  <!-- Cân tiểu ly đồng thau cổ -->
+                  <g>
+                    <ellipse cx="338" cy="312" rx="28" ry="4.5" fill="#000" opacity="0.38"/>
+                    <rect x="316" y="302" width="44" height="10" rx="2.5" fill="url(#c5rA_brass)" stroke="#1d140c" stroke-width="1.6"/>
+                    <rect x="335" y="264" width="6" height="39" rx="2" fill="url(#c5rA_brass)" stroke="#1d140c" stroke-width="1.4"/>
+                    <!-- Thanh đòn cân + 2 đĩa đồng -->
+                    <line x1="306" y1="270" x2="370" y2="270" stroke="url(#c5rA_brass)" stroke-width="3.2" stroke-linecap="round"/>
+                    <circle cx="338" cy="270" r="3.5" fill="#f5de9e" stroke="#1d140c" stroke-width="1.2"/>
+                    <line x1="310" y1="271" x2="304" y2="292" stroke="#cfa95c" stroke-width="1.2"/>
+                    <line x1="310" y1="271" x2="316" y2="292" stroke="#cfa95c" stroke-width="1.2"/>
+                    <ellipse cx="310" cy="293" rx="12" ry="3.5" fill="url(#c5rA_brass)" stroke="#1d140c" stroke-width="1.2"/>
+                    <line x1="366" y1="271" x2="360" y2="292" stroke="#cfa95c" stroke-width="1.2"/>
+                    <line x1="366" y1="271" x2="372" y2="292" stroke="#cfa95c" stroke-width="1.2"/>
+                    <ellipse cx="366" cy="293" rx="12" ry="3.5" fill="url(#c5rA_brass)" stroke="#1d140c" stroke-width="1.2"/>
+                    <!-- Mặt kim chỉ đỏ -->
+                    <circle cx="338" cy="290" r="6.5" fill="#182022" stroke="#cfa95c" stroke-width="1.4"/>
+                    <line x1="338" y1="290" x2="341" y2="285" stroke="#e04338" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Sổ nhập kho mở trang + bút máy -->
+                  <g>
+                    <ellipse cx="440" cy="312" rx="38" ry="4" fill="#000" opacity="0.35"/>
+                    <path d="M402 308 L439 306 L439 294 L405 296 Z" fill="#efe4c6" stroke="#3c2b1a" stroke-width="1.5"/>
+                    <path d="M478 308 L441 306 L441 294 L475 296 Z" fill="#e4d6b3" stroke="#3c2b1a" stroke-width="1.5"/>
+                    <line x1="410" y1="300" x2="434" y2="299" stroke="#8a4b38" stroke-width="1"/>
+                    <line x1="446" y1="299" x2="470" y2="300" stroke="#5c4936" stroke-width="1"/>
+                    <line x1="482" y1="309" x2="500" y2="303" stroke="#181a1c" stroke-width="2.4" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Bảng đồng nhỏ trên mặt trước quầy -->
+                  <rect x="356" y="404" width="186" height="20" rx="3" fill="#142621" stroke="#cfa95c" stroke-width="1.2"/>
+                  <text x="449" y="418" text-anchor="middle" fill="#f3d997" font-family="Be Vietnam Pro, sans-serif" font-size="9.5" font-weight="700">CÂN TIỂU LY · SỔ NHẬP KHO</text>
+                </g>
+
+                <!-- 4. CỬA VÀO PHÒNG PHA CHẾ -->
+                <g>
+                  <ellipse cx="715" cy="435" rx="58" ry="6" fill="#000" opacity="0.35"/>
+                  <rect x="656" y="144" width="118" height="288" rx="4" fill="#132420" stroke="#101715" stroke-width="2.6"/>
+                  <rect x="664" y="152" width="102" height="280" rx="2" fill="url(#c5rA_cabGreen)" stroke="#cfa95c" stroke-width="1.8"/>
+                  <!-- Ô kính mờ phát ánh rạng sáng xanh lục -->
+                  <rect x="676" y="166" width="78" height="114" rx="2" fill="#21423c" stroke="#12211e" stroke-width="2"/>
+                  <line x1="686" y1="168" x2="686" y2="278" stroke="#86c4b8" stroke-width="1" opacity="0.18"/>
+                  <line x1="702" y1="168" x2="702" y2="278" stroke="#86c4b8" stroke-width="1" opacity="0.18"/>
+                  <line x1="718" y1="168" x2="718" y2="278" stroke="#86c4b8" stroke-width="1" opacity="0.18"/>
+                  <line x1="734" y1="168" x2="734" y2="278" stroke="#86c4b8" stroke-width="1" opacity="0.18"/>
+                  <polygon points="678,168 712,168 682,250 678,250" fill="#d9f5ef" opacity="0.1"/>
+                  <!-- Pa-nô gỗ dưới -->
+                  <rect x="676" y="294" width="78" height="120" rx="2" fill="#162d27" stroke="#101e1a" stroke-width="1.8"/>
+                  <!-- Tay nắm đồng -->
+                  <rect x="674" y="302" width="8" height="24" rx="3" fill="url(#c5rA_brass)" stroke="#1d140c" stroke-width="1.2"/>
+                  <circle cx="678" cy="310" r="4.8" fill="url(#c5rA_brass)" stroke="#1d140c" stroke-width="1.2"/>
+                  <!-- Biển cửa -->
+                  <rect x="666" y="116" width="98" height="22" rx="4" fill="url(#c5rA_sign)" stroke="#cfa95c" stroke-width="1.5"/>
+                  <text x="715" y="131" text-anchor="middle" fill="#ecf6f0" font-family="Be Vietnam Pro, sans-serif" font-size="8.8" font-weight="700">PHÒNG PHA CHẾ</text>
+                </g>
+              </svg>
+
+              <button class="hotspot" data-act="medShelf" style="left:4%;top:17%;width:28%;height:54%" aria-label="Kệ thuốc kháng sinh (Lô 114 / 141)"></button>
+              <button class="hotspot" data-act="scaleCounter" style="left:35%;top:42%;width:25%;height:30%" aria-label="Cân tiểu ly, Bà Ngọc & Sổ nhập kho"></button>
+              <button class="hotspot" data-act="npcKhoa" style="left:60%;top:36%;width:15%;height:36%" aria-label="Anh Nguyễn Anh Khoa (phụ tá)"></button>
+              <button class="hotspot" data-act="doorToLab" style="left:82%;top:20%;width:15%;height:52%" aria-label="Cửa vào Phòng pha chế"></button>
+            </div>
+
+            <!-- ============ ROOM B : PHÒNG PHA CHẾ ============ -->
+            <div class="scene" id="scene-B">
+              <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-label="Phòng pha chế Nhà thuốc An Bình">
+                <defs>
+                  <linearGradient id="c5rB_wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#172f2a"/>
+                    <stop offset="60%" stop-color="#132723"/>
+                    <stop offset="100%" stop-color="#0c1917"/>
+                  </linearGradient>
+                  <linearGradient id="c5rB_tile" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#213c36"/>
+                    <stop offset="100%" stop-color="#162925"/>
+                  </linearGradient>
+                  <linearGradient id="c5rB_floor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#27312f"/>
+                    <stop offset="100%" stop-color="#121817"/>
+                  </linearGradient>
+                  <linearGradient id="c5rB_sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#234247"/>
+                    <stop offset="55%" stop-color="#3a6366"/>
+                    <stop offset="100%" stop-color="#698b84"/>
+                  </linearGradient>
+                  <radialGradient id="c5rB_flameGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffcf75" stop-opacity="0.58"/>
+                    <stop offset="45%" stop-color="#e3923d" stop-opacity="0.18"/>
+                    <stop offset="100%" stop-color="#e3923d" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="c5rB_lampPool" cx="50%" cy="20%" r="70%">
+                    <stop offset="0%" stop-color="#ffe09e" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#ffe09e" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="c5rB_wood" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6b4e36"/>
+                    <stop offset="50%" stop-color="#4c3523"/>
+                    <stop offset="100%" stop-color="#2c1d13"/>
+                  </linearGradient>
+                  <linearGradient id="c5rB_steel" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#394349"/>
+                    <stop offset="55%" stop-color="#2a3136"/>
+                    <stop offset="100%" stop-color="#1a2024"/>
+                  </linearGradient>
+                  <linearGradient id="c5rB_brass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f2d58f"/>
+                    <stop offset="55%" stop-color="#cfa95c"/>
+                    <stop offset="100%" stop-color="#7c5a22"/>
+                  </linearGradient>
+                  <linearGradient id="c5rB_glassTube" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#c9edf5" stop-opacity="0.45"/>
+                    <stop offset="30%" stop-color="#7fb2bd" stop-opacity="0.22"/>
+                    <stop offset="80%" stop-color="#9ad0db" stop-opacity="0.34"/>
+                    <stop offset="100%" stop-color="#e3f8fc" stop-opacity="0.55"/>
+                  </linearGradient>
+                  <linearGradient id="c5rB_bottle" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#683718"/>
+                    <stop offset="40%" stop-color="#a86334"/>
+                    <stop offset="100%" stop-color="#4d260f"/>
+                  </linearGradient>
+                  <linearGradient id="c5rB_doorGreen" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#26473f"/>
+                    <stop offset="100%" stop-color="#152b26"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Tường & ốp gạch men pha chế -->
+                <rect x="0" y="0" width="800" height="432" fill="url(#c5rB_wall)"/>
+                <rect x="118" y="232" width="548" height="200" fill="url(#c5rB_tile)" stroke="#0f1c19" stroke-width="2"/>
+                <g stroke="#10211e" stroke-width="1" opacity="0.48">
+                  <line x1="118" y1="266" x2="666" y2="266"/><line x1="118" y1="300" x2="666" y2="300"/>
+                  <line x1="118" y1="334" x2="666" y2="334"/><line x1="118" y1="368" x2="666" y2="368"/>
+                  <line x1="170" y1="232" x2="170" y2="432"/><line x1="225" y1="232" x2="225" y2="432"/>
+                  <line x1="280" y1="232" x2="280" y2="432"/><line x1="335" y1="232" x2="335" y2="432"/>
+                  <line x1="390" y1="232" x2="390" y2="432"/><line x1="445" y1="232" x2="445" y2="432"/>
+                  <line x1="500" y1="232" x2="500" y2="432"/><line x1="555" y1="232" x2="555" y2="432"/>
+                  <line x1="610" y1="232" x2="610" y2="432"/>
+                </g>
+
+                <!-- Sàn phòng pha chế -->
+                <rect x="0" y="432" width="800" height="168" fill="url(#c5rB_floor)"/>
+                <g stroke="#0e1413" stroke-width="1.2" opacity="0.52">
+                  <line x1="0" y1="458" x2="800" y2="458"/><line x1="0" y1="494" x2="800" y2="494"/><line x1="0" y1="542" x2="800" y2="542"/>
+                  <line x1="140" y1="432" x2="80" y2="600"/><line x1="280" y1="432" x2="250" y2="600"/>
+                  <line x1="400" y1="432" x2="400" y2="600"/><line x1="520" y1="432" x2="550" y2="600"/><line x1="660" y1="432" x2="720" y2="600"/>
+                </g>
+                <line x1="0" y1="432" x2="800" y2="432" stroke="#090f0e" stroke-width="3"/>
+
+                <!-- Đèn chao sắt tráng men treo trần -->
+                <line x1="392" y1="0" x2="392" y2="48" stroke="#151817" stroke-width="3"/>
+                <path d="M358 64 Q392 42 426 64 Z" fill="#1e3d35" stroke="#101715" stroke-width="2"/>
+                <ellipse cx="392" cy="64" rx="22" ry="5" fill="#ffe2a3"/>
+                <polygon points="362,64 422,64 560,360 220,360" fill="url(#c5rB_lampPool)"/>
+
+                <!-- Cửa sổ sáng sớm 05:30 -->
+                <g>
+                  <rect x="326" y="84" width="148" height="118" rx="4" fill="#101a1b" stroke="#0b1112" stroke-width="2.6"/>
+                  <rect x="334" y="92" width="132" height="102" rx="2" fill="url(#c5rB_sky)"/>
+                  <!-- Bóng mái ngói phố Sài Gòn xa mờ -->
+                  <path d="M334 176 L362 158 L392 170 L424 152 L466 172 L466 194 L334 194 Z" fill="#1a2f32" opacity="0.72"/>
+                  <!-- Song sắt & khung cửa sổ -->
+                  <line x1="400" y1="90" x2="400" y2="196" stroke="#162122" stroke-width="3.5"/>
+                  <line x1="332" y1="142" x2="468" y2="142" stroke="#162122" stroke-width="3"/>
+                  <polygon points="336,94 368,94 344,186 336,186" fill="#d9f5f0" opacity="0.12"/>
+                </g>
+
+                <!-- Kệ treo tường nhỏ đựng lọ hóa chất nâu -->
+                <g>
+                  <rect x="138" y="182" width="142" height="9" rx="2" fill="url(#c5rB_wood)" stroke="#17100b" stroke-width="1.6"/>
+                  <rect x="150" y="144" width="18" height="38" rx="3" fill="url(#c5rB_bottle)" stroke="#1a1009" stroke-width="1.4"/>
+                  <rect x="154" y="138" width="10" height="6" rx="1" fill="#cfa95c"/>
+                  <rect x="176" y="150" width="20" height="32" rx="4" fill="#2c5c53" stroke="#11211e" stroke-width="1.4"/>
+                  <rect x="206" y="142" width="18" height="40" rx="3" fill="url(#c5rB_bottle)" stroke="#1a1009" stroke-width="1.4"/>
+                  <rect x="234" y="152" width="24" height="30" rx="3" fill="#dcd4c0" stroke="#362c20" stroke-width="1.4"/>
+                </g>
+
+                <!-- Cửa trái về Quầy thuốc -->
+                <g>
+                  <ellipse cx="54" cy="435" rx="44" ry="5" fill="#000" opacity="0.35"/>
+                  <rect x="14" y="156" width="80" height="276" rx="3" fill="url(#c5rB_doorGreen)" stroke="#cfa95c" stroke-width="2"/>
+                  <rect x="24" y="170" width="60" height="96" rx="2" fill="#1f3d36" stroke="#111d1a" stroke-width="1.6"/>
+                  <rect x="24" y="280" width="60" height="132" rx="2" fill="#152b26" stroke="#111d1a" stroke-width="1.6"/>
+                  <circle cx="80" cy="306" r="4.5" fill="url(#c5rB_brass)" stroke="#1b140c" stroke-width="1.2"/>
+                  <rect x="16" y="128" width="76" height="22" rx="4" fill="#142d26" stroke="#cfa95c" stroke-width="1.4"/>
+                  <text x="54" y="143" text-anchor="middle" fill="#f3d997" font-family="Be Vietnam Pro, sans-serif" font-size="8.5" font-weight="700">QUẦY THUỐC</text>
+                </g>
+
+                <!-- BÀN PHA CHẾ + ỐNG NHỎ GIỌT 10 ML + ĐÈN CỒN -->
+                <g>
+                  <!-- Bóng tiếp xúc sàn -->
+                  <ellipse cx="392" cy="436" rx="236" ry="9" fill="#000" opacity="0.42"/>
+                  <!-- Chân bàn & tầng dưới -->
+                  <rect x="176" y="318" width="18" height="114" fill="#3a281b" stroke="#17100b" stroke-width="1.8"/>
+                  <rect x="590" y="318" width="18" height="114" fill="#3a281b" stroke="#17100b" stroke-width="1.8"/>
+                  <rect x="194" y="384" width="396" height="12" fill="#2e2016" stroke="#17100b" stroke-width="1.6"/>
+                  <!-- Hũ sành thuốc dưới gầm bàn -->
+                  <rect x="226" y="352" width="34" height="32" rx="6" fill="#d9d1bf" stroke="#362b1f" stroke-width="1.6"/>
+                  <rect x="232" y="346" width="22" height="6" rx="2" fill="#705136"/>
+                  <rect x="524" y="348" width="30" height="36" rx="5" fill="url(#c5rB_bottle)" stroke="#1d1109" stroke-width="1.6"/>
+                  <!-- Mặt bàn gỗ gụ dày -->
+                  <rect x="160" y="302" width="464" height="18" rx="3" fill="url(#c5rB_wood)" stroke="#17100b" stroke-width="2.2"/>
+                  <line x1="168" y1="306" x2="616" y2="306" stroke="#a67c56" stroke-width="1.4" opacity="0.45"/>
+
+                  <!-- Cụm 1: Ống đong chia vạch 10 ml + Ống nhỏ giọt + Lọ thử -->
+                  <g>
+                    <ellipse cx="266" cy="302" rx="34" ry="4" fill="#000" opacity="0.35"/>
+                    <!-- Lọ thuốc thử nâu bên trái -->
+                    <rect x="214" y="264" width="24" height="38" rx="4" fill="url(#c5rB_bottle)" stroke="#1a1009" stroke-width="1.6"/>
+                    <rect x="220" y="257" width="12" height="7" rx="1.5" fill="#1d2224"/>
+                    <line x1="219" y1="268" x2="219" y2="296" stroke="#f7dfc4" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+                    <!-- Ống đong thủy tinh chia vạch 10 ml -->
+                    <rect x="252" y="297" width="36" height="5" rx="2" fill="#89b0ba" stroke="#18272b" stroke-width="1.3"/>
+                    <rect x="256" y="232" width="28" height="66" rx="3" fill="url(#c5rB_glassTube)" stroke="#d9f0f5" stroke-width="1.8"/>
+                    <!-- Dung dịch xanh bên trong -->
+                    <rect x="258" y="274" width="24" height="22" rx="1" fill="#4f9eb0" opacity="0.55"/>
+                    <!-- Vạch chia & vạch đỏ 10 ml -->
+                    <g stroke="#d9f0f5" stroke-width="1.1" opacity="0.8">
+                      <line x1="258" y1="244" x2="266" y2="244"/><line x1="258" y1="268" x2="266" y2="268"/>
+                      <line x1="258" y1="280" x2="266" y2="280"/><line x1="258" y1="290" x2="266" y2="290"/>
+                    </g>
+                    <line x1="255" y1="256" x2="285" y2="256" stroke="#e04338" stroke-width="2.6" stroke-linecap="round"/>
+                    <line x1="262" y1="236" x2="262" y2="292" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+                    <!-- Ống nhỏ giọt bóp cao su -->
+                    <path d="M298 298 L314 268" stroke="#d9f0f5" stroke-width="3" stroke-linecap="round"/>
+                    <ellipse cx="316" cy="264" rx="5.5" ry="7.5" transform="rotate(28 316 264)" fill="#8c2d29" stroke="#1c1110" stroke-width="1.4"/>
+                    <rect x="228" y="206" width="84" height="19" rx="3" fill="#142924" stroke="#cfa95c" stroke-width="1.2"/>
+                    <text x="270" y="219" text-anchor="middle" fill="#f3d997" font-family="Be Vietnam Pro, sans-serif" font-size="9" font-weight="700">VẠCH 10 ML</text>
+                  </g>
+
+                  <!-- Cụm 2: Đèn cồn thủy tinh + ngọn lửa xanh cam + quầng sáng -->
+                  <g>
+                    <ellipse cx="468" cy="252" rx="88" ry="64" fill="url(#c5rB_flameGlow)"/>
+                    <ellipse cx="468" cy="302" rx="30" ry="4.5" fill="#000" opacity="0.38"/>
+                    <!-- Bầu thủy tinh đèn cồn -->
+                    <path d="M446 300 L452 272 Q468 266 484 272 L490 300 Q468 304 446 300 Z" fill="url(#c5rB_glassTube)" stroke="#c7e2e8" stroke-width="1.8"/>
+                    <!-- Mức cồn xanh nhạt -->
+                    <path d="M449 298 L452 284 Q468 282 484 284 L487 298 Q468 302 449 298 Z" fill="#63a8bf" opacity="0.45"/>
+                    <line x1="455" y1="276" x2="453" y2="296" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+                    <!-- Cổ đồng & bấc đèn -->
+                    <rect x="460" y="263" width="16" height="8" rx="2" fill="url(#c5rB_brass)" stroke="#1d140c" stroke-width="1.3"/>
+                    <line x1="468" y1="263" x2="468" y2="258" stroke="#e6dcc6" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Ngọn lửa xanh-vàng 3 lớp -->
+                    <path d="M468 261 Q454 242 468 222 Q482 242 468 261 Z" fill="#ff9d2e" opacity="0.92"/>
+                    <path d="M468 260 Q459 246 468 232 Q477 246 468 260 Z" fill="#ffd966"/>
+                    <path d="M468 260 Q463 251 468 243 Q473 251 468 260 Z" fill="#6ec6ff"/>
+                    <!-- Kẹp gỗ bên cạnh -->
+                    <line x1="506" y1="299" x2="536" y2="295" stroke="#8f6a45" stroke-width="3.2" stroke-linecap="round"/>
+                    <rect x="432" y="196" width="72" height="19" rx="3" fill="#142924" stroke="#cfa95c" stroke-width="1.2"/>
+                    <text x="468" y="209" text-anchor="middle" fill="#f3d997" font-family="Be Vietnam Pro, sans-serif" font-size="9" font-weight="700">ĐÈN CỒN</text>
+                  </g>
+                </g>
+
+                <!-- Cửa sắt đinh tán vào Kho thuốc phía sau -->
+                <g>
+                  <ellipse cx="734" cy="435" rx="46" ry="5" fill="#000" opacity="0.4"/>
+                  <rect x="690" y="152" width="88" height="280" rx="3" fill="url(#c5rB_steel)" stroke="#111518" stroke-width="2.8"/>
+                  <rect x="698" y="164" width="72" height="106" rx="2" fill="#23292e" stroke="#455057" stroke-width="1.5"/>
+                  <rect x="698" y="284" width="72" height="134" rx="2" fill="#23292e" stroke="#455057" stroke-width="1.5"/>
+                  <!-- Đinh tán thép -->
+                  <g fill="#5e6b73">
+                    <circle cx="704" cy="170" r="2"/><circle cx="764" cy="170" r="2"/>
+                    <circle cx="704" cy="264" r="2"/><circle cx="764" cy="264" r="2"/>
+                    <circle cx="704" cy="290" r="2"/><circle cx="764" cy="290" r="2"/>
+                    <circle cx="704" cy="412" r="2"/><circle cx="764" cy="412" r="2"/>
+                  </g>
+                  <!-- Ổ khóa & tay nắm đồng -->
+                  <rect x="702" y="298" width="12" height="26" rx="2" fill="#161a1d" stroke="#cfa95c" stroke-width="1.2"/>
+                  <circle cx="708" cy="308" r="4.8" fill="url(#c5rB_brass)" stroke="#1d140c" stroke-width="1.2"/>
+                  <rect x="694" y="124" width="80" height="22" rx="4" fill="#1d2428" stroke="#cfa95c" stroke-width="1.4"/>
+                  <text x="734" y="139" text-anchor="middle" fill="#f3d997" font-family="Be Vietnam Pro, sans-serif" font-size="8.8" font-weight="700">KHO THUỐC</text>
+                </g>
+              </svg>
+
+              <button class="hotspot" data-act="backToPharmacy" style="left:2%;top:23%;width:10%;height:49%" aria-label="Cửa về Quầy thuốc"></button>
+              <button class="hotspot" data-act="dropperBench" style="left:25%;top:36%;width:20%;height:34%" aria-label="Bàn pha chế: Ống nhỏ giọt 10 ml"></button>
+              <button class="hotspot" data-act="alcoholLamp" style="left:50%;top:34%;width:20%;height:36%" aria-label="Đèn cồn hơ nhãn thùng thuốc"></button>
+              <button class="hotspot" data-act="doorToStorage" style="left:86%;top:21%;width:11.5%;height:51%" aria-label="Cửa sắt vào Kho thuốc phía sau"></button>
+            </div>
+
+            <!-- ============ ROOM C : KHO THUỐC PHÍA SAU ============ -->
+            <div class="scene" id="scene-C">
+              <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-label="Kho thuốc phía sau Nhà thuốc An Bình">
+                <defs>
+                  <linearGradient id="c5rC_wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#152421"/>
+                    <stop offset="65%" stop-color="#111c1a"/>
+                    <stop offset="100%" stop-color="#0b1211"/>
+                  </linearGradient>
+                  <linearGradient id="c5rC_floor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#262c2b"/>
+                    <stop offset="100%" stop-color="#121616"/>
+                  </linearGradient>
+                  <radialGradient id="c5rC_bulbGlow" cx="50%" cy="20%" r="68%">
+                    <stop offset="0%" stop-color="#ffe1a1" stop-opacity="0.34"/>
+                    <stop offset="55%" stop-color="#cfa95c" stop-opacity="0.1"/>
+                    <stop offset="100%" stop-color="#cfa95c" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="c5rC_safeBody" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#3c464d"/>
+                    <stop offset="50%" stop-color="#2a3136"/>
+                    <stop offset="100%" stop-color="#171c1f"/>
+                  </linearGradient>
+                  <linearGradient id="c5rC_safeDoor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#364047"/>
+                    <stop offset="100%" stop-color="#22282d"/>
+                  </linearGradient>
+                  <linearGradient id="c5rC_brass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f5dc99"/>
+                    <stop offset="50%" stop-color="#cfa95c"/>
+                    <stop offset="100%" stop-color="#7c5a22"/>
+                  </linearGradient>
+                  <linearGradient id="c5rC_crate" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8a6844"/>
+                    <stop offset="100%" stop-color="#5e4329"/>
+                  </linearGradient>
+                  <linearGradient id="c5rC_wood" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#654932"/>
+                    <stop offset="100%" stop-color="#332317"/>
+                  </linearGradient>
+                  <linearGradient id="c5rC_steel" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#3a4349"/>
+                    <stop offset="100%" stop-color="#1c2226"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Tường kho & sàn xi măng -->
+                <rect x="0" y="0" width="800" height="432" fill="url(#c5rC_wall)"/>
+                <rect x="0" y="346" width="800" height="86" fill="#172220" opacity="0.72"/>
+                <line x1="0" y1="346" x2="800" y2="346" stroke="#283a36" stroke-width="1.5"/>
+                <rect x="0" y="432" width="800" height="168" fill="url(#c5rC_floor)"/>
+                <g stroke="#0d1111" stroke-width="1.2" opacity="0.5">
+                  <line x1="0" y1="464" x2="800" y2="464"/><line x1="0" y1="510" x2="800" y2="510"/>
+                  <line x1="180" y1="432" x2="130" y2="600"/><line x1="400" y1="432" x2="400" y2="600"/><line x1="620" y1="432" x2="670" y2="600"/>
+                </g>
+                <line x1="0" y1="432" x2="800" y2="432" stroke="#090c0c" stroke-width="3"/>
+
+                <!-- Ô thông gió rạng sáng & bóng đèn lồng sắt treo trần -->
+                <g>
+                  <rect x="194" y="54" width="110" height="36" rx="2" fill="#1d3533" stroke="#0e1615" stroke-width="2.2"/>
+                  <line x1="198" y1="64" x2="300" y2="64" stroke="#0e1615" stroke-width="2"/>
+                  <line x1="198" y1="74" x2="300" y2="74" stroke="#0e1615" stroke-width="2"/>
+                  <line x1="198" y1="84" x2="300" y2="84" stroke="#0e1615" stroke-width="2"/>
+                </g>
+                <line x1="476" y1="0" x2="476" y2="64" stroke="#141819" stroke-width="2.5"/>
+                <path d="M454 74 Q476 58 498 74 Z" fill="#2b3338" stroke="#111517" stroke-width="1.8"/>
+                <circle cx="476" cy="78" r="7" fill="#ffe2a3"/>
+                <ellipse cx="476" cy="240" rx="260" ry="190" fill="url(#c5rC_bulbGlow)"/>
+
+                <!-- Cửa sắt trái về Phòng pha chế -->
+                <g>
+                  <ellipse cx="55" cy="435" rx="42" ry="5" fill="#000" opacity="0.4"/>
+                  <rect x="16" y="154" width="78" height="278" rx="3" fill="url(#c5rC_steel)" stroke="#111518" stroke-width="2.6"/>
+                  <rect x="24" y="168" width="62" height="104" rx="2" fill="#23292e" stroke="#455057" stroke-width="1.4"/>
+                  <rect x="24" y="284" width="62" height="132" rx="2" fill="#23292e" stroke="#455057" stroke-width="1.4"/>
+                  <circle cx="80" cy="308" r="4.5" fill="url(#c5rC_brass)" stroke="#1d140c" stroke-width="1.2"/>
+                  <rect x="18" y="126" width="74" height="22" rx="4" fill="#1d2428" stroke="#cfa95c" stroke-width="1.4"/>
+                  <text x="55" y="141" text-anchor="middle" fill="#f3d997" font-family="Be Vietnam Pro, sans-serif" font-size="8.5" font-weight="700">PHA CHẾ</text>
+                </g>
+
+                <!-- Kệ thùng hàng Lô 114 -->
+                <g>
+                  <ellipse cx="234" cy="436" rx="110" ry="8" fill="#000" opacity="0.42"/>
+                  <rect x="128" y="144" width="212" height="288" rx="3" fill="#2b2017" stroke="#140e0a" stroke-width="2.6"/>
+                  <rect x="138" y="154" width="192" height="268" fill="#19130e"/>
+                  <!-- Thanh kệ ngang -->
+                  <rect x="134" y="232" width="200" height="10" fill="url(#c5rC_wood)" stroke="#140e0a" stroke-width="1.4"/>
+                  <rect x="134" y="330" width="200" height="10" fill="url(#c5rC_wood)" stroke="#140e0a" stroke-width="1.4"/>
+                  <!-- Thùng hàng tầng trên -->
+                  <rect x="148" y="170" width="80" height="62" rx="2" fill="url(#c5rC_crate)" stroke="#24180e" stroke-width="2"/>
+                  <rect x="180" y="170" width="16" height="62" fill="#c9ad7c" opacity="0.35"/>
+                  <rect x="156" y="182" width="32" height="14" rx="1" fill="#efe4c6" opacity="0.88"/>
+                  <rect x="240" y="170" width="80" height="62" rx="2" fill="url(#c5rC_crate)" stroke="#24180e" stroke-width="2"/>
+                  <rect x="272" y="170" width="16" height="62" fill="#c9ad7c" opacity="0.35"/>
+                  <!-- Thùng lớn LÔ 114 · AN BÌNH -->
+                  <rect x="148" y="254" width="172" height="76" rx="2" fill="url(#c5rC_crate)" stroke="#24180e" stroke-width="2.2"/>
+                  <line x1="148" y1="274" x2="320" y2="274" stroke="#47311d" stroke-width="1.4"/>
+                  <line x1="148" y1="312" x2="320" y2="312" stroke="#47311d" stroke-width="1.4"/>
+                  <rect x="166" y="279" width="136" height="26" rx="2" fill="#1e1710" opacity="0.72"/>
+                  <text x="234" y="296" text-anchor="middle" fill="#f3e6c8" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="800" letter-spacing="0.8">LÔ 114 · AN BÌNH</text>
+                  <!-- Thùng tầng dưới -->
+                  <rect x="152" y="352" width="82" height="68" rx="2" fill="#6b4e32" stroke="#24180e" stroke-width="2"/>
+                  <rect x="242" y="362" width="76" height="58" rx="2" fill="#5c422a" stroke="#24180e" stroke-width="2"/>
+                </g>
+
+                <!-- 1. KÉT SẮT 4 SỐ NHÀ THUỐC (Thép đinh tán 3 lớp + mặt số đồng) -->
+                <g>
+                  <ellipse cx="476" cy="436" rx="92" ry="9" fill="#000" opacity="0.48"/>
+                  <!-- Chân thép két -->
+                  <rect x="404" y="424" width="22" height="10" rx="2" fill="#15191c"/>
+                  <rect x="526" y="424" width="22" height="10" rx="2" fill="#15191c"/>
+                  <!-- Thân két thép nặng -->
+                  <rect x="392" y="230" width="168" height="198" rx="8" fill="url(#c5rC_safeBody)" stroke="#0f1214" stroke-width="3.2"/>
+                  <!-- Bản lề thép bên phải -->
+                  <rect x="556" y="262" width="10" height="28" rx="2" fill="#465159" stroke="#111518" stroke-width="1.6"/>
+                  <rect x="556" y="362" width="10" height="28" rx="2" fill="#465159" stroke="#111518" stroke-width="1.6"/>
+                  <!-- Cánh cửa két lõm + viền ánh sáng -->
+                  <rect x="408" y="246" width="136" height="166" rx="4" fill="url(#c5rC_safeDoor)" stroke="#5b6870" stroke-width="1.8"/>
+                  <rect x="411" y="249" width="130" height="160" rx="3" fill="none" stroke="#13171a" stroke-width="1.4"/>
+                  <!-- Đinh tán thép 4 góc & cạnh -->
+                  <g fill="#707e87" stroke="#13171a" stroke-width="0.9">
+                    <circle cx="400" cy="239" r="2.6"/><circle cx="552" cy="239" r="2.6"/>
+                    <circle cx="400" cy="419" r="2.6"/><circle cx="552" cy="419" r="2.6"/>
+                    <circle cx="400" cy="329" r="2.4"/><circle cx="552" cy="329" r="2.4"/>
+                  </g>
+                  <!-- Bảng tên đồng -->
+                  <rect x="424" y="258" width="104" height="20" rx="3" fill="#181e22" stroke="#cfa95c" stroke-width="1.2"/>
+                  <text x="476" y="272" text-anchor="middle" fill="#f3d997" font-family="Be Vietnam Pro, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.6">KÉT SẮT 4 SỐ</text>
+                  <!-- Ổ xoay số đồng thau -->
+                  <circle cx="476" cy="330" r="32" fill="#171c20" stroke="url(#c5rC_brass)" stroke-width="3.2"/>
+                  <circle cx="476" cy="330" r="23" fill="#232a30" stroke="#7d612d" stroke-width="1.4" stroke-dasharray="3 4"/>
+                  <circle cx="476" cy="330" r="9.5" fill="url(#c5rC_brass)" stroke="#18120c" stroke-width="1.4"/>
+                  <polygon points="476,294 472,302 480,302" fill="#e04338"/>
+                  <!-- Tay gạt mở két bên phải -->
+                  <rect x="520" y="318" width="10" height="36" rx="4" fill="url(#c5rC_brass)" stroke="#1b140c" stroke-width="1.4"/>
+                  <!-- Khung hiển thị mã nhỏ -->
+                  <rect x="444" y="376" width="64" height="18" rx="3" fill="#0f1316" stroke="#5a666e" stroke-width="1.2"/>
+                  <text x="476" y="389" text-anchor="middle" fill="#cfa95c" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">• • • •</text>
+                </g>
+
+                <!-- 2. Bàn ghi sổ & Điện thoại bàn kho (Quản lý Long gọi!) -->
+                <g>
+                  <ellipse cx="684" cy="436" rx="90" ry="7" fill="#000" opacity="0.4"/>
+                  <rect x="610" y="316" width="14" height="116" fill="#3b291c" stroke="#160f0a" stroke-width="1.6"/>
+                  <rect x="744" y="316" width="14" height="116" fill="#3b291c" stroke="#160f0a" stroke-width="1.6"/>
+                  <rect x="598" y="302" width="172" height="16" rx="3" fill="url(#c5rC_wood)" stroke="#17100b" stroke-width="2"/>
+                  <!-- Sổ kẹp giấy trên bàn -->
+                  <rect x="714" y="294" width="44" height="10" rx="1.5" fill="#e6dab8" stroke="#473623" stroke-width="1.2"/>
+                  <!-- Điện thoại bàn cổ 1998 -->
+                  <ellipse cx="674" cy="302" rx="32" ry="4" fill="#000" opacity="0.42"/>
+                  <path d="M648 300 L654 274 Q674 268 694 274 L700 300 Z" fill="#1e2226" stroke="#0d0f11" stroke-width="2"/>
+                  <circle cx="674" cy="288" r="9.5" fill="#121518" stroke="#cfa95c" stroke-width="1.5"/>
+                  <circle cx="674" cy="288" r="3" fill="#cfa95c"/>
+                  <!-- Ống nghe đặt trên giá -->
+                  <path d="M642 272 Q674 256 706 272" stroke="#121417" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+                  <path d="M645 270 Q674 258 703 270" stroke="#3c444c" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.7"/>
+                  <!-- Dây xoắn -->
+                  <path d="M648 294 Q634 300 638 308 Q642 314 634 320" stroke="#121417" stroke-width="2" fill="none"/>
+                  <text id="phoneRingTxt" x="674" y="244" text-anchor="middle" fill="#ff9e96" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="800" style="display:none">☎ ĐANG REO!</text>
+                </g>
+              </svg>
+
+              <button class="hotspot" data-act="backToLab" style="left:2%;top:22%;width:10%;height:50%" aria-label="Cửa sắt về Phòng pha chế"></button>
+              <button class="hotspot" data-act="safeBox" style="left:48.5%;top:37%;width:22%;height:36%" aria-label="Két sắt 4 số nhà thuốc"></button>
+              <button class="hotspot" data-act="khoPhone" style="left:75%;top:39%;width:21%;height:32%" aria-label="Điện thoại bàn trong kho"></button>
+            </div>
+
+            <div class="target-ring" id="targetRing"></div>
+            <div class="player" id="player" aria-hidden="true">
+              <div class="player-inner">
+                <svg viewBox="0 0 68 172" fill="none">
+                  <rect x="20" y="128" width="11" height="33" rx="2.5" fill="#181716"/>
+                  <rect x="37" y="128" width="11" height="33" rx="2.5" fill="#181716"/>
+                  <ellipse cx="25" cy="164" rx="10" ry="4.5" fill="#11100f"/><ellipse cx="43" cy="164" rx="10" ry="4.5" fill="#11100f"/>
+                  <path d="M16 58 Q18 52 27 52 L41 52 Q50 52 52 58 L56 130 Q34 134 12 130 Z" fill="#1e2226" stroke="#111315" stroke-width="1.6"/>
+                  <path d="M27 52 L34 73 L41 52 Z" fill="#e4dcc8"/><path d="M32 54 L36 54 L37 70 L34 74 L31 70 Z" fill="#7d2220"/>
+                  <path d="M17 58 L10 105 L18 106 L22 68 Z" fill="#1a1e22"/><path d="M51 58 L58 105 L50 106 L46 68 Z" fill="#1a1e22"/>
+                  <circle cx="14" cy="108" r="4.2" fill="#d9cab0"/><circle cx="54" cy="108" r="4.2" fill="#d9cab0"/>
+                  <rect x="30" y="45" width="8" height="10" fill="#d9cab0"/>
+                  <ellipse cx="34" cy="31" rx="13.5" ry="17" fill="#e2d5be" stroke="#221f1a" stroke-width="1.6"/>
+                  <path d="M20 28 C19 14 26 9 35 10 C44 10 49 16 48 28 C44 21 38 19 31 20 C25 21 22 24 20 28 Z" fill="#161513"/>
+                  <circle cx="28.5" cy="31.5" r="2.2" fill="#131211"/><circle cx="39.5" cy="31.5" r="2.2" fill="#131211"/>
+                  <path d="M30 42 Q34 41.2 38 42" stroke="#6b4e3d" stroke-width="1.6" fill="none"/>
+                </svg>
+                <div class="held-item" id="heldItem"></div>
+              </div>
+              <div class="walk-shadow"></div>
+            </div>
+            <div class="click-marker" id="clickMarker"></div>
+
+            <div class="vignette"></div>
+            <button class="nav-arrow left" id="navLeft" type="button">‹</button>
+            <button class="nav-arrow right" id="navRight" type="button">›</button>
+            <div class="room-tag" id="roomTag">Quầy thuốc</div>
+
+            <div class="vn-overlay" id="chatOverlay">
+              <div class="vn-card" id="chatCard">
+                <div class="vn-head">
+                  <div class="vn-avatar" id="chatAvatar">G</div>
+                  <div class="vn-meta"><h3 id="chatSpeaker">Dược sĩ Phạm Thị Ngọc</h3><span id="chatRole">Chủ nhà thuốc An Bình · Q.10</span></div>
+                  <button class="vn-close" id="chatClose" type="button">✕</button>
+                </div>
+                <div class="vn-body" id="chatBody">Nhãn thùng này là của lô 114...</div>
+                <div class="vn-choices" id="chatChoices"></div>
+                <div class="vn-foot">
+                  <span class="vn-hint">Bấm lời thoại hoặc phím E để đi tiếp</span>
+                  <button class="btn small" id="chatNext" type="button">Tiếp tục ▸</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-hint">
+            <span>Chạm sàn để đi · Chạm đồ vật để tương tác · Chọn đồ trong túi để cầm</span>
+            <span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> đi bộ · <kbd>E</kbd> tương tác</span>
+          </div>
+        </div>
+
+        <aside class="game-side">
+          <div class="dialogue"><span id="dialogueText"><span class="who">An:</span> Nhà thuốc An Bình lúc 05:00 sáng 11/03. Chỉ còn 4 tiếng trước giờ kiểm tra sổ 09:00!</span></div>
+          <div class="objective">Mục tiêu: <b id="objectiveText">Tìm lọ thuốc lô 114 trên kệ bằng nắp khía hình sao và dấu quạ.</b></div>
+          <div class="inv-wrap">
+            <div class="inv-label">Túi đồ</div>
+            <div class="inv" id="inventory"></div>
+            <div class="inv-server" id="serverInv">Túi đồ trên máy chủ: đang kiểm tra đăng nhập...</div>
+            <div class="save-hint">Cảnh giác với số lô 114 và 141 rất dễ nhìn nhầm!</div>
+          </div>
+        </aside>
+      </div>
+      <p class="footer-note">Quạ Đen · Chương 5: Nhà thuốc An Bình và lọ thuốc không nhãn · Nhóm 5 LTW</p>
+    </div>
+
+    <div class="overlay open" id="introOverlay">
+      <div class="card">
+        <h2>Chương 5: Nhà thuốc An Bình và lọ thuốc không nhãn</h2>
+        <p class="sub">Rạng sáng thứ tư, 11/03/1998 · 05:00 đến 07:10 · Quận 10</p>
+        <p>An mang nhãn thùng thuốc lô 114 tới nhà thuốc của dược sĩ Phạm Thị Ngọc. Ngày 27/02, chú Bảo cân lại lô 114 chỉ còn 218 kg (sổ ghi 240 kg) và gửi Trang sổ số 5 trong két sắt nhà thuốc.</p>
+        <button class="btn" id="btnStart" type="button">Bước vào nhà thuốc</button>
+      </div>
+    </div>
+    <div class="overlay" id="closeOverlay"><div class="card" id="closeCard"></div></div>
+    <div class="overlay" id="endOverlay">
+      <div class="card">
+        <h2>Tìm thấy Trang sổ số 5</h2>
+        <p>Két sắt nhà thuốc An Bình đã mở! Trang sổ số 5 ghi chuyến 18/02: sổ 240 kg, cân thật 218 kg (lệch 22 kg). Quản lý Long vừa gọi tới kho đã bị An đánh lạc hướng thành công.</p>
+        <p class="sub">Kèm theo là Bản in thử dính mực tím. Từ vết mực này và lời bà Ngọc, An suy ra địa điểm cuối cùng: Nhà in Mực Tím ở Quận 1!</p>
+        <div class="end-stats">
+          <div class="st"><b id="endTime">0:00</b><span>Thời gian</span></div>
+          <div class="st"><b id="endHints">0</b><span>Gợi ý đã dùng</span></div>
+          <div class="st"><b>8</b><span>Câu đố Chương 5</span></div>
+        </div>
+        <div class="mg-row">
+          <button class="btn ghost" id="btnAgain" type="button">Chơi lại Chương 5</button>
+          <a class="btn" href="game6.html">Sang Chương 6: Nhà in Mực Tím →</a>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script src="config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/game5.js?v=qd20"></script>
+    <script src="js/ux-common.js?v=qd16"></script>
+  </body>
+</html>

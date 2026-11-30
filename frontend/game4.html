@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Quạ Đen: Chương 4, Chuyến xe đò lúc nửa đêm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#06080b; --panel:rgba(13,16,20,.78); --ink:#e2ddd0; --ink-soft:#8f939a;
+        --line:rgba(210,198,170,.14); --accent:#b89146; --accent-2:#5d8277; --blood:#8c2623;
+        --slot:rgba(226,221,208,.04); --slot-line:rgba(210,198,170,.18); --bar:rgba(13,16,20,.78);
+        --shadow:inset 0 1px 0 rgba(242,234,214,.09), 0 16px 42px rgba(0,0,0,.72);
+        --font-display:"Newsreader", Georgia, "Times New Roman", serif;
+        --font-apple:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:var(--font-apple); font-variant-numeric:tabular-nums;
+        background:
+          radial-gradient(ellipse 65% 45% at 18% 8%, rgba(28,58,86,.26), transparent 62%),
+          radial-gradient(ellipse 60% 50% at 85% 22%, rgba(36,68,58,.24), transparent 65%),
+          var(--bg);
+        background-attachment:fixed; color:var(--ink);
+        min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+        padding:14px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+      }
+      body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:40; box-shadow:inset 0 0 130px rgba(0,0,0,.8); }
+      button{ font-family:inherit; cursor:pointer; min-height:2.25rem; touch-action:manipulation; }
+      .wrap{ width:100%; max-width:1240px; display:flex; flex-direction:column; gap:12px; }
+      .game-layout{ display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:14px; align-items:start; }
+      .game-main{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+      .game-side{ display:flex; flex-direction:column; gap:10px; min-width:0; position:sticky; top:12px; }
+
+      .topbar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .topbar .room-name{ font-family:var(--font-display); font-size:clamp(1.08rem, 2.2vw, 1.3rem); font-weight:500; margin-right:auto; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+      .room-name .chap{ font-family:var(--font-apple); font-size:.66rem; font-weight:600; color:var(--ink-soft); letter-spacing:.1em; text-transform:uppercase; }
+      .tbtn{
+        text-decoration:none; border-radius:999px; background:var(--panel); color:var(--ink); border:1px solid var(--line);
+        backdrop-filter:blur(18px); padding:6px 12px; min-height:38px; font-size:.84rem; font-weight:600;
+        display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
+      }
+      .tbtn:hover{ border-color:rgba(207,169,92,.45); color:#cfa95c; }
+      .tbtn svg{ width:16px; height:16px; flex-shrink:0; }
+      .tbtn.gold{ background:linear-gradient(180deg,#9c2b27,#751d1a); border-color:rgba(214,114,108,.35); color:#f3eee4; }
+      .clock-pill{ display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; font-size:.82rem; font-weight:600; background:rgba(14,16,17,.82); border:1px solid rgba(207,169,92,.32); color:#cfa95c; white-space:nowrap; }
+      .clock-pill.warn{ border-color:rgba(184,59,54,.65); color:#f0b2ad; background:rgba(140,38,35,.28); }
+      .game-user{ font-size:.8rem; font-weight:600; color:#cfa95c; }
+
+      .scene-shell{ position:relative; border-radius:16px; overflow:hidden; border:1px solid rgba(210,198,170,.16); box-shadow:var(--shadow); background:#111720; aspect-ratio:4/3; width:100%; max-width:min(100%, calc((100dvh - 140px) * 4 / 3)); margin:0 auto; user-select:none; }
+      .scene{ position:absolute; inset:0; display:none; }
+      .scene.active{ display:block; }
+      .scene svg{ width:100%; height:100%; display:block; }
+
+      .hotspot{ position:absolute; background:transparent; border:none; padding:0; margin:0; min-height:0; cursor:pointer; border-radius:8px; z-index:9; }
+      .hotspot:hover, .hotspot:focus-visible{ box-shadow:inset 0 0 0 2px rgba(255,238,190,.55), inset 0 0 22px rgba(255,238,190,.28); }
+      .hotspot::after{ content:attr(aria-label); position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%) translateY(4px); background:rgba(12,14,16,.92); color:#f3ead2; border:1px solid rgba(207,169,92,.45); font-size:.74rem; font-weight:600; white-space:nowrap; padding:4px 9px; border-radius:999px; pointer-events:none; opacity:0; transition:opacity .15s, transform .15s; z-index:12; }
+      .hotspot:hover::after, .hotspot:focus-visible::after{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+      .nav-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:10; width:44px; height:44px; border-radius:999px; background:rgba(12,14,15,.65); border:1px solid rgba(210,198,170,.16); color:#f3ead2; font-size:1.5rem; display:flex; align-items:center; justify-content:center; min-height:0; }
+      .nav-arrow.left{ left:8px; } .nav-arrow.right{ right:8px; }
+      .vignette{ position:absolute; inset:0; pointer-events:none; z-index:2; box-shadow:inset 0 0 90px rgba(4,7,12,.58), inset 0 0 18px rgba(4,7,12,.38); }
+      .room-tag{ position:absolute; left:12px; bottom:10px; z-index:10; pointer-events:none; border-radius:999px; background:rgba(12,14,15,.72); border:1px solid rgba(210,198,170,.16); color:#f3ead2; font-size:.78rem; font-weight:600; padding:5px 11px; }
+
+      .player{ position:absolute; z-index:6; width:11.2%; aspect-ratio:68/172; left:24%; top:93%; transform:translate(-50%,-100%); pointer-events:none; filter:drop-shadow(0 10px 10px rgba(0,0,0,.55)); }
+      .player-inner{ width:100%; height:100%; transform-origin:50% 92%; }
+      .player.flip .player-inner{ transform:scaleX(-1); }
+      .player.walking .player-inner{ animation:walkBob .36s ease-in-out infinite alternate; }
+      .player.flip.walking .player-inner{ animation:walkBobFlip .36s ease-in-out infinite alternate; }
+      .player .held-item{ position:absolute; right:-10px; top:48%; width:32px; height:32px; display:none; align-items:center; justify-content:center; background:transparent; border:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.85)); }
+      .player.has-held .held-item{ display:flex; }
+      .player .held-item svg{ width:100%; height:100%; }
+      .player .walk-shadow{ position:absolute; left:12%; right:12%; bottom:-2%; height:10px; border-radius:50%; background:rgba(0,0,0,.35); filter:blur(2px); }
+      @keyframes walkBob{ from{ transform:translateY(0) rotate(-1.2deg);} to{ transform:translateY(-4.5%) rotate(1.2deg);} }
+      @keyframes walkBobFlip{ from{ transform:scaleX(-1) translateY(0) rotate(-1.2deg);} to{ transform:scaleX(-1) translateY(-4.5%) rotate(1.2deg);} }
+      .click-marker{ position:absolute; z-index:5; width:26px; height:26px; margin:-13px 0 0 -13px; border:2px solid rgba(255,238,190,.95); border-radius:50%; pointer-events:none; opacity:0; }
+      .click-marker.pop{ animation:markerPop .5s ease-out forwards; }
+      @keyframes markerPop{ 0%{opacity:1; transform:scale(.4);} 100%{opacity:0; transform:scale(1.5);} }
+      .target-ring{ position:absolute; z-index:5; border:2px dashed rgba(255,238,190,.9); border-radius:8px; pointer-events:none; opacity:0; transition:opacity .2s; }
+      .target-ring.show{ opacity:1; }
+
+      .controls-hint, .dialogue, .inv-wrap, .card{ border-radius:14px; background:var(--panel); border:1px solid var(--line); backdrop-filter:blur(20px); box-shadow:var(--shadow); }
+      .controls-hint{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:.8rem; color:var(--ink-soft); padding:8px 12px; }
+      .controls-hint kbd{ font-family:inherit; font-size:.72rem; font-weight:700; background:var(--slot); border:1px solid var(--slot-line); border-bottom-width:2px; border-radius:5px; padding:1px 6px; color:var(--ink); }
+      .dialogue{ min-height:64px; padding:12px 16px; display:flex; align-items:center; font-family:var(--font-display); font-size:1.05rem; line-height:1.58; border-left:3px solid #8c2623; }
+      .dialogue .who{ font-family:var(--font-display); font-style:italic; color:#b83b36; margin-right:8px; white-space:nowrap; }
+      .objective{ font-size:.82rem; color:var(--ink-soft); display:flex; gap:8px; align-items:center; padding:0 4px; }
+      .objective b{ color:#7fb3a5; }
+      .inv-wrap{ padding:10px 12px; }
+      .inv-label{ font-size:.7rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:8px; }
+      .inv{ display:flex; gap:8px; flex-wrap:wrap; }
+      .slot{ width:60px; height:60px; border-radius:12px; border:1.5px dashed var(--slot-line); background:var(--slot); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:4px 2px; min-height:60px; }
+      .slot.filled{ border-style:solid; cursor:pointer; }
+      .slot.selected{ border-color:#b83b36; box-shadow:0 0 0 2px rgba(184,59,54,.65) inset; background:rgba(255,255,255,.06); }
+      .slot.pulse{ animation:slotPulse .65s ease-in-out 3; }
+      @keyframes slotPulse{ 0%,100%{ border-color:var(--slot-line); box-shadow:none; } 50%{ border-color:#f5c96b; box-shadow:0 0 0 3px rgba(245,201,107,.55); } }
+      .slot svg{ width:30px; height:30px; }
+      .slot .nm{ font-size:.54rem; font-weight:600; text-align:center; line-height:1.12; color:var(--ink); }
+      .inv-server{ margin-top:8px; font-size:.8rem; color:var(--ink-soft); border-top:1px dashed var(--slot-line); padding-top:8px; line-height:1.5; }
+      .save-hint{ font-size:.78rem; color:var(--ink-soft); }
+
+      .vn-overlay{ position:absolute; inset:0; z-index:30; display:none; background:linear-gradient(180deg, rgba(6,7,8,.06) 35%, rgba(6,7,8,.76) 100%); align-items:flex-end; justify-content:center; padding:12px; }
+      .vn-overlay.open{ display:flex; }
+      .vn-card{ width:100%; text-align:left; background:rgba(12,14,16,.9); backdrop-filter:blur(18px); border:1px solid rgba(207,169,92,.36); border-radius:14px; padding:12px 14px; }
+      .vn-head{ display:flex; align-items:flex-end; gap:12px; margin-bottom:8px; }
+      .vn-avatar{ width:68px; height:68px; border-radius:12px; flex-shrink:0; overflow:hidden; border:1.5px solid rgba(207,169,92,.45); margin-top:-30px; background:#14181f; }
+      .vn-avatar svg{ width:100%; height:100%; display:block; }
+      .vn-meta{ flex:1; min-width:0; }
+      .vn-meta h3{ margin:0; font-family:var(--font-display); font-size:1.12rem; color:#e8c77a; }
+      .vn-meta span{ font-size:.74rem; color:var(--ink-soft); }
+      .vn-close{ background:transparent; border:1px solid rgba(210,198,170,.2); border-radius:8px; width:30px; height:30px; min-height:30px; color:var(--ink-soft); }
+      .vn-body{ font-family:var(--font-display); font-size:1.06rem; line-height:1.58; color:var(--ink); min-height:54px; cursor:pointer; padding:4px 2px 6px; }
+      .vn-clues{ margin:6px 0 8px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid rgba(210,198,170,.14); font-size:.82rem; color:#d8d0be; line-height:1.5; max-height:110px; overflow-y:auto; }
+      .vn-clues div{ padding:2px 0; border-bottom:1px dashed rgba(210,198,170,.1); }
+      .vn-choices{ display:flex; flex-direction:column; gap:6px; margin:6px 0; max-height:150px; overflow-y:auto; }
+      .chat-choice{ text-align:left; background:rgba(226,221,208,.06); color:var(--ink); border:1px solid rgba(210,198,170,.18); border-radius:10px; padding:8px 12px; font-size:.86rem; font-weight:500; }
+      .chat-choice:hover:not(:disabled){ border-color:rgba(207,169,92,.55); background:rgba(207,169,92,.14); }
+      .chat-choice:disabled{ opacity:.45; cursor:not-allowed; }
+      .vn-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; }
+      .vn-hint{ font-size:.72rem; color:var(--ink-soft); }
+      .vn-foot .btn{ margin-top:0; padding:6px 16px; min-height:34px; font-size:.84rem; }
+
+      .overlay{ position:fixed; inset:0; z-index:50; display:none; backdrop-filter:blur(10px); background:rgba(5,6,7,.78); align-items:center; justify-content:center; padding:16px; }
+      .overlay.open{ display:flex; }
+      .card{ color:var(--ink); max-width:500px; width:100%; padding:22px; max-height:92vh; overflow-y:auto; text-align:center; }
+      .card:has(.puzzle-split){ max-width:680px; width:min(680px, 94vw); padding:18px 20px; }
+      .card h2{ font-family:var(--font-display); margin:0 0 6px; font-size:1.45rem; font-weight:500; }
+      .card p{ margin:6px 0; line-height:1.6; font-size:.94rem; }
+      .card .sub{ color:var(--ink-soft); font-size:.86rem; }
+      .btn{ border-radius:999px; background:linear-gradient(180deg,#9c2b27,#751d1a); border:1px solid rgba(214,114,108,.35); color:#f3eee4; padding:10px 22px; font-size:.96rem; font-weight:700; margin-top:12px; text-decoration:none; display:inline-block; }
+      .btn.ghost{ background:rgba(226,221,208,.06); color:var(--ink); border:1px solid var(--line); }
+      .close-x{ float:right; background:transparent; border:1px solid var(--line); border-radius:8px; width:36px; height:36px; min-height:36px; color:var(--ink); }
+      .mg-box{ margin:12px auto; padding:12px; border-radius:12px; background:rgba(0,0,0,.32); border:1px solid var(--line); text-align:left; }
+      .mg-row{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:10px 0; }
+      .mg-pill{ padding:8px 13px; border-radius:10px; border:1px solid var(--line); background:rgba(226,221,208,.06); color:var(--ink); font-weight:600; font-size:.86rem; }
+      .mg-pill.active{ border-color:#f5c96b; background:rgba(245,201,107,.22); color:#fff4d2; }
+      .mg-pill.ok{ border-color:#68b38c; background:rgba(93,130,119,.28); color:#c9f0d8; }
+      .freq-slider{ width:100%; accent-color:#cfa95c; margin:10px 0; }
+      .end-stats{ display:flex; gap:10px; justify-content:center; margin:14px 0 4px; flex-wrap:wrap; }
+      .end-stats .st{ background:var(--slot); border:1px solid var(--line); border-radius:10px; padding:10px 16px; }
+      .end-stats .st b{ display:block; font-family:var(--font-display); font-size:1.4rem; }
+      .end-stats .st span{ font-size:.72rem; color:var(--ink-soft); font-weight:700; text-transform:uppercase; }
+      .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px); z-index:60; border-radius:999px; background:rgba(14,16,17,.9); border:1px solid rgba(210,198,170,.22); color:#f5edd6; padding:10px 18px; font-size:.9rem; font-weight:600; opacity:0; pointer-events:none; transition:all .25s; max-width:92vw; text-align:center; }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      .footer-note{ font-size:.78rem; color:var(--ink-soft); text-align:center; }
+      @media (max-width:820px){ .game-layout{ grid-template-columns:1fr; } .game-side{ position:static; } }
+    </style>
+    <link rel="stylesheet" href="css/game-theme.css?v=qd17" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="room-name"><span id="roomName">Quầy vé và sảnh chờ</span><span class="chap">Quạ Đen · Chương 4</span></div>
+        <span class="clock-pill" id="gameClock">23:10 / 00:30</span>
+        <button class="tbtn" id="btnHint" type="button">Gợi ý</button>
+        <button class="tbtn" id="btnChat" type="button">Sổ &amp; Thoại</button>
+        <button class="tbtn" id="btnSound" type="button"><span id="soundLabel">Âm thanh: bật</span></button>
+        <button class="tbtn" id="btnRestart" type="button">Chơi lại</button>
+        <button class="tbtn gold" id="btnSave" type="button">Lưu game</button>
+        <button class="tbtn" id="btnLoad" type="button">Tải game</button>
+        <a class="tbtn" href="game3.html">Chương 3</a>
+        <a class="tbtn" href="index.html">Trang chủ</a>
+        <span class="game-user" id="gameUser"></span>
+      </div>
+
+      <div class="game-layout">
+        <div class="game-main">
+          <div class="scene-shell" id="sceneShell">
+            <!-- ============ ROOM A : QUẦY VÉ VÀ SẢNH CHỜ BẾN XE CHỢ LỚN ============ -->
+            <div class="scene active" id="scene-A">
+              <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-label="Quầy vé và sảnh chờ Bến xe Chợ Lớn">
+                <defs>
+                  <linearGradient id="c4rA_wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#19252e"/>
+                    <stop offset="62%" stop-color="#1f2f38"/>
+                    <stop offset="100%" stop-color="#141e25"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_dado" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#22353b"/>
+                    <stop offset="100%" stop-color="#172429"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_floor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2a333a"/>
+                    <stop offset="48%" stop-color="#1e252b"/>
+                    <stop offset="100%" stop-color="#12171c"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_signBg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1d3544"/>
+                    <stop offset="100%" stop-color="#101f29"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_woodDark" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#4e3d30"/>
+                    <stop offset="55%" stop-color="#3a2c22"/>
+                    <stop offset="100%" stop-color="#281e17"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_woodCounter" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#785e47"/>
+                    <stop offset="50%" stop-color="#5a4534"/>
+                    <stop offset="100%" stop-color="#3c2d21"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_boothIn" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#28231b"/>
+                    <stop offset="100%" stop-color="#14191e"/>
+                  </linearGradient>
+                  <radialGradient id="c4rA_boothGlow" cx="50%" cy="28%" r="68%">
+                    <stop offset="0%" stop-color="#f2cf7e" stop-opacity=".34"/>
+                    <stop offset="65%" stop-color="#c99d4a" stop-opacity=".08"/>
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="c4rA_lampHalo" cx="50%" cy="18%" r="66%">
+                    <stop offset="0%" stop-color="#ffe7a6" stop-opacity=".42"/>
+                    <stop offset="45%" stop-color="#e3c378" stop-opacity=".14"/>
+                    <stop offset="100%" stop-color="#e3c378" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="c4rA_lampCone" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffebb0" stop-opacity=".28"/>
+                    <stop offset="100%" stop-color="#e3c378" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_paper" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ebe1c8"/>
+                    <stop offset="100%" stop-color="#d2c4a3"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_shirtHai" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5d8999"/>
+                    <stop offset="100%" stop-color="#395b68"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_skinHai" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e8d6bc"/>
+                    <stop offset="100%" stop-color="#ccb494"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_yardSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0a131d"/>
+                    <stop offset="65%" stop-color="#122130"/>
+                    <stop offset="100%" stop-color="#19242e"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_torchBody" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4b555e"/>
+                    <stop offset="50%" stop-color="#2a3138"/>
+                    <stop offset="100%" stop-color="#181c20"/>
+                  </linearGradient>
+                  <linearGradient id="c4rA_brass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#edd086"/>
+                    <stop offset="55%" stop-color="#c29848"/>
+                    <stop offset="100%" stop-color="#87662a"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Tường sảnh & chân tường gạch men cũ -->
+                <rect x="0" y="0" width="800" height="432" fill="url(#c4rA_wall)"/>
+                <rect x="0" y="308" width="800" height="124" fill="url(#c4rA_dado)"/>
+                <line x1="0" y1="308" x2="800" y2="308" stroke="#10181d" stroke-width="2.5"/>
+                <line x1="0" y1="311" x2="800" y2="311" stroke="#3b535c" stroke-width="1" opacity=".6"/>
+
+                <!-- Vệt ẩm tường & ống dây điện nổi Sài Gòn 1998 -->
+                <path d="M0 0 L800 0 L800 18 L0 18 Z" fill="#10171d"/>
+                <path d="M18 18 Q36 52 24 88 Q12 64 8 18 Z" fill="#0d151b" opacity=".45"/>
+                <path d="M585 18 Q604 68 594 116 Q576 74 574 18 Z" fill="#0d151b" opacity=".42"/>
+                <line x1="0" y1="90" x2="646" y2="90" stroke="#10161c" stroke-width="3"/>
+                <line x1="0" y1="89" x2="646" y2="89" stroke="#394c57" stroke-width="1" opacity=".55"/>
+                <rect x="120" y="85" width="12" height="10" rx="2" fill="#233038" stroke="#11161a" stroke-width="1.2"/>
+                <rect x="330" y="85" width="12" height="10" rx="2" fill="#233038" stroke="#11161a" stroke-width="1.2"/>
+                <rect x="598" y="85" width="12" height="10" rx="2" fill="#233038" stroke="#11161a" stroke-width="1.2"/>
+
+                <!-- Đồng hồ treo tường bến xe (23:10) -->
+                <g transform="translate(106, 52)">
+                  <circle cx="0" cy="3" r="24" fill="#000" opacity=".28"/>
+                  <circle cx="0" cy="0" r="23" fill="#2b231b" stroke="#14100c" stroke-width="2"/>
+                  <circle cx="0" cy="0" r="19" fill="#e5dac0" stroke="#8a7144" stroke-width="1.4"/>
+                  <line x1="0" y1="-15" x2="0" y2="-12" stroke="#221c16" stroke-width="1.6"/>
+                  <line x1="0" y1="12" x2="0" y2="15" stroke="#221c16" stroke-width="1.6"/>
+                  <line x1="-15" y1="0" x2="-12" y2="0" stroke="#221c16" stroke-width="1.6"/>
+                  <line x1="12" y1="0" x2="15" y2="0" stroke="#221c16" stroke-width="1.6"/>
+                  <line x1="0" y1="0" x2="-5" y2="-10" stroke="#1a1612" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="0" y1="0" x2="11" y2="-6" stroke="#1a1612" stroke-width="1.6" stroke-linecap="round"/>
+                  <circle cx="0" cy="0" r="2" fill="#8c2623"/>
+                </g>
+
+                <!-- Sàn gạch bông ướt phản chiếu ánh đèn vàng -->
+                <rect x="0" y="432" width="800" height="168" fill="url(#c4rA_floor)"/>
+                <line x1="0" y1="432" x2="800" y2="432" stroke="#0d1115" stroke-width="3"/>
+                <g stroke="#0e1419" stroke-width="1.2" opacity=".55">
+                  <line x1="0" y1="464" x2="800" y2="464"/>
+                  <line x1="0" y1="504" x2="800" y2="504"/>
+                  <line x1="0" y1="552" x2="800" y2="552"/>
+                  <line x1="120" y1="432" x2="40" y2="600"/>
+                  <line x1="250" y1="432" x2="195" y2="600"/>
+                  <line x1="380" y1="432" x2="365" y2="600"/>
+                  <line x1="510" y1="432" x2="535" y2="600"/>
+                  <line x1="640" y1="432" x2="705" y2="600"/>
+                </g>
+                <!-- Vệt ẩm & bóng phản chiếu đèn vàng trên sàn -->
+                <ellipse cx="470" cy="486" rx="132" ry="20" fill="#e3c378" opacity=".1"/>
+                <ellipse cx="708" cy="456" rx="76" ry="15" fill="#4f748c" opacity=".2"/>
+                <ellipse cx="704" cy="462" rx="46" ry="7" fill="#e3c378" opacity=".14"/>
+
+                <!-- Quầng sáng đèn sảnh -->
+                <ellipse cx="470" cy="148" rx="205" ry="135" fill="url(#c4rA_lampHalo)"/>
+                <polygon points="452,112 488,112 615,432 325,432" fill="url(#c4rA_lampCone)"/>
+
+                <!-- Bảng hiệu BẾN XE CHỢ LỚN -->
+                <g>
+                  <rect x="196" y="26" width="408" height="54" rx="5" fill="#000" opacity=".32"/>
+                  <rect x="196" y="22" width="408" height="54" rx="5" fill="url(#c4rA_signBg)" stroke="#12181d" stroke-width="2.5"/>
+                  <rect x="202" y="28" width="396" height="42" rx="3" fill="none" stroke="#cfa95c" stroke-width="1.6"/>
+                  <circle cx="211" cy="36" r="2.2" fill="#cfa95c"/><circle cx="589" cy="36" r="2.2" fill="#cfa95c"/>
+                  <circle cx="211" cy="62" r="2.2" fill="#cfa95c"/><circle cx="589" cy="62" r="2.2" fill="#cfa95c"/>
+                  <text x="400" y="55" text-anchor="middle" fill="#f3dca0" font-family="Be Vietnam Pro, sans-serif" font-size="20" font-weight="800" letter-spacing="2.8">BẾN XE CHỢ LỚN · ĐÊM</text>
+                </g>
+
+                <!-- 1. Quầy vé + Chị Đỗ Thị Hai (35 tuổi) + Sổ bán vé + Đèn pin -->
+                <g>
+                  <!-- Đổ bóng tiếp xúc chân quầy -->
+                  <ellipse cx="163" cy="434" rx="128" ry="10" fill="#000" opacity=".34"/>
+                  <!-- Khung gỗ quầy vé -->
+                  <rect x="46" y="148" width="234" height="284" rx="4" fill="url(#c4rA_woodDark)" stroke="#18120d" stroke-width="2.6"/>
+                  <!-- Nẹp trang trí & vân gỗ mặt trước quầy -->
+                  <rect x="60" y="324" width="206" height="94" rx="2" fill="#2c2119" stroke="#1a130e" stroke-width="1.8"/>
+                  <line x1="128" y1="324" x2="128" y2="418" stroke="#1a130e" stroke-width="1.6"/>
+                  <line x1="198" y1="324" x2="198" y2="418" stroke="#1a130e" stroke-width="1.6"/>
+                  <line x1="74" y1="342" x2="114" y2="342" stroke="#4a382a" stroke-width="1" opacity=".5"/>
+                  <line x1="142" y1="388" x2="184" y2="388" stroke="#4a382a" stroke-width="1" opacity=".5"/>
+                  <line x1="212" y1="358" x2="252" y2="358" stroke="#4a382a" stroke-width="1" opacity=".5"/>
+                  <!-- Biển tên quầy -->
+                  <rect x="74" y="151" width="178" height="16" rx="2" fill="#182730" stroke="#9e8249" stroke-width="1.2"/>
+                  <text x="163" y="162" text-anchor="middle" fill="#f0d592" font-family="Be Vietnam Pro, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8">QUẦY VÉ · SỔ BÁN VÉ</text>
+
+                  <!-- Ô cửa kính quầy vé -->
+                  <rect x="64" y="170" width="198" height="126" rx="2" fill="url(#c4rA_boothIn)" stroke="#9c8048" stroke-width="2"/>
+                  <rect x="66" y="172" width="194" height="122" fill="url(#c4rA_boothGlow)"/>
+                  <!-- Bảng tuyến nhỏ & kệ vé bên trong quầy -->
+                  <rect x="74" y="182" width="54" height="44" rx="2" fill="#223138" stroke="#4f6773" stroke-width="1"/>
+                  <line x1="80" y1="192" x2="122" y2="192" stroke="#d5c69e" stroke-width="1" opacity=".6"/>
+                  <line x1="80" y1="201" x2="116" y2="201" stroke="#d5c69e" stroke-width="1" opacity=".45"/>
+                  <line x1="80" y1="210" x2="120" y2="210" stroke="#d5c69e" stroke-width="1" opacity=".45"/>
+                  <rect x="206" y="184" width="46" height="36" rx="2" fill="#3a2d22" stroke="#1a140f" stroke-width="1.2"/>
+                  <rect x="212" y="191" width="14" height="22" fill="#dce6d5" stroke="#536b58" stroke-width="1"/>
+                  <rect x="230" y="191" width="16" height="22" fill="#e8dab8" stroke="#7a633b" stroke-width="1"/>
+
+                  <!-- Chị Đỗ Thị Hai (Rusty Lake Vector Noir) -->
+                  <g transform="translate(163, 232)">
+                    <!-- Búi tóc sau -->
+                    <ellipse cx="0" cy="-21" rx="16.5" ry="15" fill="#181513" stroke="#0d0b0a" stroke-width="1.4"/>
+                    <path d="M-10 -31 Q0 -36 10 -31" stroke="#cfa95c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                    <!-- Vai & áo đồng phục xanh lam -->
+                    <path d="M-26 64 L-22 12 Q0 2 22 12 L26 64 Z" fill="url(#c4rA_shirtHai)" stroke="#192328" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M-8 6 L0 20 L8 6" fill="#d9e5e8" stroke="#1e2a30" stroke-width="1.4" stroke-linejoin="round"/>
+                    <line x1="0" y1="20" x2="0" y2="62" stroke="#243a44" stroke-width="1.4"/>
+                    <circle cx="0" cy="30" r="1.4" fill="#e5dac0"/><circle cx="0" cy="44" r="1.4" fill="#e5dac0"/>
+                    <!-- Cổ & khuôn mặt -->
+                    <rect x="-4.5" y="-4" width="9" height="12" rx="2" fill="#ceb798" stroke="#221a14" stroke-width="1.2"/>
+                    <ellipse cx="0" cy="-14" rx="13" ry="15.5" fill="url(#c4rA_skinHai)" stroke="#1f1812" stroke-width="1.7"/>
+                    <path d="M-13.5 -17 Q-2 -30 13.5 -17 Q7 -29 -6 -29 Z" fill="#181513"/>
+                    <!-- Mắt chấm đen & lông mày sắc -->
+                    <path d="M-8 -18 Q-4.5 -20 -1.5 -18.5" stroke="#1a1613" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                    <path d="M1.5 -18.5 Q4.5 -20 8 -18" stroke="#1a1613" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                    <circle cx="-4.8" cy="-14" r="2.1" fill="#141210"/><circle cx="4.8" cy="-14" r="2.1" fill="#141210"/>
+                    <path d="M0 -13 L0.8 -9" stroke="#997c60" stroke-width="1.1" stroke-linecap="round"/>
+                    <path d="M-4 -5.5 Q0 -4.2 4 -5.5" stroke="#7d4a40" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Song sắt mảnh & vệt bóng kính quầy vé -->
+                  <line x1="104" y1="170" x2="104" y2="296" stroke="#47555e" stroke-width="2" opacity=".7"/>
+                  <line x1="222" y1="170" x2="222" y2="296" stroke="#47555e" stroke-width="2" opacity=".7"/>
+                  <path d="M138 296 A25 22 0 0 1 188 296" fill="none" stroke="#9c8048" stroke-width="1.6"/>
+                  <polygon points="72,174 102,174 82,238 72,238" fill="#ffffff" opacity=".06"/>
+                  <polygon points="228,174 248,174 218,274 206,274" fill="#ffffff" opacity=".05"/>
+
+                  <!-- Mặt bàn quầy gỗ vát cạnh -->
+                  <rect x="38" y="296" width="250" height="17" rx="3" fill="url(#c4rA_woodCounter)" stroke="#1b140f" stroke-width="2.2"/>
+                  <line x1="42" y1="300" x2="284" y2="300" stroke="#9a7d60" stroke-width="1" opacity=".55"/>
+                  <rect x="46" y="313" width="234" height="5" fill="#000" opacity=".28"/>
+
+                  <!-- Sổ bán vé đặt trên mặt quầy -->
+                  <g>
+                    <ellipse cx="105" cy="296" rx="32" ry="4" fill="#000" opacity=".32"/>
+                    <rect x="74" y="281" width="62" height="14" rx="2" fill="#4f3327" stroke="#1a120d" stroke-width="1.6"/>
+                    <rect x="78" y="279" width="54" height="12" rx="1.5" fill="url(#c4rA_paper)" stroke="#6e5a38" stroke-width="1.2"/>
+                    <line x1="105" y1="279" x2="105" y2="291" stroke="#8a7450" stroke-width="1.2"/>
+                    <line x1="83" y1="283" x2="100" y2="283" stroke="#8c2623" stroke-width="1.2"/>
+                    <line x1="110" y1="286" x2="127" y2="286" stroke="#3c464f" stroke-width="1"/>
+                  </g>
+
+                  <!-- Đèn pin bến xe (dynamic ID preserved!) -->
+                  <g id="stationFlashlight">
+                    <ellipse cx="231" cy="296" rx="24" ry="3.5" fill="#000" opacity=".36"/>
+                    <rect x="208" y="285" width="36" height="10" rx="3" fill="url(#c4rA_torchBody)" stroke="#111417" stroke-width="1.6"/>
+                    <line x1="215" y1="286" x2="215" y2="294" stroke="#5f6b75" stroke-width="1.1"/>
+                    <line x1="221" y1="286" x2="221" y2="294" stroke="#5f6b75" stroke-width="1.1"/>
+                    <line x1="227" y1="286" x2="227" y2="294" stroke="#5f6b75" stroke-width="1.1"/>
+                    <path d="M242 284 L252 282 L252 298 L242 296 Z" fill="url(#c4rA_brass)" stroke="#1c150c" stroke-width="1.5"/>
+                    <line x1="251" y1="284" x2="251" y2="296" stroke="#fff3c9" stroke-width="1.6"/>
+                  </g>
+                </g>
+
+                <!-- 2. Đèn chụp men & Bảng giờ xe bị mưa hắt nhòe -->
+                <g>
+                  <line x1="470" y1="76" x2="470" y2="100" stroke="#12161a" stroke-width="2.5"/>
+                  <path d="M448 113 L492 113 L480 97 L460 97 Z" fill="#23473e" stroke="#111a18" stroke-width="2"/>
+                  <ellipse cx="470" cy="113" rx="22" ry="4" fill="#d9e3d5" stroke="#14211e" stroke-width="1.2"/>
+                  <circle cx="470" cy="115" r="5.5" fill="#fff2c2"/>
+                  <!-- Đổ bóng bảng giờ xe -->
+                  <rect x="369" y="144" width="208" height="156" rx="4" fill="#000" opacity=".32"/>
+                  <!-- Khung gỗ & nẹp đồng -->
+                  <rect x="366" y="140" width="208" height="156" rx="4" fill="url(#c4rA_woodDark)" stroke="#18120d" stroke-width="2.5"/>
+                  <rect x="372" y="146" width="196" height="144" rx="2" fill="none" stroke="#c7a055" stroke-width="1.5"/>
+                  <rect x="376" y="150" width="188" height="136" fill="url(#c4rA_paper)" stroke="#4f4331" stroke-width="1.2"/>
+                  <!-- Đinh ghim 4 góc -->
+                  <circle cx="383" cy="157" r="2.2" fill="#8c2623"/><circle cx="557" cy="157" r="2.2" fill="#8c2623"/>
+                  <circle cx="383" cy="279" r="2.2" fill="#8c2623"/><circle cx="557" cy="279" r="2.2" fill="#8c2623"/>
+                  <text x="470" y="168" text-anchor="middle" fill="#1b242b" font-family="Be Vietnam Pro, sans-serif" font-size="10.5" font-weight="800">BẢNG GIỜ XE CHẠY</text>
+                  <line x1="386" y1="175" x2="554" y2="175" stroke="#6f644f" stroke-width="1.4"/>
+                  <text x="392" y="195" fill="#2f2a22" font-family="JetBrains Mono, monospace" font-size="8.8">Xe 04 · Mỹ Tho · 22:30</text>
+                  <line x1="388" y1="202" x2="552" y2="202" stroke="#b8aa8c" stroke-width="0.9"/>
+                  <text x="392" y="216" fill="#2f2a22" font-family="JetBrains Mono, monospace" font-size="8.8">Xe 09 · Cần Thơ · 23:00</text>
+                  <line x1="388" y1="223" x2="552" y2="223" stroke="#b8aa8c" stroke-width="0.9"/>
+                  <!-- Vết mưa hắt nhòe chảy dọc qua dòng Xe 07 -->
+                  <path d="M402 224 Q436 218 476 222 Q524 220 548 232 Q556 246 532 252 Q478 256 418 250 Q392 246 402 224 Z" fill="#415f73" opacity=".46"/>
+                  <path d="M442 150 L446 248" stroke="#5b7a8f" stroke-width="2" opacity=".28"/>
+                  <path d="M506 150 L512 260" stroke="#5b7a8f" stroke-width="1.6" opacity=".25"/>
+                  <text x="392" y="240" fill="#243542" font-family="JetBrains Mono, monospace" font-size="8.8" font-weight="700" opacity=".68">Xe 07 · Cần Thơ · [NHÒE MƯA]</text>
+                  <text x="470" y="274" text-anchor="middle" fill="#7d2520" font-family="Be Vietnam Pro, sans-serif" font-size="7.8" font-weight="600">"Mực ướt nghiêng ra sáng mới đọc được"</text>
+                  <!-- Vệt bóng kính mặt bảng -->
+                  <polygon points="376,150 426,150 388,286 376,286" fill="#ffffff" opacity=".09"/>
+                </g>
+
+                <!-- Ghế chờ gỗ nan Sài Gòn cũ -->
+                <g>
+                  <ellipse cx="460" cy="434" rx="126" ry="8" fill="#000" opacity=".32"/>
+                  <!-- Chân sắt đúc -->
+                  <path d="M356 374 L350 432 L362 432 L367 374 Z" fill="#23292e" stroke="#101316" stroke-width="1.8"/>
+                  <path d="M554 374 L549 432 L561 432 L566 374 Z" fill="#23292e" stroke="#101316" stroke-width="1.8"/>
+                  <rect x="358" y="402" width="198" height="6" fill="#1d2226" stroke="#0f1214" stroke-width="1.2"/>
+                  <!-- Tựa lưng & mặt ghế gỗ -->
+                  <rect x="344" y="330" width="232" height="12" rx="2" fill="url(#c4rA_woodCounter)" stroke="#1b140f" stroke-width="1.8"/>
+                  <rect x="344" y="346" width="232" height="10" rx="2" fill="url(#c4rA_woodDark)" stroke="#1b140f" stroke-width="1.6"/>
+                  <rect x="336" y="362" width="248" height="16" rx="3" fill="url(#c4rA_woodCounter)" stroke="#1b140f" stroke-width="2.2"/>
+                  <!-- Tờ báo cũ gấp góc trên ghế -->
+                  <polygon points="502,360 546,356 554,366 508,368" fill="#dfd5bc" stroke="#5c513e" stroke-width="1.2"/>
+                  <line x1="512" y1="362" x2="542" y2="360" stroke="#7d725c" stroke-width="1"/>
+                </g>
+
+                <!-- 3. Cửa lớn bên phải ra Sân đỗ xe đêm mưa -->
+                <g>
+                  <!-- Đèn bảng chỉ dẫn xanh -->
+                  <rect x="664" y="100" width="92" height="23" rx="4" fill="#1e4d3d" stroke="#7ec7a6" stroke-width="1.5"/>
+                  <text x="710" y="115" text-anchor="middle" fill="#e6fff2" font-family="Be Vietnam Pro, sans-serif" font-size="9" font-weight="800" letter-spacing="0.4">RA SÂN ĐỖ XE</text>
+                  <!-- Khung cửa thép -->
+                  <rect x="646" y="128" width="128" height="304" rx="4" fill="#1d2a33" stroke="#10161c" stroke-width="3"/>
+                  <rect x="650" y="132" width="120" height="296" rx="2" fill="none" stroke="#c7a055" stroke-width="1.5"/>
+                  <!-- Khung cảnh sân đêm mưa ngoài cửa -->
+                  <rect x="658" y="142" width="104" height="280" fill="url(#c4rA_yardSky)"/>
+                  <!-- Quầng đèn đường vàng đục & mưa xiên bên ngoài -->
+                  <circle cx="712" cy="198" r="34" fill="#e3c378" opacity=".18"/>
+                  <circle cx="712" cy="198" r="10" fill="#ffe7a6" opacity=".55"/>
+                  <line x1="712" y1="204" x2="712" y2="380" stroke="#222d36" stroke-width="3"/>
+                  <!-- Bóng xe đò xa ngoài sân -->
+                  <rect x="664" y="314" width="88" height="58" rx="6" fill="#1c3847" stroke="#0d1921" stroke-width="1.6"/>
+                  <rect x="664" y="346" width="88" height="8" fill="#cfc3a8" opacity=".75"/>
+                  <g stroke="#9ec4dc" stroke-width="1.1" opacity=".28">
+                    <line x1="674" y1="150" x2="660" y2="210"/>
+                    <line x1="704" y1="156" x2="684" y2="236"/>
+                    <line x1="744" y1="152" x2="722" y2="244"/>
+                    <line x1="696" y1="256" x2="674" y2="348"/>
+                    <line x1="748" y1="264" x2="726" y2="360"/>
+                  </g>
+                  <!-- Cánh cửa kính mở hé & tay nắm đồng -->
+                  <rect x="658" y="142" width="22" height="280" fill="#23333e" stroke="#11181e" stroke-width="1.8"/>
+                  <rect x="663" y="156" width="12" height="118" fill="#101b24" stroke="#536b7a" stroke-width="1"/>
+                  <rect x="674" y="286" width="4" height="24" rx="2" fill="url(#c4rA_brass)"/>
+                </g>
+              </svg>
+
+              <button class="hotspot" data-act="ticketBooth" style="left:5%;top:24%;width:31%;height:48%" aria-label="Quầy vé chị Hai & Sổ bán vé"></button>
+              <button class="hotspot" data-act="scheduleBoard" style="left:45%;top:23%;width:27%;height:27%" aria-label="Bảng giờ xe bị mưa nhòe"></button>
+              <button class="hotspot" data-act="doorToYard" style="left:80.5%;top:18%;width:16.5%;height:54%" aria-label="Cửa lớn ra Sân đỗ xe"></button>
+            </div>
+
+            <!-- ============ ROOM B : SÂN ĐỖ XE ĐÊM SAU MƯA ============ -->
+            <div class="scene" id="scene-B">
+              <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-label="Sân đỗ xe Bến xe Chợ Lớn lúc nửa đêm">
+                <defs>
+                  <linearGradient id="c4rB_sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#070e17"/>
+                    <stop offset="55%" stop-color="#0c1722"/>
+                    <stop offset="100%" stop-color="#172736"/>
+                  </linearGradient>
+                  <linearGradient id="c4rB_asphalt" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1e2730"/>
+                    <stop offset="42%" stop-color="#192028"/>
+                    <stop offset="100%" stop-color="#0e1217"/>
+                  </linearGradient>
+                  <radialGradient id="c4rB_lampGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff2c4" stop-opacity=".95"/>
+                    <stop offset="28%" stop-color="#e3c378" stop-opacity=".46"/>
+                    <stop offset="100%" stop-color="#e3c378" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="c4rB_lampCone" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f2d68d" stop-opacity=".22"/>
+                    <stop offset="100%" stop-color="#e3c378" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="c4rB_busBody" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#315f75"/>
+                    <stop offset="55%" stop-color="#244a5c"/>
+                    <stop offset="100%" stop-color="#16303d"/>
+                  </linearGradient>
+                  <linearGradient id="c4rB_busStripe" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#efe6cf"/>
+                    <stop offset="100%" stop-color="#cbbda0"/>
+                  </linearGradient>
+                  <linearGradient id="c4rB_glass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1f3442"/>
+                    <stop offset="50%" stop-color="#101c24"/>
+                    <stop offset="100%" stop-color="#0b131a"/>
+                  </linearGradient>
+                  <radialGradient id="c4rB_tire" cx="45%" cy="40%" r="58%">
+                    <stop offset="0%" stop-color="#2f353d"/>
+                    <stop offset="60%" stop-color="#171b20"/>
+                    <stop offset="100%" stop-color="#0b0d10"/>
+                  </radialGradient>
+                  <linearGradient id="c4rB_headlight" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#ffe7a3" stop-opacity=".45"/>
+                    <stop offset="100%" stop-color="#ffe7a3" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="c4rB_doorWall" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#1b262e"/>
+                    <stop offset="100%" stop-color="#283640"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Bầu trời đêm mưa & mây thấp -->
+                <rect x="0" y="0" width="800" height="432" fill="url(#c4rB_sky)"/>
+                <path d="M0 92 Q140 62 290 88 Q460 54 630 82 Q720 68 800 84 L800 170 L0 170 Z" fill="#132231" opacity=".48"/>
+                <!-- Dãy mái tôn & cột điện xa Chợ Lớn 1998 -->
+                <path d="M84 260 L84 188 L190 180 L190 260 Z M208 260 L208 172 L344 176 L344 260 Z M440 260 L440 166 L618 174 L618 260 Z M636 260 L636 184 L800 178 L800 260 Z" fill="#0d1721" opacity=".82"/>
+                <path d="M0 128 Q210 156 392 126 Q590 152 800 122" fill="none" stroke="#0c131a" stroke-width="1.6"/>
+                <path d="M0 140 Q210 168 392 138 Q590 164 800 134" fill="none" stroke="#0c131a" stroke-width="1.2"/>
+
+                <!-- Mặt sân nhựa đường ướt sau mưa -->
+                <rect x="0" y="432" width="800" height="168" fill="url(#c4rB_asphalt)"/>
+                <line x1="0" y1="432" x2="800" y2="432" stroke="#0b0f14" stroke-width="2.5"/>
+                <!-- Vạch kẻ ô đỗ xe phai màu -->
+                <line x1="106" y1="442" x2="72" y2="540" stroke="#c2aa68" stroke-width="3" opacity=".28"/>
+                <line x1="404" y1="442" x2="404" y2="548" stroke="#c2aa68" stroke-width="3" opacity=".28"/>
+                <line x1="744" y1="442" x2="782" y2="540" stroke="#c2aa68" stroke-width="3" opacity=".28"/>
+                <!-- Vũng nước phản chiếu ánh đèn vàng & thân xe xanh -->
+                <ellipse cx="394" cy="482" rx="112" ry="18" fill="#2c4457" opacity=".42"/>
+                <ellipse cx="394" cy="482" rx="64" ry="9" fill="#e3c378" opacity=".22"/>
+                <ellipse cx="238" cy="518" rx="92" ry="15" fill="#263e50" opacity=".38"/>
+                <ellipse cx="598" cy="516" rx="116" ry="18" fill="#263e50" opacity=".4"/>
+                <ellipse cx="696" cy="492" rx="44" ry="8" fill="#e3c378" opacity=".18"/>
+
+                <!-- Cột đèn đường vàng đục (Sodium streetlamp) -->
+                <g>
+                  <rect x="388" y="88" width="9" height="344" fill="#273038" stroke="#10151a" stroke-width="1.8"/>
+                  <rect x="383" y="418" width="19" height="16" rx="2" fill="#1e252c" stroke="#0f1317" stroke-width="1.6"/>
+                  <path d="M392 92 Q392 74 416 74" fill="none" stroke="#2d3740" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M392 92 Q392 74 368 74" fill="none" stroke="#2d3740" stroke-width="5" stroke-linecap="round"/>
+                  <ellipse cx="392" cy="84" rx="76" ry="62" fill="url(#c4rB_lampGlow)"/>
+                  <rect x="374" y="72" width="36" height="10" rx="4" fill="#1b2229" stroke="#0c1014" stroke-width="1.5"/>
+                  <ellipse cx="392" cy="83" rx="14" ry="6" fill="#fff4c9"/>
+                  <polygon points="366,88 418,88 538,434 246,434" fill="url(#c4rB_lampCone)"/>
+                </g>
+
+                <!-- Cửa sảnh bên trái về Quầy vé -->
+                <g>
+                  <rect x="0" y="136" width="88" height="296" fill="url(#c4rB_doorWall)" stroke="#10161c" stroke-width="2.2"/>
+                  <polygon points="0,152 98,162 98,172 0,164" fill="#18222a" stroke="#0d1318" stroke-width="1.8"/>
+                  <rect x="14" y="186" width="64" height="246" rx="3" fill="#1d2b34" stroke="#cfa95c" stroke-width="2"/>
+                  <rect x="22" y="198" width="48" height="108" rx="2" fill="#e3c378" opacity=".22" stroke="#7d909c" stroke-width="1.4"/>
+                  <rect x="16" y="156" width="60" height="21" rx="3" fill="#1e4d3d" stroke="#7ec7a6" stroke-width="1.3"/>
+                  <text x="46" y="170" text-anchor="middle" fill="#e6fff2" font-family="Be Vietnam Pro, sans-serif" font-size="8.2" font-weight="800">QUẦY VÉ</text>
+                </g>
+
+                <!-- 1. XE ĐÒ SỐ 9 (Màu xanh lam sọc kem - MANH MỐI GIẢ) -->
+                <g>
+                  <!-- Đổ bóng tiếp xúc gầm xe -->
+                  <ellipse cx="241" cy="422" rx="128" ry="12" fill="#000" opacity=".48"/>
+                  <!-- Giá hành lý mui xe -->
+                  <line x1="138" y1="208" x2="342" y2="208" stroke="#182730" stroke-width="2.5"/>
+                  <line x1="154" y1="208" x2="154" y2="216" stroke="#182730" stroke-width="2.2"/>
+                  <line x1="242" y1="208" x2="242" y2="216" stroke="#182730" stroke-width="2.2"/>
+                  <line x1="326" y1="208" x2="326" y2="216" stroke="#182730" stroke-width="2.2"/>
+                  <!-- Thân xe đò xanh lam cũ -->
+                  <rect x="118" y="216" width="246" height="182" rx="14" fill="url(#c4rB_busBody)" stroke="#111d24" stroke-width="2.8"/>
+                  <path d="M126 226 L356 226" stroke="#4f839c" stroke-width="1.5" opacity=".55"/>
+                  <!-- Sọc kem cổ điển 1998 -->
+                  <rect x="119" y="314" width="244" height="28" fill="url(#c4rB_busStripe)"/>
+                  <line x1="119" y1="314" x2="363" y2="314" stroke="#182e38" stroke-width="1.8"/>
+                  <line x1="119" y1="342" x2="363" y2="342" stroke="#182e38" stroke-width="1.8"/>
+                  <line x1="119" y1="346" x2="363" y2="346" stroke="#8a2c26" stroke-width="2" opacity=".7"/>
+                  <!-- Cửa sổ kính có vệt bóng -->
+                  <g stroke="#8da8b8" stroke-width="2">
+                    <rect x="134" y="238" width="52" height="58" rx="4" fill="url(#c4rB_glass)"/>
+                    <rect x="196" y="238" width="52" height="58" rx="4" fill="url(#c4rB_glass)"/>
+                    <rect x="258" y="238" width="52" height="58" rx="4" fill="url(#c4rB_glass)"/>
+                    <rect x="320" y="238" width="32" height="58" rx="4" fill="url(#c4rB_glass)"/>
+                  </g>
+                  <g fill="#ffffff" opacity=".08">
+                    <polygon points="138,240 156,240 144,294 136,294"/>
+                    <polygon points="200,240 218,240 206,294 198,294"/>
+                    <polygon points="262,240 280,240 268,294 260,294"/>
+                  </g>
+                  <!-- Bảng tuyến & Biển số Xe 9 -->
+                  <rect x="176" y="319" width="128" height="18" rx="2.5" fill="#172026" stroke="#455661" stroke-width="1.2"/>
+                  <text x="240" y="331.5" text-anchor="middle" fill="#f3d98c" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">XE SỐ 9 · 53K-4189</text>
+                  <!-- Chắn bùn & vết xước cong (không dấu quạ) -->
+                  <path d="M144 398 A28 28 0 0 1 200 398" fill="none" stroke="#10181e" stroke-width="5"/>
+                  <path d="M280 398 A28 28 0 0 1 336 398" fill="none" stroke="#10181e" stroke-width="5"/>
+                  <path d="M150 374 Q162 368 176 372" fill="none" stroke="#a6b5bd" stroke-width="1.4" opacity=".65"/>
+                  <!-- Bánh xe & mâm thép -->
+                  <circle cx="172" cy="396" r="24" fill="url(#c4rB_tire)" stroke="#0c0e11" stroke-width="2.5"/>
+                  <circle cx="172" cy="396" r="11" fill="#5e6973" stroke="#23292e" stroke-width="2"/>
+                  <circle cx="172" cy="396" r="4" fill="#2c333a"/>
+                  <circle cx="308" cy="396" r="24" fill="url(#c4rB_tire)" stroke="#0c0e11" stroke-width="2.5"/>
+                  <circle cx="308" cy="396" r="11" fill="#5e6973" stroke="#23292e" stroke-width="2"/>
+                  <circle cx="308" cy="396" r="4" fill="#2c333a"/>
+                  <!-- Đèn hậu đỏ -->
+                  <rect x="119" y="356" width="6" height="16" rx="2" fill="#a82c26" stroke="#240b09" stroke-width="1"/>
+                </g>
+
+                <!-- 2. XE ĐÒ SỐ 7 (Xe mục tiêu, có dấu quạ khắc ở chắn bùn!) -->
+                <g>
+                  <ellipse cx="587" cy="422" rx="148" ry="12" fill="#000" opacity=".5"/>
+                  <!-- Tia đèn pha xe 7 rọi vào màn mưa -->
+                  <polygon points="730,352 800,334 800,398 730,372" fill="url(#c4rB_headlight)"/>
+                  <!-- Giá hành lý mui xe -->
+                  <line x1="466" y1="208" x2="704" y2="208" stroke="#182730" stroke-width="2.5"/>
+                  <line x1="484" y1="208" x2="484" y2="216" stroke="#182730" stroke-width="2.2"/>
+                  <line x1="586" y1="208" x2="586" y2="216" stroke="#182730" stroke-width="2.2"/>
+                  <line x1="684" y1="208" x2="684" y2="216" stroke="#182730" stroke-width="2.2"/>
+                  <!-- Thân xe đò số 7 -->
+                  <rect x="444" y="216" width="286" height="182" rx="14" fill="url(#c4rB_busBody)" stroke="#111d24" stroke-width="2.8"/>
+                  <rect x="446" y="218" width="282" height="178" rx="12" fill="none" stroke="#cfa95c" stroke-width="1.2" opacity=".6"/>
+                  <!-- Sọc kem cổ điển -->
+                  <rect x="445" y="314" width="284" height="28" fill="url(#c4rB_busStripe)"/>
+                  <line x1="445" y1="314" x2="729" y2="314" stroke="#182e38" stroke-width="1.8"/>
+                  <line x1="445" y1="342" x2="729" y2="342" stroke="#182e38" stroke-width="1.8"/>
+                  <line x1="445" y1="346" x2="729" y2="346" stroke="#8a2c26" stroke-width="2" opacity=".75"/>
+                  <!-- Cửa sổ kính có ánh đèn cabin ấm bên trong -->
+                  <g stroke="#8da8b8" stroke-width="2">
+                    <rect x="462" y="238" width="54" height="58" rx="4" fill="url(#c4rB_glass)"/>
+                    <rect x="526" y="238" width="54" height="58" rx="4" fill="url(#c4rB_glass)"/>
+                    <rect x="590" y="238" width="54" height="58" rx="4" fill="url(#c4rB_glass)"/>
+                  </g>
+                  <rect x="464" y="240" width="50" height="54" rx="3" fill="#e3c378" opacity=".09"/>
+                  <rect x="528" y="240" width="50" height="54" rx="3" fill="#e3c378" opacity=".08"/>
+                  <g fill="#ffffff" opacity=".09">
+                    <polygon points="466,240 484,240 472,294 464,294"/>
+                    <polygon points="530,240 548,240 536,294 528,294"/>
+                    <polygon points="594,240 612,240 600,294 592,294"/>
+                  </g>
+                  <!-- Cửa xếp lên xe số 7 -->
+                  <rect x="662" y="238" width="50" height="148" rx="3" fill="#183240" stroke="#cfa95c" stroke-width="2"/>
+                  <line x1="687" y1="238" x2="687" y2="386" stroke="#0f2029" stroke-width="2"/>
+                  <rect x="667" y="246" width="16" height="54" rx="2" fill="url(#c4rB_glass)" stroke="#6c8796" stroke-width="1"/>
+                  <rect x="691" y="246" width="16" height="54" rx="2" fill="url(#c4rB_glass)" stroke="#6c8796" stroke-width="1"/>
+                  <!-- Bảng tuyến & Biển số Xe 7 -->
+                  <rect x="498" y="319" width="136" height="18" rx="2.5" fill="#172026" stroke="#cfa95c" stroke-width="1.2"/>
+                  <text x="566" y="331.5" text-anchor="middle" fill="#f5de96" font-family="JetBrains Mono, monospace" font-size="9.2" font-weight="700">XE SỐ 7 · 53K-4187</text>
+                  <!-- Chắn bùn + dấu quạ nhỏ khắc đầu vết xước -->
+                  <path d="M474 398 A28 28 0 0 1 530 398" fill="none" stroke="#10181e" stroke-width="5"/>
+                  <path d="M606 398 A28 28 0 0 1 662 398" fill="none" stroke="#10181e" stroke-width="5"/>
+                  <path d="M480 374 Q492 366 508 372" fill="none" stroke="#e5dac0" stroke-width="1.4" opacity=".8"/>
+                  <path d="M476 373 L482 368 L485 374 L480 375 Z" fill="#cfa95c" opacity=".9"/>
+                  <!-- Bánh xe & mâm thép -->
+                  <circle cx="502" cy="396" r="24" fill="url(#c4rB_tire)" stroke="#0c0e11" stroke-width="2.5"/>
+                  <circle cx="502" cy="396" r="11" fill="#6b7680" stroke="#23292e" stroke-width="2"/>
+                  <circle cx="502" cy="396" r="4" fill="#2c333a"/>
+                  <circle cx="634" cy="396" r="24" fill="url(#c4rB_tire)" stroke="#0c0e11" stroke-width="2.5"/>
+                  <circle cx="634" cy="396" r="11" fill="#6b7680" stroke="#23292e" stroke-width="2"/>
+                  <circle cx="634" cy="396" r="4" fill="#2c333a"/>
+                  <!-- Đèn pha vàng & cản trước -->
+                  <rect x="722" y="382" width="14" height="10" rx="2" fill="#3a444d" stroke="#11161a" stroke-width="1.5"/>
+                  <circle cx="728" cy="360" r="8.5" fill="#fff2bf" stroke="#c99c45" stroke-width="1.8"/>
+                  <circle cx="728" cy="360" r="4" fill="#ffffff"/>
+                </g>
+
+                <!-- Lớp mưa xiên đêm Sài Gòn -->
+                <g stroke="#b7d4e8" stroke-width="1.15" stroke-linecap="round" opacity=".24">
+                  <line x1="68" y1="24" x2="34" y2="122"/>
+                  <line x1="158" y1="14" x2="118" y2="132"/>
+                  <line x1="252" y1="36" x2="216" y2="144"/>
+                  <line x1="348" y1="18" x2="306" y2="152"/>
+                  <line x1="444" y1="28" x2="404" y2="156"/>
+                  <line x1="546" y1="12" x2="508" y2="134"/>
+                  <line x1="654" y1="30" x2="616" y2="148"/>
+                  <line x1="752" y1="16" x2="712" y2="138"/>
+                  <line x1="112" y1="260" x2="78" y2="366"/>
+                  <line x1="398" y1="182" x2="356" y2="314"/>
+                  <line x1="428" y1="226" x2="386" y2="358"/>
+                  <line x1="766" y1="210" x2="730" y2="328"/>
+                  <line x1="296" y1="436" x2="268" y2="520"/>
+                  <line x1="528" y1="440" x2="500" y2="528"/>
+                </g>
+              </svg>
+
+              <button class="hotspot" data-act="backToStation" style="left:1.5%;top:27%;width:9%;height:45%" aria-label="Cửa về Quầy vé"></button>
+              <button class="hotspot" data-act="bus9" style="left:14%;top:35%;width:32%;height:35%" aria-label="Xe đò số 9 (soi biển số & chắn bùn)"></button>
+              <button class="hotspot" data-act="bus7" style="left:55%;top:35%;width:37%;height:35%" aria-label="Xe đò số 7 (soi biển số & lên xe)"></button>
+            </div>
+
+            <!-- ============ ROOM C : KHOANG XE ĐÒ SỐ 7 ============ -->
+            <div class="scene" id="scene-C">
+              <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-label="Khoang xe đò số 7 tuyến Sài Gòn đi Cần Thơ">
+                <defs>
+                  <linearGradient id="c4rC_wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#19252e"/>
+                    <stop offset="45%" stop-color="#22333f"/>
+                    <stop offset="100%" stop-color="#131c23"/>
+                  </linearGradient>
+                  <linearGradient id="c4rC_ceil" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#141d24"/>
+                    <stop offset="100%" stop-color="#24333d"/>
+                  </linearGradient>
+                  <linearGradient id="c4rC_floor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2a2f35"/>
+                    <stop offset="55%" stop-color="#1d2126"/>
+                    <stop offset="100%" stop-color="#121417"/>
+                  </linearGradient>
+                  <radialGradient id="c4rC_domeGlow" cx="50%" cy="8%" r="65%">
+                    <stop offset="0%" stop-color="#ffe7a6" stop-opacity=".28"/>
+                    <stop offset="55%" stop-color="#e3c378" stop-opacity=".08"/>
+                    <stop offset="100%" stop-color="#e3c378" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="c4rC_winNight" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#081019"/>
+                    <stop offset="100%" stop-color="#122130"/>
+                  </linearGradient>
+                  <linearGradient id="c4rC_seat" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6b4637"/>
+                    <stop offset="55%" stop-color="#513428"/>
+                    <stop offset="100%" stop-color="#36221a"/>
+                  </linearGradient>
+                  <linearGradient id="c4rC_box" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4e5d68"/>
+                    <stop offset="50%" stop-color="#36424a"/>
+                    <stop offset="100%" stop-color="#222a30"/>
+                  </linearGradient>
+                  <linearGradient id="c4rC_mirror" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#b4c8d4"/>
+                    <stop offset="50%" stop-color="#7c96a6"/>
+                    <stop offset="100%" stop-color="#4c6473"/>
+                  </linearGradient>
+                  <linearGradient id="c4rC_shirtNam" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6f5742"/>
+                    <stop offset="100%" stop-color="#473628"/>
+                  </linearGradient>
+                  <linearGradient id="c4rC_skinNam" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e0c8a8"/>
+                    <stop offset="100%" stop-color="#bfa380"/>
+                  </linearGradient>
+                  <linearGradient id="c4rC_tape" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#353940"/>
+                    <stop offset="100%" stop-color="#1c1e22"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Thành khoang xe, trần cong & sàn cao su gân -->
+                <rect x="0" y="0" width="800" height="432" fill="url(#c4rC_wall)"/>
+                <rect x="0" y="0" width="800" height="64" fill="url(#c4rC_ceil)"/>
+                <line x1="0" y1="64" x2="800" y2="64" stroke="#0e1419" stroke-width="2.5"/>
+                <!-- Giá để hành lý trên cao & đèn trần khoang xe -->
+                <line x1="114" y1="42" x2="786" y2="42" stroke="#536570" stroke-width="2.2"/>
+                <line x1="114" y1="54" x2="786" y2="54" stroke="#3c4b54" stroke-width="1.6"/>
+                <ellipse cx="472" cy="18" rx="34" ry="8" fill="#ffe7a6" opacity=".88" stroke="#8a723d" stroke-width="1.5"/>
+                <rect x="0" y="0" width="800" height="432" fill="url(#c4rC_domeGlow)"/>
+
+                <!-- Sàn khoang xe đò có gân chống trượt -->
+                <rect x="0" y="432" width="800" height="168" fill="url(#c4rC_floor)"/>
+                <line x1="0" y1="432" x2="800" y2="432" stroke="#0d1014" stroke-width="3"/>
+                <g stroke="#111418" stroke-width="1.4" opacity=".6">
+                  <line x1="0" y1="460" x2="800" y2="460"/>
+                  <line x1="0" y1="494" x2="800" y2="494"/>
+                  <line x1="0" y1="534" x2="800" y2="534"/>
+                  <line x1="0" y1="576" x2="800" y2="576"/>
+                </g>
+                <!-- Đường nẹp nhôm lối đi giữa khoang -->
+                <line x1="120" y1="434" x2="46" y2="600" stroke="#4f5a63" stroke-width="2" opacity=".45"/>
+                <line x1="680" y1="434" x2="754" y2="600" stroke="#4f5a63" stroke-width="2" opacity=".45"/>
+
+                <!-- Dãy 4 cửa sổ khoang xe nhìn ra màn đêm mưa & rèm cũ -->
+                <g>
+                  <g stroke="#4f6573" stroke-width="3">
+                    <rect x="130" y="96" width="142" height="130" rx="6" fill="url(#c4rC_winNight)"/>
+                    <rect x="292" y="96" width="142" height="130" rx="6" fill="url(#c4rC_winNight)"/>
+                    <rect x="454" y="96" width="142" height="130" rx="6" fill="url(#c4rC_winNight)"/>
+                    <rect x="616" y="96" width="142" height="130" rx="6" fill="url(#c4rC_winNight)"/>
+                  </g>
+                  <!-- Ánh đèn bến xe mờ ngoài cửa sổ & hạt mưa trên kính -->
+                  <circle cx="182" cy="146" r="18" fill="#e3c378" opacity=".16"/>
+                  <circle cx="388" cy="156" r="22" fill="#e3c378" opacity=".14"/>
+                  <circle cx="520" cy="142" r="16" fill="#e3c378" opacity=".12"/>
+                  <circle cx="708" cy="152" r="20" fill="#e3c378" opacity=".15"/>
+                  <g stroke="#9ec4dc" stroke-width="1.1" opacity=".32">
+                    <line x1="160" y1="106" x2="146" y2="162"/><line x1="224" y1="112" x2="206" y2="188"/>
+                    <line x1="336" y1="108" x2="318" y2="184"/><line x1="406" y1="116" x2="388" y2="196"/>
+                    <line x1="498" y1="104" x2="480" y2="182"/><line x1="566" y1="118" x2="548" y2="198"/>
+                    <line x1="664" y1="106" x2="646" y2="184"/><line x1="734" y1="114" x2="718" y2="192"/>
+                  </g>
+                  <!-- Thanh trượt giữa cửa sổ -->
+                  <line x1="201" y1="96" x2="201" y2="226" stroke="#364954" stroke-width="2"/>
+                  <line x1="363" y1="96" x2="363" y2="226" stroke="#364954" stroke-width="2"/>
+                  <line x1="525" y1="96" x2="525" y2="226" stroke="#364954" stroke-width="2"/>
+                  <line x1="687" y1="96" x2="687" y2="226" stroke="#364954" stroke-width="2"/>
+                  <!-- Rèm vải cũ vén mép cột cửa sổ -->
+                  <path d="M272 98 L292 98 L288 214 L276 214 Z" fill="#52372c" stroke="#1f1410" stroke-width="1.4"/>
+                  <path d="M434 98 L454 98 L450 214 L438 214 Z" fill="#52372c" stroke="#1f1410" stroke-width="1.4"/>
+                  <path d="M596 98 L616 98 L612 214 L600 214 Z" fill="#52372c" stroke="#1f1410" stroke-width="1.4"/>
+                </g>
+
+                <!-- Tấm ốp thành dưới có đinh tán -->
+                <line x1="94" y1="246" x2="800" y2="246" stroke="#0f171d" stroke-width="2.5"/>
+                <line x1="94" y1="249" x2="800" y2="249" stroke="#3a515e" stroke-width="1" opacity=".55"/>
+
+                <!-- Cửa xuống sân đỗ (trái) -->
+                <g>
+                  <rect x="16" y="154" width="76" height="278" rx="3" fill="#21313c" stroke="#10181f" stroke-width="2.6"/>
+                  <rect x="20" y="158" width="68" height="270" rx="2" fill="none" stroke="#cfa95c" stroke-width="1.4"/>
+                  <line x1="54" y1="158" x2="54" y2="428" stroke="#111a21" stroke-width="2"/>
+                  <rect x="25" y="168" width="24" height="118" rx="2" fill="url(#c4rC_winNight)" stroke="#5b7382" stroke-width="1.2"/>
+                  <rect x="59" y="168" width="24" height="118" rx="2" fill="url(#c4rC_winNight)" stroke="#5b7382" stroke-width="1.2"/>
+                  <!-- Tay vịn vàng lên xuống xe -->
+                  <rect x="86" y="246" width="5" height="122" rx="2.5" fill="#d9b45a" stroke="#473616" stroke-width="1.2"/>
+                  <rect x="20" y="128" width="68" height="21" rx="4" fill="#17222b" stroke="#cfa95c" stroke-width="1.4"/>
+                  <text x="54" y="142" text-anchor="middle" fill="#f0d592" font-family="Be Vietnam Pro, sans-serif" font-size="8" font-weight="800">XUỐNG SÂN</text>
+                </g>
+
+                <!-- 1. Gương chiếu hậu treo trên cao -->
+                <g>
+                  <rect x="248" y="0" width="20" height="12" rx="2" fill="#22282e" stroke="#0d1014" stroke-width="1.5"/>
+                  <line x1="258" y1="12" x2="258" y2="66" stroke="#1a1f24" stroke-width="4.5"/>
+                  <circle cx="258" cy="64" r="5" fill="#3a434c" stroke="#101418" stroke-width="1.4"/>
+                  <rect x="202" y="66" width="112" height="34" rx="6" fill="#000" opacity=".32"/>
+                  <rect x="202" y="64" width="112" height="32" rx="6" fill="#22282e" stroke="#cfa95c" stroke-width="2"/>
+                  <rect x="209" y="70" width="98" height="20" rx="3" fill="url(#c4rC_mirror)" stroke="#141a1f" stroke-width="1.4"/>
+                  <polygon points="214,71 236,71 222,89 212,89" fill="#ffffff" opacity=".3"/>
+                  <polygon points="266,71 278,71 264,89 254,89" fill="#ffffff" opacity=".18"/>
+                  <text x="258" y="54" text-anchor="middle" fill="#f3d98c" font-family="Be Vietnam Pro, sans-serif" font-size="9" font-weight="800">GƯƠNG CHIẾU HẬU</text>
+                </g>
+
+                <!-- 2. Tài xế Võ Văn Năm (45 tuổi, Rusty Lake Vector Noir) cạnh vô-lăng -->
+                <g transform="translate(210, 248)">
+                  <!-- Đổ bóng tiếp xúc sàn -->
+                  <ellipse cx="-8" cy="184" rx="44" ry="8" fill="#000" opacity=".38"/>
+                  <!-- Táp-lô & vô lăng xe đò -->
+                  <path d="M-86 112 L-16 112 L-22 184 L-86 184 Z" fill="#1d242b" stroke="#0e1216" stroke-width="2"/>
+                  <circle cx="-62" cy="126" r="7" fill="#11171c" stroke="#536470" stroke-width="1.4"/>
+                  <circle cx="-42" cy="126" r="5" fill="#11171c" stroke="#536470" stroke-width="1.2"/>
+                  <line x1="-38" y1="78" x2="-38" y2="148" stroke="#2b3036" stroke-width="6.5" stroke-linecap="round"/>
+                  <ellipse cx="-38" cy="78" rx="34" ry="12.5" fill="none" stroke="#15171a" stroke-width="6.5"/>
+                  <ellipse cx="-38" cy="78" rx="34" ry="12.5" fill="none" stroke="#3c424a" stroke-width="1.4"/>
+                  <line x1="-68" y1="78" x2="-8" y2="78" stroke="#22262b" stroke-width="3.5"/>
+                  <!-- Quần tối & giày -->
+                  <rect x="-15" y="112" width="13" height="72" rx="2" fill="#20242a" stroke="#0e1013" stroke-width="1.6"/>
+                  <rect x="2" y="112" width="13" height="72" rx="2" fill="#20242a" stroke="#0e1013" stroke-width="1.6"/>
+                  <!-- Áo sơ mi kaki nâu tài xế -->
+                  <path d="M-25 44 Q-25 31 -12 29 L12 29 Q25 31 25 44 L23 114 L-23 114 Z" fill="url(#c4rC_shirtNam)" stroke="#1a140f" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M-9 29 L0 44 L9 29" fill="#d9cbb3" stroke="#241c15" stroke-width="1.4"/>
+                  <line x1="0" y1="44" x2="0" y2="112" stroke="#2b2017" stroke-width="1.4"/>
+                  <rect x="6" y="54" width="11" height="12" rx="1.5" fill="#574332" stroke="#241a12" stroke-width="1.2"/>
+                  <!-- Cổ & khuôn mặt phong sương -->
+                  <rect x="-5" y="18" width="10" height="13" rx="2" fill="#c7ab88" stroke="#1e1712" stroke-width="1.2"/>
+                  <ellipse cx="0" cy="2" rx="14.5" ry="17.5" fill="url(#c4rC_skinNam)" stroke="#1b1611" stroke-width="1.8"/>
+                  <path d="M-14.5 -3 Q-12 -19 0 -20 Q12 -19 14.5 -3 Q6 -11 -6 -11 Z" fill="#1d1b19"/>
+                  <path d="M-14 -4 Q-12 -9 -10 -5" stroke="#757a80" stroke-width="1.4" fill="none"/>
+                  <path d="M10 -5 Q12 -9 14 -4" stroke="#757a80" stroke-width="1.4" fill="none"/>
+                  <!-- Lông mày rậm, mắt chấm đen, ria mép -->
+                  <line x1="-9" y1="-3" x2="-2" y2="-2.5" stroke="#181513" stroke-width="1.8" stroke-linecap="round"/>
+                  <line x1="2" y1="-2.5" x2="9" y2="-3" stroke="#181513" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="-5.2" cy="1.5" r="2.1" fill="#131210"/><circle cx="5.2" cy="1.5" r="2.1" fill="#131210"/>
+                  <path d="M-6.5 10.5 Q0 8.5 6.5 10.5" stroke="#2a221b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                  <path d="M-4 13.5 Q0 14.8 4 13.5" stroke="#614335" stroke-width="1.3" fill="none"/>
+                </g>
+
+                <!-- 3. Hàng ghế sau (Ghế 03) + Hộp đồ nghề 3 chốt trượt dưới gầm ghế -->
+                <g>
+                  <!-- Đổ bóng gầm ghế -->
+                  <ellipse cx="468" cy="434" rx="64" ry="8" fill="#000" opacity=".42"/>
+                  <ellipse cx="592" cy="434" rx="64" ry="8" fill="#000" opacity=".4"/>
+                  <!-- Chân sắt ghế -->
+                  <rect x="424" y="388" width="8" height="44" fill="#20252a" stroke="#0d1013" stroke-width="1.4"/>
+                  <rect x="506" y="388" width="8" height="44" fill="#20252a" stroke="#0d1013" stroke-width="1.4"/>
+                  <rect x="548" y="388" width="8" height="44" fill="#20252a" stroke="#0d1013" stroke-width="1.4"/>
+                  <rect x="630" y="388" width="8" height="44" fill="#20252a" stroke="#0d1013" stroke-width="1.4"/>
+                  <!-- Ghế 03 & Ghế kế bên bọc da simili nâu cũ -->
+                  <rect x="412" y="280" width="110" height="114" rx="10" fill="url(#c4rC_seat)" stroke="#1c120d" stroke-width="2.5"/>
+                  <rect x="418" y="286" width="98" height="72" rx="6" fill="none" stroke="#855a47" stroke-width="1.2" opacity=".45"/>
+                  <line x1="418" y1="364" x2="516" y2="364" stroke="#241610" stroke-width="2"/>
+                  <!-- Thanh vịn inox trên đỉnh lưng ghế -->
+                  <rect x="418" y="274" width="98" height="6" rx="3" fill="#8b9aa6" stroke="#242c33" stroke-width="1.4"/>
+                  <!-- Thẻ đồng số Ghế 03 -->
+                  <rect x="437" y="311" width="60" height="24" rx="4" fill="#211611" stroke="#cfa95c" stroke-width="1.5"/>
+                  <text x="467" y="327" text-anchor="middle" fill="#f5de96" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">GHẾ 03</text>
+
+                  <rect x="536" y="280" width="110" height="114" rx="10" fill="url(#c4rC_seat)" stroke="#1c120d" stroke-width="2.5"/>
+                  <rect x="542" y="286" width="98" height="72" rx="6" fill="none" stroke="#855a47" stroke-width="1.2" opacity=".45"/>
+                  <line x1="542" y1="364" x2="640" y2="364" stroke="#241610" stroke-width="2"/>
+                  <rect x="542" y="274" width="98" height="6" rx="3" fill="#8b9aa6" stroke="#242c33" stroke-width="1.4"/>
+
+                  <!-- Hộp đồ nghề chú Bảo nằm dưới gầm ghế 03 -->
+                  <g>
+                    <rect x="434" y="396" width="84" height="34" rx="4" fill="url(#c4rC_box)" stroke="#11161a" stroke-width="2.2"/>
+                    <line x1="436" y1="406" x2="516" y2="406" stroke="#182026" stroke-width="1.8"/>
+                    <!-- 3 chốt đồng & tay xách -->
+                    <rect x="444" y="402" width="10" height="8" rx="1.5" fill="#cfa95c" stroke="#261d0e" stroke-width="1.1"/>
+                    <rect x="471" y="402" width="10" height="8" rx="1.5" fill="#cfa95c" stroke="#261d0e" stroke-width="1.1"/>
+                    <rect x="498" y="402" width="10" height="8" rx="1.5" fill="#cfa95c" stroke="#261d0e" stroke-width="1.1"/>
+                    <path d="M462 418 Q476 426 490 418" fill="none" stroke="#cfa95c" stroke-width="2.6" stroke-linecap="round"/>
+                  </g>
+                </g>
+
+                <!-- 4. Máy ghi âm & cuộn băng rè (dynamic ID busTapeArt preserved!) -->
+                <g id="busTapeArt" opacity=".45">
+                  <ellipse cx="593" cy="389" rx="34" ry="4" fill="#000" opacity=".4"/>
+                  <rect x="558" y="346" width="70" height="42" rx="4" fill="url(#c4rC_tape)" stroke="#111316" stroke-width="2"/>
+                  <rect x="562" y="350" width="62" height="34" rx="2" fill="none" stroke="#7d8791" stroke-width="1"/>
+                  <!-- Cửa sổ cuộn băng -->
+                  <rect x="566" y="354" width="54" height="21" rx="2" fill="#121417" stroke="#535b63" stroke-width="1.2"/>
+                  <circle cx="580" cy="364.5" r="7" fill="#23282e" stroke="#8c96a0" stroke-width="1.3"/>
+                  <circle cx="580" cy="364.5" r="2.5" fill="#e5dac0"/>
+                  <circle cx="606" cy="364.5" r="7" fill="#23282e" stroke="#8c96a0" stroke-width="1.3"/>
+                  <circle cx="606" cy="364.5" r="2.5" fill="#e5dac0"/>
+                  <!-- Nút bấm cơ học -->
+                  <rect x="568" y="378" width="9" height="5" rx="1" fill="#8f98a1"/>
+                  <rect x="580" y="378" width="9" height="5" rx="1" fill="#8f98a1"/>
+                  <rect x="592" y="378" width="9" height="5" rx="1" fill="#cfa95c"/>
+                  <rect x="604" y="378" width="12" height="5" rx="1" fill="#a8322c"/>
+                </g>
+              </svg>
+
+              <button class="hotspot" data-act="exitBus" style="left:1.5%;top:22%;width:10%;height:50%" aria-label="Cửa xe xuống Sân đỗ"></button>
+              <button class="hotspot" data-act="rearMirror" style="left:24%;top:8%;width:16%;height:14%" aria-label="Gương chiếu hậu (chỉnh rọi gầm ghế)"></button>
+              <button class="hotspot" data-act="driverNam" style="left:20%;top:36%;width:14%;height:40%" aria-label="Tài xế Võ Văn Năm"></button>
+              <button class="hotspot" data-act="seatBox" style="left:51%;top:46%;width:16%;height:28%" aria-label="Ghế 03 & Hộp đồ nghề dưới gầm ghế"></button>
+              <button class="hotspot" data-act="busTape" style="left:68%;top:50%;width:13%;height:20%" aria-label="Máy ghi âm & cuộn băng rè"></button>
+            </div>
+
+            <div class="target-ring" id="targetRing"></div>
+            <div class="player" id="player" aria-hidden="true">
+              <div class="player-inner">
+                <svg viewBox="0 0 68 172" fill="none">
+                  <rect x="20" y="128" width="11" height="33" rx="2.5" fill="#181716"/>
+                  <rect x="37" y="128" width="11" height="33" rx="2.5" fill="#181716"/>
+                  <ellipse cx="25" cy="164" rx="10" ry="4.5" fill="#11100f"/><ellipse cx="43" cy="164" rx="10" ry="4.5" fill="#11100f"/>
+                  <path d="M16 58 Q18 52 27 52 L41 52 Q50 52 52 58 L56 130 Q34 134 12 130 Z" fill="#1e2226" stroke="#111315" stroke-width="1.6"/>
+                  <path d="M27 52 L34 73 L41 52 Z" fill="#e4dcc8"/><path d="M32 54 L36 54 L37 70 L34 74 L31 70 Z" fill="#7d2220"/>
+                  <path d="M17 58 L10 105 L18 106 L22 68 Z" fill="#1a1e22"/><path d="M51 58 L58 105 L50 106 L46 68 Z" fill="#1a1e22"/>
+                  <circle cx="14" cy="108" r="4.2" fill="#d9cab0"/><circle cx="54" cy="108" r="4.2" fill="#d9cab0"/>
+                  <rect x="30" y="45" width="8" height="10" fill="#d9cab0"/>
+                  <ellipse cx="34" cy="31" rx="13.5" ry="17" fill="#e2d5be" stroke="#221f1a" stroke-width="1.6"/>
+                  <path d="M20 28 C19 14 26 9 35 10 C44 10 49 16 48 28 C44 21 38 19 31 20 C25 21 22 24 20 28 Z" fill="#161513"/>
+                  <circle cx="28.5" cy="31.5" r="2.2" fill="#131211"/><circle cx="39.5" cy="31.5" r="2.2" fill="#131211"/>
+                  <path d="M30 42 Q34 41.2 38 42" stroke="#6b4e3d" stroke-width="1.6" fill="none"/>
+                </svg>
+                <div class="held-item" id="heldItem"></div>
+              </div>
+              <div class="walk-shadow"></div>
+            </div>
+            <div class="click-marker" id="clickMarker"></div>
+
+            <div class="vignette"></div>
+            <button class="nav-arrow left" id="navLeft" type="button">‹</button>
+            <button class="nav-arrow right" id="navRight" type="button">›</button>
+            <div class="room-tag" id="roomTag">Quầy vé và sảnh chờ</div>
+
+            <div class="vn-overlay" id="chatOverlay">
+              <div class="vn-card" id="chatCard">
+                <div class="vn-head">
+                  <div class="vn-avatar" id="chatAvatar">H</div>
+                  <div class="vn-meta"><h3 id="chatSpeaker">Chị Đỗ Thị Hai</h3><span id="chatRole">Quầy vé · Bến xe Chợ Lớn</span></div>
+                  <button class="vn-close" id="chatClose" type="button">✕</button>
+                </div>
+                <div class="vn-body" id="chatBody">Vé đã dùng rồi cậu...</div>
+                <div class="vn-choices" id="chatChoices"></div>
+                <div class="vn-foot">
+                  <span class="vn-hint">Bấm lời thoại hoặc phím E để đi tiếp</span>
+                  <button class="btn small" id="chatNext" type="button">Tiếp tục ▸</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-hint">
+            <span>Chạm sàn để đi · Chạm đồ vật để tương tác · Chọn đồ trong túi để cầm</span>
+            <span class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> đi bộ · <kbd>E</kbd> tương tác</span>
+          </div>
+        </div>
+
+        <aside class="game-side">
+          <div class="dialogue"><span id="dialogueText"><span class="who">An:</span> Bến xe Chợ Lớn lúc 23:10 đêm mưa. Trên tay là vé xe số 7 ngày 26/02.</span></div>
+          <div class="objective">Mục tiêu: <b id="objectiveText">Đọc bảng giờ xe bị mưa nhòe dưới đèn sảnh.</b></div>
+          <div class="inv-wrap">
+            <div class="inv-label">Túi đồ</div>
+            <div class="inv" id="inventory"></div>
+            <div class="inv-server" id="serverInv">Túi đồ trên máy chủ: đang kiểm tra đăng nhập...</div>
+            <div class="save-hint">Xe số 7 sắp đổi giờ xuất bến sớm, hãy làm thật gọn!</div>
+          </div>
+        </aside>
+      </div>
+      <p class="footer-note">Quạ Đen · Chương 4: Chuyến xe đò lúc nửa đêm · Nhóm 5 LTW</p>
+    </div>
+
+    <div class="overlay open" id="introOverlay">
+      <div class="card">
+        <h2>Chương 4: Chuyến xe đò lúc nửa đêm</h2>
+        <p class="sub">Đêm thứ ba, 10/03/1998 · 23:10 đến 00:30 · Bến xe Chợ Lớn</p>
+        <p>Vé xe đò kẹp cùng Trang sổ số 3 dẫn An tới Bến xe Chợ Lớn trong đêm sau cơn mưa. Đêm 26/02, chú Bảo đi xe số 7 tuyến Sài Gòn - Cần Thơ, xuống giữa đường ở Mỹ Tho và gửi lại một hộp đồ nghề dưới ghế cho tài xế Võ Văn Năm.</p>
+        <button class="btn" id="btnStart" type="button">Bước vào sảnh chờ</button>
+      </div>
+    </div>
+    <div class="overlay" id="closeOverlay"><div class="card" id="closeCard"></div></div>
+    <div class="overlay" id="endOverlay">
+      <div class="card">
+        <h2>Tìm thấy Trang sổ số 4</h2>
+        <p>Tài xế Năm trao tận tay Trang sổ số 4: chuyến hàng ngày 11/02, sổ ghi 240 kg, cân thật 222 kg (lệch 18 kg), cùng nhãn thùng thuốc lô 114 giao tại Nhà thuốc An Bình, Quận 10.</p>
+        <p class="sub">Cuộn băng trong hộp đồ cảnh báo: "Thùng thuốc giao ở nhà thuốc An Bình, người nhận ký thay, đừng tin chữ ký đó."</p>
+        <div class="end-stats">
+          <div class="st"><b id="endTime">0:00</b><span>Thời gian</span></div>
+          <div class="st"><b id="endHints">0</b><span>Gợi ý đã dùng</span></div>
+          <div class="st"><b>7</b><span>Câu đố Chương 4</span></div>
+        </div>
+        <div class="mg-row">
+          <button class="btn ghost" id="btnAgain" type="button">Chơi lại Chương 4</button>
+          <a class="btn" href="game5.html">Sang Chương 5: Nhà thuốc An Bình →</a>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script src="config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/game4.js?v=qd20"></script>
+    <script src="js/ux-common.js?v=qd16"></script>
+  </body>
+</html>

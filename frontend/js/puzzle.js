@@ -17,61 +17,62 @@
   // Manh mối dự phòng cho Chương 1 nếu mạng chưa kết nối được tới backend.
   // Đồng bộ hoàn toàn với bảng MANH_MOI trong backend/db/seed.sql.
   var MANH_MOI_FALLBACK = {
-    1: "Rãnh chữ L chỉ có một đường đi duy nhất, kéo chốt men theo rãnh.",
-    2: "Hộp thiếc nằm sâu dưới gầm giường, cần thứ gì dài và cong như chiếc móc áo để kéo ra.",
-    3: "Mặt sau bức ảnh gia đình có chữ viết tay, phải soi đèn mới đọc rõ.",
-    4: "Xoay chậu cây theo vết xước trên thành chậu, bên dưới sẽ thấy chìa đồng.",
-    5: "Nghe kỹ cuộn băng để phân biệt tiếng mưa và tiếng chuông chùa.",
-    6: "Tờ giấy giấu trong tủ áo gỗ được gấp lại theo nếp cũ, mở đúng nếp sẽ thấy nội dung.",
-    7: "Dùng gương cầm tay hứng ánh nắng mặt trời để chiếu sáng khe tối dưới bồn nước.",
-    8: "Khi người lạ ngoài cửa hỏi, hãy nói dối người lạ qua để lấy trang sổ số 1."
+    1: "Rãnh hình chữ L nghĩa là phải đẩy chốt xuống trước, rồi mới trượt ngang sang trái.",
+    2: "Hộp thiếc nằm sâu dưới gầm giường. Ngoài dây phơi ở hành lang có chiếc móc áo uốn cong.",
+    3: "Tháo bức ảnh cạnh bàn viết xuống, bật đèn bàn và soi nghiêng mặt sau ảnh.",
+    4: "Xoay chậu cho mấu khớp đầu vết xước, rồi tưới đúng vạch thứ hai của ca nước.",
+    5: "Nghe hết đoạn mưa trên radio cassette, rồi đếm đúng số tiếng chuông nhà thờ vang lên.",
+    6: "Dùng chìa đồng mở ngăn kéo số 6 tủ áo, rồi gập 2 góc đối diện tờ giấy chồng lên nhau theo nếp cũ.",
+    7: "Cầm gương cầm tay hứng vệt nắng xiên vào khe tối dưới bồn nước, chọn ống nhựa có dấu quạ đen (ống phải).",
+    8: "Chọn câu trả lời khớp 2 chi tiết bà Sáu dặn: phòng chưa cho thuê lại, đồ đạc là của bà Sáu cho mượn."
   };
 
   // Thông tin hiển thị 8 câu đố Chương 1 (không chứa đáp án).
   var PUZZLES_INFO = {
     1: {
       ten: "Chốt cửa gài theo rãnh chữ L",
-      moTa: "Chốt cửa gài theo rãnh chữ L, kéo chốt men theo rãnh mới mở được cửa.",
+      moTa: "Chốt cửa gài theo rãnh chữ L, đẩy chốt xuống rồi trượt ngang sang trái.",
       maPhong: 1
     },
     2: {
       ten: "Hộp thiếc dưới gầm giường và chiếc móc áo uốn cong",
-      moTa: "Hộp thiếc nằm sâu dưới gầm giường, tay không với tới.",
+      moTa: "Hộp thiếc nằm sâu dưới gầm giường, cần móc áo uốn cong ở dây phơi hành lang để kéo ra.",
       maPhong: 1,
       vatPhamCan: 9
     },
     3: {
       ten: "Bức ảnh gia đình soi đèn mới đọc được",
-      moTa: "Bức ảnh gia đình cũ treo ở hành lang, mặt sau có chữ viết tay, phải soi đèn mới đọc được.",
-      maPhong: 2
+      moTa: "Bức ảnh gia đình treo trên tường cạnh bàn viết, mặt sau có chữ bút chì mờ, soi đèn bàn mới đọc được.",
+      maPhong: 1
     },
     4: {
       ten: "Chậu cây giấy xoay theo vết xước",
-      moTa: "Chậu cây giấy xoay được theo vết xước trên thành chậu.",
-      maPhong: 3,
+      moTa: "Chậu cây giấy có mấu nhựa ở đáy và vết xước cong trên nền gạch. Ca tưới cây khắc 3 vạch nước.",
+      maPhong: 1,
       vatPhamThuong: 1
     },
     5: {
       ten: "Cuộn băng ghi tiếng mưa và tiếng chuông",
-      moTa: "Cuộn băng cát-xét ghi lại tiếng mưa trên mái tôn và tiếng chuông chùa lúc nửa đêm.",
+      moTa: "Cuộn băng trong hộp thiếc phát tiếng mưa rất to, sau đó là tiếng chuông nhà thờ vang lên.",
       maPhong: 1
     },
     6: {
       ten: "Tủ áo và tờ giấy gấp theo nếp cũ",
-      moTa: "Trong tủ áo gỗ có tờ giấy cũ gấp theo nếp, mở theo đúng nếp để đọc điều chú Bảo ghi.",
-      maPhong: 1
+      moTa: "Ngăn kéo số 6 của tủ áo khóa bằng chìa đồng nhỏ. Bên trong có tờ giấy gấp theo nếp cũ.",
+      maPhong: 1,
+      vatPhamCan: 1
     },
     7: {
       ten: "Gương cầm tay hứng nắng vào khe tối dưới bồn nước",
-      moTa: "Dùng gương cầm tay ở sân thượng, hứng ánh nắng chiếu sáng khe tối dưới bồn nước.",
+      moTa: "Dùng gương cầm tay hứng vệt nắng xiên vào khe tối dưới bồn nước, chọn đúng ống nhựa có dấu quạ đen.",
       maPhong: 3,
-      vatPhamCan: 10
+      vatPhamCan: 10,
+      vatPhamThuong: 2
     },
     8: {
-      ten: "Nơi đợi người lạ qua cửa phòng",
-      moTa: "Nơi đợi người lạ qua cửa phòng.",
-      maPhong: 1,
-      vatPhamThuong: 2
+      ten: "Nói dối người lạ qua cửa phòng",
+      moTa: "Người đàn ông lạ đứng ngoài cửa sổ hỏi về phòng số 4. Nói dối khớp 2 chi tiết bà Sáu dặn.",
+      maPhong: 1
     }
   };
 
@@ -226,219 +227,12 @@
     return safe;
   }
 
-  /* Tự động tăng cường giao diện game (game.html):
-     - Đồng bộ nội dung hộp thoại Gợi ý từ bảng MANH_MOI.
-     - Cho phép tương tác giải đố cho các câu 1.3, 1.5, 1.6, 1.7. */
-  function enhanceGameUI() {
-    var modalCard = document.getElementById("closeCard") || document.getElementById("modalCard");
-    var modal = document.getElementById("closeOverlay") || document.getElementById("modal");
-    if (!modalCard) return;
-
-    function closeModal() {
-      if (modal) modal.classList.remove("open");
-      modalCard.innerHTML = "";
-    }
-    function bindClose() {
-      modalCard.querySelectorAll("[data-close]").forEach(function (b) {
-        b.onclick = closeModal;
-      });
-    }
-
-    // Quan sát nội dung modal để tăng cường các câu đố
-    var observer = new MutationObserver(function () {
-      var h2 = modalCard.querySelector("h2");
-      if (!h2) return;
-      var title = h2.textContent.trim();
-
-      // 1. Bổ sung gợi ý từ bảng MANH_MOI (giữ nguyên gợi ý theo phòng của game.html)
-      if (title === "Gợi ý") {
-        if (!modalCard.querySelector("[data-manh-moi-synced]")) {
-          var currentHintText = getCurrentHint();
-          if (currentHintText) {
-            var hintNote = document.createElement("p");
-            hintNote.className = "sub";
-            hintNote.setAttribute("data-manh-moi-synced", "1");
-            hintNote.textContent = "Manh mối: " + currentHintText;
-            var firstSub = modalCard.querySelector("p.sub");
-            if (firstSub && firstSub.parentNode) {
-              firstSub.parentNode.insertBefore(hintNote, firstSub);
-            } else {
-              modalCard.appendChild(hintNote);
-            }
-          }
-        }
-        return;
-      }
-
-      // 2. Câu 1.3: Bức ảnh gia đình ở hành lang
-      if (title === "Bức ảnh gia đình" && !modalCard.querySelector("#btnSolvePhoto")) {
-        var btnPhoto = document.createElement("button");
-        btnPhoto.className = "btn";
-        btnPhoto.id = "btnSolvePhoto";
-        btnPhoto.type = "button";
-        btnPhoto.style.marginTop = "10px";
-        btnPhoto.textContent = "Soi đèn vào mặt sau bức ảnh";
-        btnPhoto.onclick = function () {
-          btnPhoto.disabled = true;
-          btnPhoto.textContent = "Đang kiểm tra...";
-          solvePuzzle(3, "soi đèn").then(function (res) {
-            if (res.correct) {
-              btnPhoto.textContent = "Đã giải xong câu đố!";
-              btnPhoto.style.background = "#31544d";
-              var pInfo = document.createElement("p");
-              pInfo.className = "sub";
-              pInfo.style.color = "#7fb3a5";
-              pInfo.textContent = "Dòng chữ viết tay hiện ra: 'Mọi manh mối đều hướng về sân thượng.'";
-              modalCard.appendChild(pInfo);
-            } else {
-              btnPhoto.disabled = false;
-              btnPhoto.textContent = "Soi đèn vào mặt sau bức ảnh";
-            }
-          }).catch(function (err) {
-            alert(err.message || "Lỗi kiểm tra.");
-            btnPhoto.disabled = false;
-            btnPhoto.textContent = "Soi đèn vào mặt sau bức ảnh";
-          });
-        };
-        modalCard.appendChild(btnPhoto);
-        bindClose();
-        return;
-      }
-
-      // 3. Câu 1.6: Tờ giấy gấp theo nếp cũ trong tủ áo
-      if (title === "Tủ áo gỗ" && !modalCard.querySelector("#btnSolvePaper")) {
-        var btnPaper = document.createElement("button");
-        btnPaper.className = "btn";
-        btnPaper.id = "btnSolvePaper";
-        btnPaper.type = "button";
-        btnPaper.style.marginTop = "10px";
-        btnPaper.textContent = "Mở tờ giấy theo nếp cũ";
-        btnPaper.onclick = function () {
-          btnPaper.disabled = true;
-          btnPaper.textContent = "Đang mở theo nếp...";
-          solvePuzzle(6, "gấp theo nếp cũ").then(function (res) {
-            if (res.correct) {
-              btnPaper.textContent = "Đã mở tờ giấy thành công!";
-              btnPaper.style.background = "#31544d";
-              var pPaper = document.createElement("p");
-              pPaper.className = "sub";
-              pPaper.style.color = "#7fb3a5";
-              pPaper.textContent = "Tờ giấy ghi: 'Trang sổ số 1 được giấu trước cửa phòng trọ.'";
-              modalCard.appendChild(pPaper);
-            } else {
-              btnPaper.disabled = false;
-              btnPaper.textContent = "Mở tờ giấy theo nếp cũ";
-            }
-          }).catch(function (err) {
-            alert(err.message || "Lỗi kiểm tra.");
-            btnPaper.disabled = false;
-            btnPaper.textContent = "Mở tờ giấy theo nếp cũ";
-          });
-        };
-        modalCard.appendChild(btnPaper);
-        bindClose();
-        return;
-      }
-
-      // 4. Câu 1.7: Gương cầm tay hứng nắng (mở trên modal Gương bàn trang điểm)
-      if ((title === "Gương bàn trang điểm" || title === "Gương cầm tay") && !modalCard.querySelector("#btnSolveMirror")) {
-        var btnMirror = document.createElement("button");
-        btnMirror.className = "btn";
-        btnMirror.id = "btnSolveMirror";
-        btnMirror.type = "button";
-        btnMirror.style.marginTop = "10px";
-        btnMirror.textContent = "Hứng nắng vào khe tối dưới bồn nước";
-        btnMirror.onclick = function () {
-          btnMirror.disabled = true;
-          btnMirror.textContent = "Đang hứng nắng...";
-          solvePuzzle(7, "hứng nắng vào khe tối").then(function (res) {
-            if (res.correct) {
-              btnMirror.textContent = "Đã rọi sáng khe tối!";
-              btnMirror.style.background = "#31544d";
-              var pMirror = document.createElement("p");
-              pMirror.className = "sub";
-              pMirror.style.color = "#7fb3a5";
-              pMirror.textContent = "Vệt sáng rọi vào khe tối, để lộ manh mối ẩn dưới bồn nước.";
-              modalCard.appendChild(pMirror);
-            } else {
-              if (res.lyDo === "thieu_vat_pham") {
-                alert("Bạn cần nhặt gương cầm tay trước khi thực hiện thao tác này!");
-              } else {
-                alert("Chưa đúng cách!");
-              }
-              btnMirror.disabled = false;
-              btnMirror.textContent = "Hứng nắng vào khe tối dưới bồn nước";
-            }
-          }).catch(function (err) {
-            alert(err.message || "Lỗi kiểm tra.");
-            btnMirror.disabled = false;
-            btnMirror.textContent = "Hứng nắng vào khe tối dưới bồn nước";
-          });
-        };
-        modalCard.appendChild(btnMirror);
-        bindClose();
-        return;
-      }
-
-      // 5. Câu 1.5: Giải đố cuộn băng trong modal Đài radio (không chặn luồng lắp pin của game.html)
-      if (title === "Đài radio" && !modalCard.querySelector("#btnSolveTape")) {
-        var wrap = document.createElement("div");
-        wrap.style.marginTop = "12px";
-        wrap.innerHTML =
-          '<p class="sub">Gõ âm thanh bạn nghe được trong cuộn băng (gợi ý: tiếng mưa và tiếng...):</p>' +
-          '<input class="riddle-input" id="qdTapeInput" type="text" placeholder="Gõ âm thanh..." autocomplete="off" />' +
-          '<p class="sub" id="qdTapeMsg"></p>' +
-          '<button class="btn" type="button" id="btnSolveTape" style="margin-top:8px;">Nghe và trả lời</button>';
-        modalCard.appendChild(wrap);
-        bindClose();
-
-        var tapeInput = document.getElementById("qdTapeInput");
-        var tapeMsg = document.getElementById("qdTapeMsg");
-        var btnTape = document.getElementById("btnSolveTape");
-
-        if (btnTape && tapeInput) {
-          btnTape.onclick = function () {
-            var val = tapeInput.value.trim();
-            if (!val) {
-              if (tapeMsg) tapeMsg.textContent = "Hãy gõ âm thanh bạn nghe thấy.";
-              return;
-            }
-            btnTape.disabled = true;
-            btnTape.textContent = "Đang kiểm tra...";
-            solvePuzzle(5, val).then(function (res) {
-              if (res.correct) {
-                if (tapeMsg) {
-                  tapeMsg.style.color = "#7fb3a5";
-                  tapeMsg.textContent = "Chính xác! Cuộn băng ghi lại tiếng mưa và tiếng chuông chùa lúc nửa đêm.";
-                }
-                btnTape.textContent = "Đã giải xong câu đố!";
-                btnTape.style.background = "#31544d";
-              } else {
-                if (tapeMsg) {
-                  tapeMsg.style.color = "#c96f4a";
-                  tapeMsg.textContent = "Chưa đúng âm thanh, hãy lắng nghe kỹ lại.";
-                }
-                btnTape.disabled = false;
-                btnTape.textContent = "Nghe và trả lời";
-              }
-            }).catch(function (err) {
-              if (tapeMsg) tapeMsg.textContent = err.message || "Lỗi kiểm tra.";
-              btnTape.disabled = false;
-              btnTape.textContent = "Nghe và trả lời";
-            });
-          };
-        }
-        return;
-      }
-    });
-
-    observer.observe(modalCard, { childList: true, subtree: true });
-  }
+  /* Tự động đồng bộ manh mối từ server (các câu đố 1.1 -> 1.8 đã xử lý trực tiếp trong game.js). */
+  function enhanceGameUI() {}
 
   /* Khởi tạo tự động khi trang đã sẵn sàng */
   document.addEventListener("DOMContentLoaded", function () {
     fetchHints(1).catch(function () {});
-    enhanceGameUI();
   });
 
   // Xuất module ra phạm vi toàn cục
