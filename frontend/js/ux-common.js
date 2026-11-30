@@ -577,10 +577,15 @@
       return btns[focusIdx];
     }
 
+    function clearKbdFocus(){
+      card.querySelectorAll(".kbd-focus").forEach(function(b){ b.classList.remove("kbd-focus"); });
+    }
+    card.addEventListener("pointerdown", clearKbdFocus);
+
     var obs = new MutationObserver(function(){
       if(ov.classList.contains("open")){
-        focusIdx = 0;
-        applyFocus(0);
+        focusIdx = -1;
+        clearKbdFocus();
         if(!card.querySelector(".modal-kbd-tip")){
           var tip = document.createElement("div");
           tip.className = "modal-kbd-tip";
