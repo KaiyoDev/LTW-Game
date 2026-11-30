@@ -1386,30 +1386,48 @@
   ];
   function openStranger(){
     var busy = false;
-    openModal('<button class="close-x" type="button" data-close>✕</button>' +
-      "<h2>Nói dối người lạ qua cửa phòng</h2>" +
-      "<p>Người đàn ông lạ tới xem phòng sớm hơn lời hẹn, đứng ở hành lang và hỏi qua cửa sổ xem trong phòng có giấy tờ gì của người thuê cũ không.</p>" +
-      '<p class="sub">Trước đó bà Sáu đã dặn hai chi tiết: phòng chưa cho thuê lại, và đồ đạc trong phòng là đồ của bà cho mượn.</p>' +
-      STRANGER_CHOICES.map(function(text, i){
-        return '<button class="btn ghost" type="button" data-choice="' + (i + 1) + '" style="display:block;width:100%;margin:6px 0;text-align:left">' + text + "</button>";
-      }).join("") +
-      '<p class="sub" id="strangerMsg"></p>');
-    $("closeCard").querySelectorAll("[data-choice]").forEach(function(b){
-      b.addEventListener("click", function(){
-        if(busy) return;
-        busy = true;
-        serverSolve(8, b.getAttribute("data-choice"), function(){
-          S.strangerDone = true;
-          closeModal();
-          finishChapter();
-        }, function(msg){
-          busy = false;
-          tickClock(10);
-          shake($("closeCard"));
-          $("strangerMsg").textContent = msg + " Người lạ sinh nghi hỏi thêm hai câu nữa (+10 phút).";
+    function renderChoices(){
+      openModal('<button class="close-x" type="button" data-close>✕</button>' +
+        "<h2>Đối mặt người đàn ông lạ</h2>" +
+        "<p>Người đàn ông lạ tới xem phòng sớm hơn lời hẹn, đứng ngoài hành lang và hỏi gặng qua cửa sổ xem trong phòng có giấy tờ gì của người thuê cũ không.</p>" +
+        '<p class="sub">Hãy nhớ lại lời bà Sáu Lành dặn và chọn cách trả lời tự nhiên nhất:</p>' +
+        STRANGER_CHOICES.map(function(text, i){
+          return '<button class="btn ghost" type="button" data-choice="' + (i + 1) + '" style="display:block;width:100%;margin:7px 0;text-align:left">' + text + "</button>";
+        }).join("") +
+        '<p class="sub" id="strangerMsg"></p>');
+      $("closeCard").querySelectorAll("[data-choice]").forEach(function(b){
+        b.addEventListener("click", function(){
+          if(busy) return;
+          busy = true;
+          var ch = b.getAttribute("data-choice");
+          serverSolve(8, ch, function(){
+            S.strangerDone = true;
+            closeModal();
+            finishChapter();
+          }, function(){
+            busy = false;
+            tickClock(5);
+            sndError();
+            var failTitle = ch === "1" ? "AN BỊ PHÁT HIỆN THÂN PHẬN!" : "NGƯỜI LẠ PHÁT HIỆN NÓI DỐI!";
+            var failText = ch === "1"
+              ? "Vừa nghe An nhận là cháu chú Bảo, người đàn ông lạ lập tức thò tay qua song cửa sổ chụp chặt lấy cổ tay An, giật phăng Trang sổ số 1: \"Ra là mày là cháu thằng Bảo! Đưa giấy tờ đây!\""
+              : "Người đàn ông lạ liếc thẳng qua khe cửa sổ thấy đồ đạc chú Bảo vẫn còn nguyên, cười lạnh rồi chặn ngang lối ra: \"Nói dối dở lắm. Bà chủ nhà mới bảo đồ còn nguyên mà!\"";
+            openModal(
+              '<div style="text-align:center;padding:6px 0">' +
+                '<div style="display:inline-block;padding:4px 12px;border-radius:4px;background:rgba(224,67,56,.18);border:1px solid #e04338;color:#ff7e75;font-family:JetBrains Mono,monospace;font-size:.74rem;font-weight:700;letter-spacing:.14em;margin-bottom:10px">THẤT BẠI · BỊ PHÁT HIỆN</div>' +
+                '<h2 style="padding-right:0;color:#ff6257">' + failTitle + '</h2>' +
+                '<p style="padding-right:0;margin:10px 0 18px">' + failText + '</p>' +
+                '<button class="btn" type="button" id="btnRetryStranger">Quay lại chọn câu trả lời khác (+5 phút)</button>' +
+              '</div>'
+            );
+            shake($("closeCard"));
+            var rb = $("btnRetryStranger");
+            if(rb) rb.addEventListener("click", function(){ sndClick(); renderChoices(); });
+          });
         });
       });
-    });
+    }
+    renderChoices();
   }
 
   /* ================= KẾT CHƯƠNG ================= */
@@ -1485,6 +1503,9 @@
       if(S.event0910){
         say("Người lạ sắp tới, An trèo qua cửa sổ vào lại Phòng trọ số 4.");
         goRoom("A", ENTRY_X.A_WIN);
+        if(S.pipeDone && !S.strangerDone){
+          setTimeout(function(){ if(!S.strangerDone && !anyModalOpen()) openStranger(); }, 420);
+        }
         return;
       }
       goRoom("A", ENTRY_X.A);
@@ -1680,6 +1701,19 @@
       }
     });
   }
+  window.QD_SNAPSHOT = function(){
+    if(!S.started) return null;
+    return { chap:1, state:Object.assign({}, S, { elapsedMs: Date.now() - S.startTime }), inv:inv.slice(), maLuu:maLuu, roomName:ROOM_NAMES[S.room]||"Phòng trọ số 4", progress:($("objectiveText")?$("objectiveText").textContent:""), savedAt:Date.now() };
+  };
+  window.QD_RESTORE = function(snap){
+    if(!snap || !snap.state) return false;
+    Object.assign(S, snap.state); S.started = true; S.startTime = Date.now() - (snap.state.elapsedMs || 0);
+    inv = Array.isArray(snap.inv) ? snap.inv.slice() : []; if(snap.maLuu) maLuu = snap.maLuu; selected = null;
+    $("introOverlay").classList.remove("open");
+    renderInv(); renderClock(); syncSceneVisuals(); goRoom(S.room || "A", 45); updateObjective(); return true;
+  };
+  window.QD_SERVER_SAVE = function(){ if(S.started) qdSave(false); else toast("Bấm Bước vào phòng trọ để bắt đầu chơi trước."); };
+  window.QD_SERVER_LOAD = qdLoad;
   $("btnSave").addEventListener("click", function(){
     if(S.started) qdSave(false);
     else toast("Bấm Bước vào phòng trọ để bắt đầu chơi trước.");

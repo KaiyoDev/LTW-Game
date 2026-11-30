@@ -747,3 +747,21 @@ body {
 }
 .brief-dot.on { width: 22px; background: #e04338; }
 .brief-btns { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+
+
+/* ---------- Quản lý 3 Ô lưu + Tự động lưu (.save-slots) ---------- */
+.save-slots { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.save-slot-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #141418; border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 8px; padding: 10px 12px; flex-wrap: wrap;
+}
+.save-slot-row.auto { border-left: 3px solid #e04338; }
+.save-slot-info { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.save-slot-info b { font-family: "JetBrains Mono", monospace !important; font-size: .78rem; color: #ffffff; letter-spacing: .06em; }
+.save-slot-info span { font-size: .78rem; color: #9a9da6; }
+.save-slot-btns { display: flex; gap: 6px; align-items: center; }
+.save-cloud-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .1);
+}

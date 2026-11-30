@@ -1452,6 +1452,19 @@
       }
     });
   }
+  window.QD_SNAPSHOT = function(){
+    if(!S.started) return null;
+    return { chap:2, state:Object.assign({}, S, { elapsedMs: Date.now() - S.startTime }), inv:inv.slice(), maLuu:maLuu, roomName:ROOM_NAMES[S.room]||"Sảnh rạp", progress:($("objectiveText")?$("objectiveText").textContent:""), savedAt:Date.now() };
+  };
+  window.QD_RESTORE = function(snap){
+    if(!snap || !snap.state) return false;
+    Object.assign(S, snap.state); S.started = true; S.startTime = Date.now() - (snap.state.elapsedMs || 0);
+    inv = Array.isArray(snap.inv) ? snap.inv.slice() : []; if(snap.maLuu) maLuu = snap.maLuu; selected = null;
+    $("introOverlay").classList.remove("open");
+    renderInv(); renderClock(); syncSceneVisuals(); goRoom(S.room || "A", 45); updateObjective(); return true;
+  };
+  window.QD_SERVER_SAVE = function(){ if(S.started) qdSave(false); };
+  window.QD_SERVER_LOAD = qdLoad;
   $("btnSave").addEventListener("click", function(){
     if(S.started) qdSave(false);
     else toast("Bấm Bước vào sảnh rạp để bắt đầu chơi trước.");

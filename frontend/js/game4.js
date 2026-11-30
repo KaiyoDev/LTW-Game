@@ -849,6 +849,10 @@
   function qdRefreshServerInv(){
     QD.getInventory().then(function(res){ $("gameUser").textContent="Đã đăng nhập, lưu được lên máy chủ."; var items=(res&&res.data)||[]; $("serverInv").textContent=items.length?"Túi đồ máy chủ ("+items.length+" loại): "+items.map(function(i){return i.ten_vat_pham;}).join(", "):"Túi đồ máy chủ: trống."; }, function(){ $("gameUser").textContent="Chưa đăng nhập (chơi khách)."; $("serverInv").textContent="Chưa đăng nhập: túi đồ máy chủ chưa đồng bộ."; });
   }
+  window.QD_SNAPSHOT = function(){ if(!S.started) return null; return { chap:4, state:Object.assign({}, S, { elapsedMs: Date.now() - S.startTime }), inv:inv.slice(), maLuu:maLuu, roomName:ROOM_NAMES[S.room]||"Sảnh chờ", progress:($("objectiveText")?$("objectiveText").textContent:""), savedAt:Date.now() }; };
+  window.QD_RESTORE = function(snap){ if(!snap||!snap.state) return false; Object.assign(S, snap.state); S.started=true; S.startTime=Date.now()-(snap.state.elapsedMs||0); inv=Array.isArray(snap.inv)?snap.inv.slice():[]; if(snap.maLuu) maLuu=snap.maLuu; selected=null; $("introOverlay").classList.remove("open"); renderInv(); renderClock(); goRoom(S.room||"A",45); updateObjective(); return true; };
+  window.QD_SERVER_SAVE = function(){ if(S.started) qdSave(false); };
+  window.QD_SERVER_LOAD = qdLoad;
   $("btnSave").addEventListener("click", function(){ if(S.started) qdSave(false); });
   $("btnLoad").addEventListener("click", qdLoad);
   setupHotspots(); qdRefreshServerInv(); renderInv();

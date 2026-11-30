@@ -1000,6 +1000,164 @@
     });
   }
 
+  /* 10. Tự động lưu (Auto-Save) + Quản lý 3 ô lưu (Multi-Slot) + Chơi lại xóa sạch bản lưu tự động */
+  function initAutoAndSlotSaves(){
+    var chap = detectChapter();
+    var AUTO_KEY = "qd_autosave_ch_" + chap;
+    var FRESH_KEY = "qd_fresh_ch_" + chap;
+    function slotKey(n){ return "qd_slot_ch_" + chap + "_" + n; }
+    function readJson(k){ try{ var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+    function writeJson(k, obj){ try{ localStorage.setItem(k, JSON.stringify(obj)); }catch(e){} }
+    function delKey(k){ try{ localStorage.removeItem(k); }catch(e){} }
+    function fmtSavedTime(ts){
+      if(!ts) return "";
+      var d = new Date(ts);
+      var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2);
+      return hh + ":" + mm + " · " + d.getDate() + "/" + (d.getMonth() + 1);
+    }
+    function showToast(msg){
+      var t = $("toast");
+      if(t){ t.textContent = msg; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 2400); }
+    }
+
+    function doAutoSave(){
+      if(typeof window.QD_SNAPSHOT !== "function") return;
+      var snap = window.QD_SNAPSHOT();
+      if(!snap || !snap.state || !snap.state.started) return;
+      if(snap.state.ended){ delKey(AUTO_KEY); return; }
+      writeJson(AUTO_KEY, snap);
+    }
+
+    /* Tự động khôi phục nếu người chơi thoát ngang giữa chương (không phải bấm Chơi lại) */
+    var isFresh = false;
+    try { isFresh = sessionStorage.getItem(FRESH_KEY) === "1"; sessionStorage.removeItem(FRESH_KEY); } catch(e){}
+    if(!isFresh && typeof window.QD_RESTORE === "function"){
+      var autoSnap = readJson(AUTO_KEY);
+      if(autoSnap && autoSnap.state && !autoSnap.state.ended){
+        if(window.QD_RESTORE(autoSnap)){
+          showToast("Đã tự động khôi phục tiến trình đang chơi dở.");
+        }
+      }
+    }
+
+    /* Tự động lưu định kỳ mỗi 3 giây, sau mỗi thao tác và ngay khi thoát trang */
+    setInterval(doAutoSave, 3000);
+    document.addEventListener("click", function(e){
+      if(e.target.closest("#sceneShell, #closeCard, #inventory")) setTimeout(doAutoSave, 350);
+    });
+    window.addEventListener("beforeunload", doAutoSave);
+    document.addEventListener("visibilitychange", function(){ if(document.hidden) doAutoSave(); });
+
+    /* Nút Chơi lại: xóa sạch bản lưu tự động để vào lại từ đầu hoàn toàn, không tự tải lại tiến trình cũ */
+    var btnReset = $("btnReset");
+    if(btnReset){
+      btnReset.addEventListener("click", function(e){
+        delKey(AUTO_KEY);
+        try { sessionStorage.setItem(FRESH_KEY, "1"); } catch(err){}
+      }, true);
+    }
+
+    /* Modal Quản lý nhiều bản lưu (3 Ô lưu + Tự động + Đồng bộ Máy chủ MySQL) */
+    function openSaveManager(mode){
+      var ov = $("closeOverlay"), card = $("closeCard");
+      if(!ov || !card) return;
+      var autoSnap = readJson(AUTO_KEY);
+      var rowsHtml = [1, 2, 3].map(function(n){
+        var sn = readJson(slotKey(n));
+        var meta = sn
+          ? ('<span>' + (sn.roomName || ("Chương " + chap)) + ' · ' + fmtSavedTime(sn.savedAt) + '</span>')
+          : '<span style="color:#6e727d">Ô trống</span>';
+        return '<div class="save-slot-row">' +
+          '<div class="save-slot-info"><b>Ô LƯU ' + n + '</b>' + meta + '</div>' +
+          '<div class="save-slot-btns">' +
+            '<button class="btn small" type="button" data-sv-save="' + n + '">Lưu</button>' +
+            '<button class="btn ghost small" type="button" data-sv-load="' + n + '"' + (sn ? '' : ' disabled style="opacity:.4"') + '>Tải</button>' +
+            (sn ? '<button class="btn ghost small" type="button" data-sv-del="' + n + '">Xóa</button>' : '') +
+          '</div>' +
+        '</div>';
+      }).join("");
+
+      card.innerHTML =
+        '<button class="close-x" type="button" data-close>✕</button>' +
+        '<h2>' + (mode === "load" ? "Tải bản lưu" : "Quản lý bản lưu") + ' · Chương ' + chap + '</h2>' +
+        '<p class="sub">Tiến trình luôn được <b>tự động lưu</b> khi bạn chơi hoặc thoát ngang. Bạn cũng có thể tạo tối đa 3 bản lưu riêng tại đây:</p>' +
+        '<div class="save-slots">' +
+          '<div class="save-slot-row auto">' +
+            '<div class="save-slot-info"><b>TỰ ĐỘNG LƯU (AUTO)</b>' +
+              (autoSnap ? ('<span>' + (autoSnap.roomName || ("Chương " + chap)) + ' · ' + fmtSavedTime(autoSnap.savedAt) + '</span>') : '<span style="color:#6e727d">Chưa có tiến trình dở</span>') +
+            '</div>' +
+            '<div class="save-slot-btns">' +
+              '<button class="btn ghost small" type="button" id="svLoadAuto"' + (autoSnap ? '' : ' disabled style="opacity:.4"') + '>Tải</button>' +
+            '</div>' +
+          '</div>' +
+          rowsHtml +
+        '</div>' +
+        '<div class="save-cloud-bar">' +
+          '<button class="btn ghost small" type="button" id="svCloudSave">Lưu lên Máy chủ (MySQL)</button>' +
+          '<button class="btn ghost small" type="button" id="svCloudLoad">Tải từ Máy chủ (MySQL)</button>' +
+        '</div>';
+      ov.classList.add("open");
+
+      card.querySelectorAll("[data-close]").forEach(function(b){ b.onclick = function(){ ov.classList.remove("open"); }; });
+      card.querySelectorAll("[data-sv-save]").forEach(function(b){
+        b.onclick = function(){
+          var n = b.getAttribute("data-sv-save");
+          var snap = typeof window.QD_SNAPSHOT === "function" ? window.QD_SNAPSHOT() : null;
+          if(!snap){ showToast("Hãy bắt đầu chơi trước khi lưu."); return; }
+          writeJson(slotKey(n), snap);
+          writeJson(AUTO_KEY, snap);
+          showToast("Đã lưu vào Ô lưu " + n + "!");
+          openSaveManager(mode);
+        };
+      });
+      card.querySelectorAll("[data-sv-load]").forEach(function(b){
+        b.onclick = function(){
+          var n = b.getAttribute("data-sv-load");
+          var sn = readJson(slotKey(n));
+          if(sn && typeof window.QD_RESTORE === "function"){
+            window.QD_RESTORE(sn);
+            writeJson(AUTO_KEY, sn);
+            ov.classList.remove("open");
+            showToast("Đã tải Ô lưu " + n + "!");
+          }
+        };
+      });
+      card.querySelectorAll("[data-sv-del]").forEach(function(b){
+        b.onclick = function(){
+          var n = b.getAttribute("data-sv-del");
+          delKey(slotKey(n));
+          showToast("Đã xóa Ô lưu " + n + ".");
+          openSaveManager(mode);
+        };
+      });
+      var la = $("svLoadAuto");
+      if(la) la.onclick = function(){
+        if(autoSnap && typeof window.QD_RESTORE === "function"){
+          window.QD_RESTORE(autoSnap);
+          ov.classList.remove("open");
+          showToast("Đã tải bản lưu tự động!");
+        }
+      };
+      var cs = $("svCloudSave"), cl = $("svCloudLoad");
+      if(cs) cs.onclick = function(){ ov.classList.remove("open"); if(typeof window.QD_SERVER_SAVE === "function") window.QD_SERVER_SAVE(); };
+      if(cl) cl.onclick = function(){ ov.classList.remove("open"); if(typeof window.QD_SERVER_LOAD === "function") window.QD_SERVER_LOAD(); };
+    }
+
+    var btnSave = $("btnSave"), btnLoad = $("btnLoad");
+    if(btnSave){
+      btnSave.addEventListener("click", function(e){
+        e.preventDefault(); e.stopImmediatePropagation();
+        openSaveManager("save");
+      }, true);
+    }
+    if(btnLoad){
+      btnLoad.addEventListener("click", function(e){
+        e.preventDefault(); e.stopImmediatePropagation();
+        openSaveManager("load");
+      }, true);
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function(){
     injectStyles();
     cleanUI();
@@ -1010,5 +1168,6 @@
     initModalKeyboard();
     initInventoryHotkeys();
     initStoryBriefing();
+    initAutoAndSlotSaves();
   });
 })();
