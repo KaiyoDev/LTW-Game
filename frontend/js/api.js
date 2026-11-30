@@ -85,7 +85,7 @@
       });
     }).catch(function (err) {
       if (err && err.name === "TypeError") {
-        throw new Error("Không kết nối được máy chủ (" + BASE + "). Hãy chắc backend đang chạy.");
+        throw new Error("Không thể kết nối hệ thống lúc này. Vui lòng thử lại sau.");
       }
       throw err;
     });

@@ -124,7 +124,7 @@
             <button class="feature-tab active" type="button" data-tab="0">01 · Mạch truyện 24 giờ</button>
             <button class="feature-tab" type="button" data-tab="1">02 · 46 câu đố thao tác</button>
             <button class="feature-tab" type="button" data-tab="2">03 · Bàn phím &amp; Visual Novel</button>
-            <button class="feature-tab" type="button" data-tab="3">04 · MySQL &amp; Xếp hạng</button>
+            <button class="feature-tab" type="button" data-tab="3">04 · Lưu tiến trình &amp; Xếp hạng</button>
           </div>
           <div class="feature-panel" id="dossierContent">
             <h3>Mạch truyện một ngày một đêm nối trọn 6 chương</h3>
@@ -154,7 +154,7 @@
           <div class="guide-card">
             <div class="guide-num">BƯỚC 03</div>
             <h3>Lưu tiến trình &amp; Xếp hạng</h3>
-            <p>Đăng nhập bằng tài khoản của bạn để hệ thống PHP Session + MySQL tự động lưu tiến trình từng chương, túi đồ và ghi nhận tốc độ phá án lên Bảng xếp hạng.</p>
+            <p>Đăng nhập bằng tài khoản của bạn để hệ thống tự động lưu tiến trình từng chương, túi đồ và ghi nhận tốc độ phá án lên Bảng xếp hạng.</p>
           </div>
         </div>
       </div>
@@ -277,9 +277,9 @@
 
       var PAGES = [
         { h: "Mạch truyện một ngày một đêm nối trọn 6 chương", p1: "Mỗi trang sổ tìm được ở cuối chương trước luôn kẹp theo một vật dẫn đường sang địa điểm kế tiếp: từ cuống vé ghế G7, nắp hộp phim khắc tay, vé xe đò số 7 tới bản in thử dính mực tím.", p2: "Mọi chương đều có đồng hồ riêng, biến cố giữa chương, manh mối giả cần đối chiếu và nhánh phụ khi quá giờ." },
-        { h: "46 câu đố thao tác đa dạng, bảo mật đáp án phía server", p1: "Không lặp lại kiểu nhập mật mã nhàm chán: bạn trực tiếp trượt chốt rãnh chữ L, soi gương hứng nắng, lắp phim 35mm, nối dây loa theo hình đầu cắm, ghép nam châm buộc dây hay hơ đèn cồn hiện chữ chìm.", p2: "Đáp án chỉ nằm trên MySQL và được đối chiếu qua PHP API để giữ trọn tính công bằng." },
+        { h: "46 câu đố thao tác đa dạng, bảo mật đáp án tuyệt đối", p1: "Không lặp lại kiểu nhập mật mã nhàm chán: bạn trực tiếp trượt chốt rãnh chữ L, soi gương hứng nắng, lắp phim 35mm, nối dây loa theo hình đầu cắm, ghép nam châm buộc dây hay hơ đèn cồn hiện chữ chìm.", p2: "Mọi đáp án đều được đối chiếu bảo mật trên hệ thống để giữ trọn tính công bằng." },
         { h: "Hỗ trợ bàn phím trực tiếp & Hội thoại Visual Novel", p1: "Di chuyển 4 hướng bằng WASD / Mũi tên, tự động phát sáng vùng đồ vật khi lại gần, bấm E tương tác, F nhặt đồ và thao tác ngay bằng phím mũi tên trong khung câu đố.", p2: "24 đoạn thoại Visual Novel kèm chân dung từng nhân vật được vẽ đồng bộ theo phong cách Rusty Lake." },
-        { h: "Lưu tiến trình, Bảng xếp hạng & Quản trị Admin", p1: "Đăng nhập để lưu tiến trình từng chương, đồng bộ túi đồ, quản lý lượt gợi ý và ghi nhận tốc độ phá đảo lên MySQL.", p2: "Tích hợp đầy đủ khảo sát người dùng và trang Quản trị dành cho vai trò Admin." }
+        { h: "Lưu tiến trình, Bảng xếp hạng & Quản trị viên", p1: "Đăng nhập để lưu tiến trình từng chương, đồng bộ túi đồ, quản lý lượt gợi ý và ghi nhận tốc độ phá đảo lên Bảng xếp hạng trực tuyến.", p2: "Tích hợp đầy đủ khảo sát người dùng và trang Quản trị dành cho vai trò Admin." }
       ];
       var dBox = document.getElementById("dossierContent");
       document.querySelectorAll("#dossierTabs .feature-tab").forEach(function (btn) {

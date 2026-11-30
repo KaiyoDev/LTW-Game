@@ -89,7 +89,7 @@
         var box = document.getElementById("admContent");
         QD.api("admin_overview").then(function (res) {
           var d = (res && res.data) || {};
-          st.textContent = "Đã xác thực quyền Admin. Dữ liệu cập nhật trực tiếp từ MySQL.";
+          st.textContent = "Đã xác thực quyền Quản trị viên. Dữ liệu hệ thống đã sẵn sàng.";
           box.classList.remove("hidden");
           var s = d.stats || {};
           document.getElementById("stUsers").textContent = s.tong_nguoi_choi || 0;

@@ -119,7 +119,7 @@
     }
 
     if (!window.QD || typeof QD.getLeaderboard !== "function") {
-      setStatus("Không tìm thấy mô-đun kết nối máy chủ (api.js).");
+      setStatus("Hệ thống kết nối tạm thời chưa sẵn sàng. Vui lòng tải lại trang.");
       renderRows([]);
       return;
     }

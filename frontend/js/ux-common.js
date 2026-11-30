@@ -1098,8 +1098,8 @@
           rowsHtml +
         '</div>' +
         '<div class="save-cloud-bar">' +
-          '<button class="btn ghost small" type="button" id="svCloudSave">Lưu lên Máy chủ (MySQL)</button>' +
-          '<button class="btn ghost small" type="button" id="svCloudLoad">Tải từ Máy chủ (MySQL)</button>' +
+          '<button class="btn ghost small" type="button" id="svCloudSave">Lưu đồng bộ tài khoản</button>' +
+          '<button class="btn ghost small" type="button" id="svCloudLoad">Tải bản lưu tài khoản</button>' +
         '</div>';
       ov.classList.add("open");
 
