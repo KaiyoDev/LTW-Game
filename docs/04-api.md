@@ -437,3 +437,22 @@
 | save | POST | Có | Lưu game |
 | load | GET | Có | Lấy danh sách bản lưu, hoặc tải 1 bản lưu theo ma_luu |
 | leaderboard | GET | Có (POST) | Lấy bảng xếp hạng, hoặc ghi lượt hoàn thành chương |
+
+
+---
+
+## 5. Cập nhật v2 (Envelope chuẩn & 6 action mở rộng)
+
+- **Định dạng JSON thực tế (`backend/api/index.php`):** Trả `{ "ok": true, "data": ... }` khi thành công và `{ "ok": false, "error": "..." }` khi lỗi.
+- **Siết bảo mật các action cốt lõi:**
+  - `GET ?action=load&ma_chuong=<id>`: lọc đúng bản lưu mới nhất của chương yêu cầu.
+  - `POST ?action=save`: chạy trong transaction, lọc `cau_do_da_giai` thuộc đúng chương và dọn dòng tiến độ cũ không còn trong danh sách.
+  - `POST ?action=solve`: khi có `ma_luu`, kiểm tra đồ thị câu đố tiền đề (hỗ trợ nhánh song song ở Chương 1, 2, 4) trước khi chấp nhận.
+  - `POST ?action=leaderboard`: bắt buộc kèm `ma_luu` thuộc người chơi, đúng `ma_chuong`, đã `da_hoan_thanh = 1`, lấy thời gian thực từ `LUU_GAME.thoi_gian_choi`.
+- **6 action mở rộng v2:**
+  1. `GET ?action=me`: trả thông tin phiên hiện tại (`ma_nguoi_choi`, `ten_dang_nhap`, `vai_tro`, `luot_goi_y`).
+  2. `POST ?action=use_hint`: trừ 1 lượt gợi ý (trả 402 nếu hết lượt).
+  3. `POST ?action=topup_hints`: nạp thêm lượt gợi ý demo (`goi`: `5` hoặc `15`).
+  4. `GET/POST ?action=feedback`: đọc thống kê + danh sách đánh giá hoặc gửi khảo sát người chơi vào bảng `DANH_GIA`.
+  5. `GET ?action=admin_overview`: chỉ dành cho `vai_tro = 'admin'`, trả thống kê người chơi, bản lưu, điểm xếp hạng và đánh giá.
+  6. `POST ?action=admin_action`: chỉ dành cho `admin`, hỗ trợ `set_role`, `add_hints`, `delete_score`, `delete_feedback`.
