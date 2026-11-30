@@ -157,10 +157,16 @@ body {
 }
 .dialogue {
   border-left: 3px solid #e04338 !important;
-  padding: 12px 14px !important;
-  font-size: .9rem !important;
-  line-height: 1.56 !important;
+  padding: 10px 14px !important;
+  font-size: .88rem !important;
+  line-height: 1.52 !important;
   font-style: normal !important;
+  height: 102px !important;
+  min-height: 102px !important;
+  max-height: 102px !important;
+  overflow-y: auto !important;
+  display: block !important;
+  scrollbar-width: thin;
 }
 .dialogue .who {
   color: #e04338 !important;
@@ -171,8 +177,10 @@ body {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
+  justify-content: center !important;
   gap: 3px !important;
   padding: 10px 14px !important;
+  min-height: 68px !important;
   border-left: 3px solid rgba(224, 67, 56, .65) !important;
   font-size: .7rem !important;
   font-weight: 700 !important;
@@ -221,18 +229,26 @@ body {
 }
 .slot {
   position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
   background: #141418 !important;
   border: 1px solid rgba(255, 255, 255, .14) !important;
   border-radius: 7px !important;
   color: #eef0f5 !important;
-  padding: 10px 8px 8px !important;
-  min-height: 74px !important;
+  padding: 12px 8px 9px !important;
+  min-height: 78px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 5px !important;
+  gap: 6px !important;
   transition: border-color .16s ease, background .16s ease, transform .14s ease;
+}
+.slot svg {
+  width: 30px !important;
+  height: 30px !important;
+  flex-shrink: 0 !important;
 }
 .slot .nm {
   font-size: .74rem !important;
