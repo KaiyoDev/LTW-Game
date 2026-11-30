@@ -463,3 +463,176 @@ body {
   text-transform: uppercase;
   letter-spacing: .06em;
 }
+
+
+/* =====================================================================
+   TỐI ƯU MOBILE & TABLET (<= 920px & <= 600px) CHO CẢ 6 CHƯƠNG
+   - Khắc phục triệt để lỗi bị ép 2 cột trên điện thoại (.game-layout 1 cột).
+   - Thanh topbar gọn gàng, cuộn ngang mượt 1 dòng cho các nút phụ.
+   - Ẩn bảng phím tắt PC (.kbd-legend) & số phím (.slot-key) trên màn hình cảm ứng.
+   - Thanh D-pad cảm ứng nút to >= 44px chuẩn ngón cái, modal cuộn mượt vừa màn hình.
+   ===================================================================== */
+@media (max-width: 920px) {
+  body {
+    padding: 0 8px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .wrap {
+    gap: 8px !important;
+  }
+  .game-layout {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .game-side {
+    position: static !important;
+    gap: 8px !important;
+  }
+  .scene-shell {
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 8px !important;
+  }
+
+  /* Thanh topbar mobile gọn: dòng 1 tên phòng, các nút còn lại vuốt ngang mượt */
+  .topbar {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    border-radius: 0 0 8px 8px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .topbar::-webkit-scrollbar { display: none; }
+  .topbar .room-name {
+    flex: 0 0 auto !important;
+    margin-right: 6px !important;
+    font-size: .88rem !important;
+    white-space: nowrap !important;
+  }
+  .topbar .room-name .chap { display: none !important; }
+  .topbar .tbtn,
+  .topbar .topup-pill,
+  .topbar .clock-pill,
+  .topbar .live-timer {
+    flex: 0 0 auto !important;
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+    font-size: .72rem !important;
+  }
+
+  /* Ẩn bảng phím tắt PC & số phím 1-9 trên mobile cảm ứng */
+  .kbd-legend,
+  .slot-key {
+    display: none !important;
+  }
+
+  /* Thanh D-pad cảm ứng chuẩn ngón cái (>= 44px) */
+  .dpad-bar {
+    display: flex !important;
+    padding: 8px 10px !important;
+    gap: 8px !important;
+    background: #0e0e10 !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    border-radius: 10px !important;
+  }
+  .dpad-bar .dpad-group {
+    gap: 6px !important;
+  }
+  .dpad-bar .pad-btn {
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 12px !important;
+    font-size: .88rem !important;
+    border-radius: 8px !important;
+  }
+  .dpad-bar span { display: none !important; }
+
+  /* Túi đồ mobile: xếp 3 cột gọn, dễ bấm bằng ngón tay */
+  #inventory {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  .slot {
+    min-height: 66px !important;
+    padding: 8px 6px !important;
+  }
+  .slot svg { width: 28px !important; height: 28px !important; }
+
+  /* Mũi tên chuyển phòng to hơn dễ chạm */
+  .nav-arrow {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 1.1rem !important;
+  }
+}
+
+@media (max-width: 600px) {
+  #gameClock::before { content: "" !important; margin: 0 !important; }
+  .dialogue {
+    padding: 10px 12px !important;
+    font-size: .86rem !important;
+  }
+  .objective {
+    padding: 8px 12px !important;
+  }
+  .objective b, #objectiveText {
+    font-size: .82rem !important;
+  }
+  /* Modal vừa gọn màn hình điện thoại, không bị tràn mép */
+  .modal,
+  .dialog,
+  .modal-card,
+  .close-card,
+  .close-card:has(.puzzle-split) {
+    width: calc(100vw - 18px) !important;
+    max-width: calc(100vw - 18px) !important;
+    max-height: 88dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 14px !important;
+  }
+  .modal h2,
+  .close-card h2 {
+    font-size: 1.08rem !important;
+    padding-right: 38px !important;
+  }
+  .puzzle-pane {
+    padding: 10px !important;
+  }
+  .puzzle-pane .clockface {
+    width: 152px !important;
+    height: 152px !important;
+  }
+  .puzzle-pane .jug-face {
+    width: 136px !important;
+    height: 152px !important;
+  }
+  .btn, .pbtn, .choice-btn, .btn-ghost, .mbtn {
+    min-height: 42px !important;
+    font-size: .82rem !important;
+  }
+  /* Khung hội thoại Visual Novel gọn gàng trên điện thoại */
+  .vn-box, .vn-card {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+  }
+  .vn-avatar, .vn-portrait {
+    width: 52px !important;
+    height: 52px !important;
+  }
+  .vn-text, #chatText {
+    font-size: .84rem !important;
+    line-height: 1.5 !important;
+  }
+  .dpad-bar {
+    justify-content: space-between !important;
+  }
+  .dpad-bar .pad-btn {
+    min-width: 40px !important;
+    height: 42px !important;
+    padding: 0 9px !important;
+    font-size: .78rem !important;
+  }
+}

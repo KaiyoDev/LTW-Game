@@ -949,7 +949,11 @@ tr:last-child td { border-bottom: none; }
 }
 @media (max-width: 600px) {
   .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .auth-row-2 { grid-template-columns: 1fr; gap: 4px; }
+  .brand-main { font-size: 1.15rem; }
+  .nav-login-btn { padding: 6px 12px; font-size: .72rem; }
+  .nav-user { font-size: .72rem; padding: 5px 8px; }
   .chapter-stream { padding-left: 22px; gap: 24px; }
   .chapter-card::before { left: -20px; width: 12px; height: 12px; }
 }
