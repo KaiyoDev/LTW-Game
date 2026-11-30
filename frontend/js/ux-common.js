@@ -1163,6 +1163,60 @@
     }
   }
 
+  /* 11. Giữ Mục tiêu ở mức tổng quan không spoil từng bước (để người chơi tự suy luận, cần thì bấm Gợi ý) */
+  var CHAPTER_GOALS = {
+    1: {
+      active: "Điều tra nhà trọ hẻm 41, lần theo dấu vết của chú Bảo để tìm Trang sổ số 1 trước 09:40.",
+      done: "Hoàn thành Chương 1! Đã giữ an toàn Trang sổ số 1."
+    },
+    2: {
+      active: "Điều tra rạp chiếu bóng Lệ Thanh theo manh mối từ cuống vé để tìm Trang sổ số 2.",
+      done: "Hoàn thành Chương 2! Đã lấy được Trang sổ số 2."
+    },
+    3: {
+      active: "Điều tra tiệm radio Chính Phát ở khu Nhật Tảo để tìm Trang sổ số 3.",
+      done: "Hoàn thành Chương 3! Đã lấy được Trang sổ số 3."
+    },
+    4: {
+      active: "Lần theo chuyến xe đò đêm tại Bến xe Chợ Lớn để tìm Trang sổ số 4.",
+      done: "Hoàn thành Chương 4! Đã lấy được Trang sổ số 4."
+    },
+    5: {
+      active: "Điều tra lô thuốc bất thường tại Nhà thuốc An Bình để tìm Trang sổ số 5.",
+      done: "Hoàn thành Chương 5! Đã lấy được Trang sổ số 5."
+    },
+    6: {
+      active: "Lần theo dấu vết tại Nhà in Mực Tím để đoàn tụ chú Bảo và hoàn tất 6 trang sổ trước 09:00.",
+      done: "Hoàn thành Chương 6! Đã thu thập trọn bộ 6 trang sổ quạ đen."
+    }
+  };
+
+  function initGeneralObjectives(){
+    var el = $("objectiveText");
+    if(!el) return;
+    var chap = detectChapter();
+    var goal = CHAPTER_GOALS[chap] || CHAPTER_GOALS[1];
+    var updating = false;
+
+    function normalizeGoal(){
+      if(updating) return;
+      var txt = el.textContent || "";
+      var m = txt.match(/\[(\d+)\/(\d+)\]/);
+      var prefix = m ? ("[" + m[1] + "/" + m[2] + "] ") : "";
+      var isDone = m && parseInt(m[1], 10) >= parseInt(m[2], 10);
+      var target = prefix + (isDone ? goal.done : goal.active);
+      if(txt !== target){
+        updating = true;
+        el.textContent = target;
+        updating = false;
+      }
+    }
+    normalizeGoal();
+    if("MutationObserver" in window){
+      new MutationObserver(normalizeGoal).observe(el, { childList:true, characterData:true, subtree:true });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function(){
     injectStyles();
     cleanUI();
@@ -1174,5 +1228,6 @@
     initInventoryHotkeys();
     initStoryBriefing();
     initAutoAndSlotSaves();
+    initGeneralObjectives();
   });
 })();
