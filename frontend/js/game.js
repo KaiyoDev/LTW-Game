@@ -1696,6 +1696,11 @@
   }
   function qdRefreshServerInv(){
     var box = $("serverInv");
+    if(window.QD && typeof QD.isLoggedIn === "function" && !QD.isLoggedIn()){
+      $("gameUser").textContent = "Chế độ khách: chơi thử Chương 1, không lưu tiến trình.";
+      if(box) box.textContent = "Chưa đăng nhập: túi đồ trên máy chủ chưa đồng bộ.";
+      return;
+    }
     QD.getInventory().then(function(res){
       $("gameUser").textContent = "Đã đăng nhập, tiến trình lưu được lên máy chủ.";
       var items = (res && res.data) || [];

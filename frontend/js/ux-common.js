@@ -438,7 +438,7 @@
     }
     function saveGuestHints(n){ try { localStorage.setItem("qd_guest_hints", String(n)); } catch(e){} }
 
-    if(window.QD){
+    if(window.QD && typeof QD.isLoggedIn === "function" && QD.isLoggedIn()){
       QD.api("me").then(function(res){
         if(res && res.data){
           loggedIn = true;
@@ -451,6 +451,7 @@
         syncBadge();
       });
     } else {
+      loggedIn = false;
       hintCount = loadGuestHints();
       syncBadge();
     }
@@ -662,13 +663,26 @@
       else if(isLeft) dirMatch = findBtnByRe(/sang trái|xoay trái|ngược chiều|←|↺/);
       else if(isRight) dirMatch = findBtnByRe(/sang phải|xoay phải|thuận chiều|→|↻/);
 
+      function firePress(el){
+        if(typeof PointerEvent === "function"){
+          el.dispatchEvent(new PointerEvent("pointerdown", { bubbles:true, pointerId:1, pointerType:"mouse", isPrimary:true }));
+        }
+        el.dispatchEvent(new MouseEvent("mousedown", { bubbles:true }));
+      }
+      function fireRelease(el){
+        if(typeof PointerEvent === "function"){
+          el.dispatchEvent(new PointerEvent("pointerup", { bubbles:true, pointerId:1, pointerType:"mouse", isPrimary:true }));
+        }
+        el.dispatchEvent(new MouseEvent("mouseup", { bubbles:true }));
+      }
+
       if(dirMatch){
         e.preventDefault();
         var di = btns.indexOf(dirMatch);
         if(di >= 0) applyFocus(di);
         if(!e.repeat){
           holdingBtn = dirMatch;
-          dirMatch.dispatchEvent(new MouseEvent("mousedown", { bubbles:true }));
+          firePress(dirMatch);
           dirMatch.click();
         }
         return;
@@ -697,7 +711,7 @@
         if(!cur) return;
         if(!e.repeat){
           holdingBtn = cur;
-          cur.dispatchEvent(new MouseEvent("mousedown", { bubbles:true }));
+          firePress(cur);
           cur.click();
         }
       }
@@ -705,6 +719,9 @@
 
     window.addEventListener("keyup", function(e){
       if(holdingBtn && ["Enter"," ","e","E","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","w","W","a","A","s","S","d","D"].indexOf(e.key) >= 0){
+        if(typeof PointerEvent === "function"){
+          holdingBtn.dispatchEvent(new PointerEvent("pointerup", { bubbles:true, pointerId:1, pointerType:"mouse", isPrimary:true }));
+        }
         holdingBtn.dispatchEvent(new MouseEvent("mouseup", { bubbles:true }));
         holdingBtn = null;
       }

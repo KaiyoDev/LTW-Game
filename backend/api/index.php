@@ -704,17 +704,44 @@ if ($action === 'solve') {
     }
 
     // Che do khach (chua dang nhap): chi mo choi thu Chuong 1 (doi chieu dap_an tren server,
-    // KHONG ghi DB). Tu Chuong 2 tro di bat buoc dang nhap de tiep tuc.
+    // kiem tra du tien de qua $_SESSION['guest_solved_ch1'], KHONG ghi DB).
+    // Tu Chuong 2 tro di bat buoc dang nhap de tiep tuc.
     if ($ma_nguoi_choi <= 0) {
         if ((int) $cau_do['ma_chuong'] !== 1) {
             tra_loi_loi('Vui long dang nhap de tiep tuc choi tu Chuong 2 tro di.', 401);
         }
+        $guest_solved = isset($_SESSION['guest_solved_ch1']) && is_array($_SESSION['guest_solved_ch1'])
+            ? $_SESSION['guest_solved_ch1']
+            : [];
+        $tien_de_ch1 = [
+            1 => [],
+            2 => [1],
+            3 => [],
+            4 => [3],
+            5 => [2],
+            6 => [4, 5],
+            7 => [1, 4, 6],
+            8 => [7],
+        ];
+        if (isset($tien_de_ch1[$ma_cau_do])) {
+            foreach ($tien_de_ch1[$ma_cau_do] as $cd_can) {
+                if (!in_array($cd_can, $guest_solved, true)) {
+                    tra_loi_loi('Chua hoan thanh cau do tien de.', 409);
+                }
+            }
+        }
         $dung = (bo_dau($dap_an_gui) === bo_dau($cau_do['dap_an']));
         $vat_pham_thuong = null;
-        if ($dung && $cau_do['ma_vat_pham_thuong'] !== null) {
-            $lay_thuong = $pdo->prepare('SELECT ma_vat_pham, ten_vat_pham, mo_ta FROM VAT_PHAM WHERE ma_vat_pham = ?');
-            $lay_thuong->execute([(int) $cau_do['ma_vat_pham_thuong']]);
-            $vat_pham_thuong = $lay_thuong->fetch() ?: null;
+        if ($dung) {
+            if (!in_array($ma_cau_do, $guest_solved, true)) {
+                $guest_solved[] = $ma_cau_do;
+                $_SESSION['guest_solved_ch1'] = $guest_solved;
+            }
+            if ($cau_do['ma_vat_pham_thuong'] !== null) {
+                $lay_thuong = $pdo->prepare('SELECT ma_vat_pham, ten_vat_pham, mo_ta FROM VAT_PHAM WHERE ma_vat_pham = ?');
+                $lay_thuong->execute([(int) $cau_do['ma_vat_pham_thuong']]);
+                $vat_pham_thuong = $lay_thuong->fetch() ?: null;
+            }
         }
         tra_loi([
             'ma_cau_do' => $ma_cau_do,

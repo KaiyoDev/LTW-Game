@@ -678,6 +678,7 @@
     }).catch(function(err){ toast(err && err.status === 404 && /ban luu/i.test(err.message || "") ? "Chưa có bản lưu Chương 6 trên máy chủ." : errText(err, "tải game")); });
   }
   function qdRefreshServerInv(){
+    if(window.QD && typeof QD.isLoggedIn === "function" && !QD.isLoggedIn()){ $("gameUser").textContent="Chưa đăng nhập: cần đăng nhập để tiếp tục Chương 6."; $("serverInv").textContent="Chưa đăng nhập: túi đồ máy chủ chưa đồng bộ."; return; }
     QD.getInventory().then(function(res){ $("gameUser").textContent="Đã đăng nhập, lưu được lên máy chủ."; var items=(res&&res.data)||[]; $("serverInv").textContent=items.length?"Túi đồ máy chủ ("+items.length+" loại): "+items.map(function(i){return i.ten_vat_pham;}).join(", "):"Túi đồ máy chủ: trống."; }, function(){ $("gameUser").textContent="Chưa đăng nhập (chơi khách)."; $("serverInv").textContent="Chưa đăng nhập: túi đồ máy chủ chưa đồng bộ."; });
   }
   window.QD_SNAPSHOT = function(){ if(!S.started) return null; return { chap:6, state:Object.assign({}, S, { elapsedMs: Date.now() - S.startTime }), inv:inv.slice(), maLuu:maLuu, roomName:ROOM_NAMES[S.room]||"Phòng biên tập", progress:($("objectiveText")?$("objectiveText").textContent:""), savedAt:Date.now() }; };
