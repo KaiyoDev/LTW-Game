@@ -72,6 +72,7 @@
     try {
       localStorage.removeItem(LOGIN_FLAG_KEY);
       localStorage.removeItem(USER_KEY);
+      localStorage.removeItem("qd_guest_hints");
     } catch (e) { /* bỏ qua */ }
   }
 

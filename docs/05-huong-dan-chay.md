@@ -24,7 +24,7 @@
 ### Bước 3: tạo database
 
 - Mở trình duyệt, vào `http://localhost/phpmyadmin`
-- Bấm tab Import, chọn file `backend\db\schema.sql` rồi bấm Go, sau đó import tiếp file `backend\db\seed.sql`
+- Bấm tab Import, chọn file `backend\db\schema.sql` rồi bấm Go, sau đó import tiếp `backend\db\seed.sql` và `backend\db\migrate-v2.sql`
 - Kiểm tra: database `qua_den` xuất hiện, có đủ 11 bảng, bảng CHUONG có 6 dòng
 
 ### Bước 4: sửa thông tin kết nối
@@ -57,8 +57,8 @@
 
 ### Bước 3: tạo database
 
-- Cách 1, dùng HeidiSQL có sẵn trong Laragon: bấm nút Database trên cửa sổ Laragon, đăng nhập user `root`, không mật khẩu, bấm File rồi Load SQL file, chọn `backend\db\schema.sql`, bấm chạy, làm lại với `backend\db\seed.sql`
-- Cách 2, dùng dòng lệnh trong terminal của Laragon: bấm nút Terminal, chạy `mysql -u root < backend/db/schema.sql` rồi `mysql -u root < backend/db/seed.sql` từ thư mục gốc project
+- Cách 1, dùng HeidiSQL có sẵn trong Laragon: bấm nút Database trên cửa sổ Laragon, đăng nhập user `root`, không mật khẩu, bấm File rồi Load SQL file, chọn lần lượt `backend\db\schema.sql`, `backend\db\seed.sql` và `backend\db\migrate-v2.sql`, bấm chạy
+- Cách 2, dùng dòng lệnh trong terminal của Laragon: bấm nút Terminal, chạy `mysql -u root < backend/db/schema.sql`, `mysql -u root < backend/db/seed.sql` và `mysql -u root < backend/db/migrate-v2.sql` từ thư mục gốc project
 - Kiểm tra: database `qua_den` xuất hiện, có đủ 11 bảng, bảng CHUONG có 6 dòng
 
 ### Bước 4: sửa thông tin kết nối
@@ -104,6 +104,7 @@ sudo apt install php php-mysql php-mbstring mysql-server
 ```bash
 sudo mysql -u root -p < backend/db/schema.sql
 sudo mysql -u root -p < backend/db/seed.sql
+sudo mysql -u root -p < backend/db/migrate-v2.sql
 ```
 
 - Kiểm tra:

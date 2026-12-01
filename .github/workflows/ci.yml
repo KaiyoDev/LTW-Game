@@ -91,10 +91,11 @@ jobs:
           php-version: '8.3'
           extensions: pdo_mysql, mbstring
 
-      - name: Import schema.sql and seed.sql
+      - name: Import schema.sql, seed.sql and migrate-v2.sql
         run: |
           mysql -h 127.0.0.1 -u root -proot < backend/db/schema.sql
           mysql -h 127.0.0.1 -u root -proot < backend/db/seed.sql
+          mysql -h 127.0.0.1 -u root -proot < backend/db/migrate-v2.sql
 
       - name: Start PHP built-in server & run API smoke tests
         run: |

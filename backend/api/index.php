@@ -26,13 +26,19 @@ require __DIR__ . '/../config.php';
 // Bat session de giu dang nhap. Frontend goi fetch kem credentials: 'include'.
 session_start();
 
-// CORS cho frontend chay o cong khac khi dev o local.
+// CORS whitelist cho production va cac cong dev o local.
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '') {
+$allowed_origins = [
+    'https://quaden.aivoralab.tech',
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
+    'http://localhost',
+    'http://127.0.0.1',
+];
+if ($origin !== '' && in_array($origin, $allowed_origins, true)) {
     header('Access-Control-Allow-Origin: ' . $origin);
     header('Access-Control-Allow-Credentials: true');
-} else {
-    header('Access-Control-Allow-Origin: *');
+    header('Vary: Origin');
 }
 header('Access-Control-Allow-Headers: Content-Type');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -150,8 +156,15 @@ if ($action === 'register') {
     }
 
     $mat_khau_ma_hoa = password_hash($mat_khau, PASSWORD_DEFAULT);
-    $them = $pdo->prepare('INSERT INTO NGUOI_CHOI (ten_dang_nhap, mat_khau, email) VALUES (?, ?, ?)');
-    $them->execute([$ten_dang_nhap, $mat_khau_ma_hoa, $email === '' ? null : $email]);
+    try {
+        $them = $pdo->prepare('INSERT INTO NGUOI_CHOI (ten_dang_nhap, mat_khau, email) VALUES (?, ?, ?)');
+        $them->execute([$ten_dang_nhap, $mat_khau_ma_hoa, $email === '' ? null : $email]);
+    } catch (PDOException $e) {
+        if ((string) $e->getCode() === '23000') {
+            tra_loi_loi('Ten dang nhap hoac email da co nguoi dung.', 409);
+        }
+        throw $e;
+    }
 
     tra_loi([
         'ma_nguoi_choi' => (int) $pdo->lastInsertId(),
@@ -236,8 +249,8 @@ if ($action === 'save') {
 
     $ma_chuong = (int) ($du_lieu['ma_chuong'] ?? 0);
     $ma_phong = isset($du_lieu['ma_phong_hien_tai']) ? (int) $du_lieu['ma_phong_hien_tai'] : null;
-    $thoi_gian_choi = (int) ($du_lieu['thoi_gian_choi'] ?? 0);
-    $so_goi_y = (int) ($du_lieu['so_goi_y_da_dung'] ?? 0);
+    $thoi_gian_choi = max(0, (int) ($du_lieu['thoi_gian_choi'] ?? 0));
+    $so_goi_y = max(0, (int) ($du_lieu['so_goi_y_da_dung'] ?? 0));
     $da_hoan_thanh = !empty($du_lieu['da_hoan_thanh']) ? 1 : 0;
     $ma_luu = isset($du_lieu['ma_luu']) ? (int) $du_lieu['ma_luu'] : 0;
 
@@ -317,6 +330,31 @@ if ($action === 'save') {
                 if (!in_array((int) $dong['ma_cau_do'], $hop_le, true)) {
                     $xoa_tien_do->execute([$ma_luu, (int) $dong['ma_cau_do']]);
                 }
+            }
+        }
+
+        // Khong tin co da_hoan_thanh tu client: chi cho phep da_hoan_thanh = 1
+        // khi ban luu nay thuc su da giai du tong so cau do cua chuong.
+        if ($da_hoan_thanh === 1) {
+            $dem_tong = $pdo->prepare(
+                'SELECT COUNT(*) FROM CAU_DO c JOIN PHONG p ON p.ma_phong = c.ma_phong WHERE p.ma_chuong = ?'
+            );
+            $dem_tong->execute([$ma_chuong]);
+            $tong_cau_do = (int) $dem_tong->fetchColumn();
+
+            $dem_giai = $pdo->prepare(
+                'SELECT COUNT(DISTINCT t.ma_cau_do) FROM TIEN_DO_CAU_DO t' .
+                ' JOIN CAU_DO c ON c.ma_cau_do = t.ma_cau_do' .
+                ' JOIN PHONG p ON p.ma_phong = c.ma_phong' .
+                ' WHERE t.ma_luu = ? AND t.da_hoan_thanh = 1 AND p.ma_chuong = ?'
+            );
+            $dem_giai->execute([$ma_luu, $ma_chuong]);
+            $so_da_giai = (int) $dem_giai->fetchColumn();
+
+            if ($tong_cau_do <= 0 || $so_da_giai < $tong_cau_do) {
+                $da_hoan_thanh = 0;
+                $ha_co = $pdo->prepare('UPDATE LUU_GAME SET da_hoan_thanh = 0 WHERE ma_luu = ?');
+                $ha_co->execute([$ma_luu]);
             }
         }
 
@@ -429,6 +467,22 @@ if ($action === 'leaderboard') {
         if (empty($ban_luu['da_hoan_thanh'])) {
             tra_loi_loi('Chuong chua hoan thanh.', 400);
         }
+        // Xac minh lai trong TIEN_DO_CAU_DO: phai giai du tong so cau do cua chuong.
+        $dem_tong_lb = $pdo->prepare(
+            'SELECT COUNT(*) FROM CAU_DO c JOIN PHONG p ON p.ma_phong = c.ma_phong WHERE p.ma_chuong = ?'
+        );
+        $dem_tong_lb->execute([$ma_chuong]);
+        $tong_lb = (int) $dem_tong_lb->fetchColumn();
+        $dem_giai_lb = $pdo->prepare(
+            'SELECT COUNT(DISTINCT t.ma_cau_do) FROM TIEN_DO_CAU_DO t' .
+            ' JOIN CAU_DO c ON c.ma_cau_do = t.ma_cau_do' .
+            ' JOIN PHONG p ON p.ma_phong = c.ma_phong' .
+            ' WHERE t.ma_luu = ? AND t.da_hoan_thanh = 1 AND p.ma_chuong = ?'
+        );
+        $dem_giai_lb->execute([$ma_luu, $ma_chuong]);
+        if ($tong_lb <= 0 || (int) $dem_giai_lb->fetchColumn() < $tong_lb) {
+            tra_loi_loi('Ban luu chua giai du so cau do cua chuong nay.', 400);
+        }
         $thoi_gian = (int) $ban_luu['thoi_gian_choi'];
         if ($thoi_gian <= 0) {
             tra_loi_loi('Thoi gian hoan thanh khong hop le.', 400);
@@ -452,10 +506,17 @@ if ($action === 'leaderboard') {
         $gioi_han = 10;
     }
 
+    $hint_subquery =
+        'COALESCE((' .
+        'SELECT l.so_goi_y_da_dung FROM LUU_GAME l' .
+        ' WHERE l.ma_nguoi_choi = b.ma_nguoi_choi AND l.ma_chuong = b.ma_chuong AND l.da_hoan_thanh = 1' .
+        ' ORDER BY ABS(l.thoi_gian_choi - b.thoi_gian_hoan_thanh) ASC, l.ngay_luu DESC LIMIT 1' .
+        '), 0) AS so_goi_y_da_dung';
+
     if ($ma_chuong > 0) {
         $lay = $pdo->prepare(
             'SELECT b.ma_xep_hang, b.ma_chuong, b.thoi_gian_hoan_thanh, b.ngay_ghi_nhan,' .
-            ' n.ten_dang_nhap FROM BANG_XEP_HANG b' .
+            ' n.ten_dang_nhap, ' . $hint_subquery . ' FROM BANG_XEP_HANG b' .
             ' JOIN NGUOI_CHOI n ON n.ma_nguoi_choi = b.ma_nguoi_choi' .
             ' WHERE b.ma_chuong = ? ORDER BY b.thoi_gian_hoan_thanh ASC LIMIT ' . $gioi_han
         );
@@ -463,7 +524,7 @@ if ($action === 'leaderboard') {
     } else {
         $lay = $pdo->query(
             'SELECT b.ma_xep_hang, b.ma_chuong, b.thoi_gian_hoan_thanh, b.ngay_ghi_nhan,' .
-            ' n.ten_dang_nhap FROM BANG_XEP_HANG b' .
+            ' n.ten_dang_nhap, ' . $hint_subquery . ' FROM BANG_XEP_HANG b' .
             ' JOIN NGUOI_CHOI n ON n.ma_nguoi_choi = b.ma_nguoi_choi' .
             ' ORDER BY b.thoi_gian_hoan_thanh ASC LIMIT ' . $gioi_han
         );
@@ -792,15 +853,15 @@ if ($action === 'use_hint') {
         tra_loi_loi('Chi chap nhan POST.', 405);
     }
     $ma_nguoi_choi = can_dang_nhap();
-    $lay = $pdo->prepare('SELECT luot_goi_y FROM NGUOI_CHOI WHERE ma_nguoi_choi = ?');
-    $lay->execute([$ma_nguoi_choi]);
-    $con = (int) $lay->fetchColumn();
-    if ($con <= 0) {
-        tra_loi_loi('Da het luot goi y. Hay nap them goi y.', 402);
-    }
+    // Tru nguyen tu (atomic) de tranh race condition khi bam nhieu lan cung luc.
     $tru = $pdo->prepare('UPDATE NGUOI_CHOI SET luot_goi_y = luot_goi_y - 1 WHERE ma_nguoi_choi = ? AND luot_goi_y > 0');
     $tru->execute([$ma_nguoi_choi]);
-    tra_loi(['luot_goi_y' => $con - 1]);
+    if ($tru->rowCount() === 0) {
+        tra_loi_loi('Da het luot goi y. Hay nap them goi y.', 402);
+    }
+    $lay = $pdo->prepare('SELECT luot_goi_y FROM NGUOI_CHOI WHERE ma_nguoi_choi = ?');
+    $lay->execute([$ma_nguoi_choi]);
+    tra_loi(['luot_goi_y' => (int) $lay->fetchColumn()]);
 }
 
 // =====================================================================
@@ -893,7 +954,7 @@ if ($action === 'admin_action') {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
         tra_loi_loi('Chi chap nhan POST.', 405);
     }
-    can_la_admin($pdo);
+    $ma_admin = can_la_admin($pdo);
     $d = doc_du_lieu();
     $type = (string) ($d['type'] ?? '');
     $id = (int) ($d['id'] ?? 0);
@@ -902,6 +963,9 @@ if ($action === 'admin_action') {
     }
     if ($type === 'set_role') {
         $role = ($d['value'] ?? '') === 'admin' ? 'admin' : 'player';
+        if ($id === $ma_admin && $role !== 'admin') {
+            tra_loi_loi('Khong the tu ha quyen quan tri cua chinh minh.', 400);
+        }
         $st = $pdo->prepare('UPDATE NGUOI_CHOI SET vai_tro = ? WHERE ma_nguoi_choi = ?');
         $st->execute([$role, $id]);
         tra_loi(['updated' => true, 'vai_tro' => $role]);

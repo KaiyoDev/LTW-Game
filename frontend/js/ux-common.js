@@ -174,7 +174,16 @@
       var intro = $("introOverlay"), end = $("endOverlay");
       if(intro && intro.classList.contains("open")) return;
       if(end && end.classList.contains("open")) return;
-      elapsed++;
+      if(typeof window.QD_SNAPSHOT === "function"){
+        var snap = window.QD_SNAPSHOT();
+        if(snap && snap.state && typeof snap.state.elapsedMs === "number"){
+          elapsed = Math.max(0, Math.floor(snap.state.elapsedMs / 1000));
+        } else {
+          elapsed++;
+        }
+      } else {
+        elapsed++;
+      }
       var mm = Math.floor(elapsed / 60), ss = elapsed % 60;
       el.textContent = "⏱ " + (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
     }, 1000);
@@ -775,15 +784,25 @@
     });
   }
 
-  /* Truong phu luu o localStorage gan theo ma_luu (khong doi DB). */
+  /* Truong phu luu o localStorage gan theo tai khoan + ma_luu (khong doi DB). */
+  function getExtraAccKey(){
+    var logged = (window.QD && typeof QD.isLoggedIn === "function" && QD.isLoggedIn()) ||
+      (function(){ try { return localStorage.getItem("qd_logged_in") === "1"; } catch(e){ return false; } })();
+    if(!logged) return "";
+    var u = (window.QD && typeof QD.getUser === "function" && QD.getUser()) || "";
+    if(!u){ try { u = localStorage.getItem("qd_user") || ""; } catch(e){} }
+    return String(u || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+  }
   window.QD_UX_SAVE_EXTRA = function(maLuu, state){
-    if(!maLuu) return;
-    try { localStorage.setItem("qd_save_extra_" + maLuu, JSON.stringify(state || {})); } catch(e){}
+    var acc = getExtraAccKey();
+    if(!maLuu || !acc) return;
+    try { localStorage.setItem("qd_save_extra_u_" + acc + "_" + maLuu, JSON.stringify(state || {})); } catch(e){}
   };
   window.QD_UX_LOAD_EXTRA = function(maLuu){
-    if(!maLuu) return null;
+    var acc = getExtraAccKey();
+    if(!maLuu || !acc) return null;
     try {
-      var s = localStorage.getItem("qd_save_extra_" + maLuu);
+      var s = localStorage.getItem("qd_save_extra_u_" + acc + "_" + maLuu);
       return s ? JSON.parse(s) : null;
     } catch(e){ return null; }
   };
@@ -1079,14 +1098,16 @@
     window.addEventListener("beforeunload", doAutoSave);
     document.addEventListener("visibilitychange", function(){ if(document.hidden) doAutoSave(); });
 
-    /* Nút Chơi lại: xóa sạch bản lưu tự động của tài khoản hiện tại để chơi lại từ đầu */
-    var btnReset = $("btnReset");
-    if(btnReset){
-      btnReset.addEventListener("click", function(e){
-        delKey(autoKey());
-        try { sessionStorage.setItem(FRESH_KEY, "1"); } catch(err){}
-      }, true);
-    }
+    /* Nút Chơi lại (#btnRestart và #btnAgain): xóa sạch bản lưu tự động của tài khoản hiện tại để chơi lại từ đầu */
+    ["btnRestart", "btnAgain", "btnReset"].forEach(function(id){
+      var b = $(id);
+      if(b){
+        b.addEventListener("click", function(){
+          delKey(autoKey());
+          try { sessionStorage.setItem(FRESH_KEY, "1"); } catch(err){}
+        }, true);
+      }
+    });
 
     /* Modal Quản lý nhiều bản lưu (chỉ dành cho tài khoản đã đăng nhập) */
     function openSaveManager(mode){

@@ -1615,7 +1615,7 @@
     if(maLuu) body.ma_luu = maLuu;
     QD.saveGame(body).then(function(res){
       if(res && res.data && res.data.ma_luu) maLuu = res.data.ma_luu;
-      if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu, { clockMin:S.clockMin, event0910:S.event0910, nhanhPhu:S.nhanhPhu });
+      if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu, { clockMin:S.clockMin, event0910:S.event0910, nhanhPhu:S.nhanhPhu, inv:inv.slice() });
       toast(done ? "Đã lưu: Chương 1 hoàn thành." : "Đã lưu tiến trình Chương 1 lên máy chủ.");
       qdRefreshServerInv();
       if(done){
@@ -1675,6 +1675,12 @@
       goRoom(MA_PHONG_TO_ROOM[d.ma_phong_hien_tai] || "A", 45);
       return QD.getInventory().then(function(r){
         applyServerInv((r && r.data) || []);
+        if(ex && Array.isArray(ex.inv)){
+          ex.inv.forEach(function(id){ if(ITEM_NAMES[id] && !has(id)) inv.push(id); });
+        }
+        if(S.potDone && !S.tapeDone && !has("tape")) inv.push("tape");
+        renderInv();
+        syncSceneVisuals();
         qdRefreshServerInv();
         updateObjective();
         say("Đã tải bản lưu. Tiếp tục tìm Trang sổ số 1.");
@@ -1708,17 +1714,13 @@
   window.QD_RESTORE = function(snap){
     if(!snap || !snap.state) return false;
     Object.assign(S, snap.state); S.started = true; S.startTime = Date.now() - (snap.state.elapsedMs || 0);
+    window.QD_HINTS_USED_BASE = S.hintsUsed || 0;
     inv = Array.isArray(snap.inv) ? snap.inv.slice() : []; if(snap.maLuu) maLuu = snap.maLuu; selected = null;
     $("introOverlay").classList.remove("open");
     renderInv(); renderClock(); syncSceneVisuals(); goRoom(S.room || "A", 45); updateObjective(); return true;
   };
   window.QD_SERVER_SAVE = function(){ if(S.started) qdSave(false); else toast("Bấm Bước vào phòng trọ để bắt đầu chơi trước."); };
   window.QD_SERVER_LOAD = qdLoad;
-  $("btnSave").addEventListener("click", function(){
-    if(S.started) qdSave(false);
-    else toast("Bấm Bước vào phòng trọ để bắt đầu chơi trước.");
-  });
-  $("btnLoad").addEventListener("click", qdLoad);
 
   setupHotspots();
   qdRefreshServerInv();

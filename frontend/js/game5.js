@@ -128,7 +128,7 @@
         if(ok){ qdRefreshServerInv(); updateObjective(); if(cb) cb(); }
         else if(onWrong) onWrong();
       }, function(err){
-        if(err && err.status === 401){ toast("Chơi khách: kết quả chưa lưu lên máy chủ."); if(onWrong) onWrong(); }
+        if(err && err.status === 401){ toast("Chơi khách: kết quả chưa lưu lên máy chủ."); updateObjective(); if(cb) cb(); }
         else { toast("Chưa kiểm tra được: " + (err && err.message ? err.message : "lỗi mạng")); if(onWrong) onWrong(); }
       });
     } else { updateObjective(); if(cb) cb(); }
@@ -779,10 +779,13 @@
   });
 
   var CAU_DO_FLAGS = { 35:"p51Done", 16:"p52Done", 36:"p53Done", 37:"p54Done", 38:"p55Done", 39:"p56Done", 15:"p57Done", 40:"p58Done" };
+  function errText(err, viec){
+    return err && err.status === 401 ? "Cần đăng nhập để " + viec + "." : viec.charAt(0).toUpperCase() + viec.slice(1) + " thất bại: " + ((err && err.message) || "lỗi kết nối");
+  }
   function qdSave(done){
     var body = { ma_chuong:5, ma_phong_hien_tai:ROOM_TO_MA_PHONG[S.room], thoi_gian_choi:Math.floor((S.started?Date.now()-S.startTime:0)/1000), so_goi_y_da_dung:S.hintsUsed, da_hoan_thanh:!!done, cau_do_da_giai:Object.keys(CAU_DO_FLAGS).filter(function(m){ return S[CAU_DO_FLAGS[m]]; }).map(Number) };
     if(maLuu) body.ma_luu = maLuu;
-    QD.saveGame(body).then(function(r){ if(r&&r.data&&r.data.ma_luu) maLuu=r.data.ma_luu; if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu,{clockMin:S.clockMin,khoLocked:S.khoLocked,nhanhPhu:S.nhanhPhu,overtimeDone:S.overtimeDone}); toast(done?"Đã lưu: Chương 5 hoàn thành.":"Đã lưu tiến trình Chương 5."); qdRefreshServerInv(); if(done) QD.api("leaderboard",{method:"POST",body:{ma_chuong:5,ma_luu:maLuu}}).catch(function(){}); }, function(){ toast("Cần đăng nhập để lưu game."); });
+    QD.saveGame(body).then(function(r){ if(r&&r.data&&r.data.ma_luu) maLuu=r.data.ma_luu; if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu,{clockMin:S.clockMin,khoLocked:S.khoLocked,nhanhPhu:S.nhanhPhu,overtimeDone:S.overtimeDone}); toast(done?"Đã lưu: Chương 5 hoàn thành.":"Đã lưu tiến trình Chương 5."); qdRefreshServerInv(); if(done) QD.api("leaderboard",{method:"POST",body:{ma_chuong:5,ma_luu:maLuu}}).catch(function(){}); }, function(err){ toast(errText(err, "lưu game")); });
   }
   function qdLoad(){
     QD.loadGame(5).then(function(res){
@@ -798,19 +801,17 @@
         if(typeof ex.nhanhPhu === "boolean") S.nhanhPhu = ex.nhanhPhu;
         if(typeof ex.overtimeDone === "boolean") S.overtimeDone = ex.overtimeDone;
       }
-      S.started=true; S.startTime=Date.now()-(d.thoi_gian_choi||0)*1000; $("introOverlay").classList.remove("open");
+      S.ended = !!d.da_hoan_thanh; S.started=true; S.startTime=Date.now()-(d.thoi_gian_choi||0)*1000; $("introOverlay").classList.remove("open");
       inv=["medlabel"]; if(S.p52Done) inv.push("bottle"); if(S.p53Done) inv.push("scroll"); if(S.p57Done) inv.push("page5"); if(S.p58Done) inv.push("purpleprint");
       renderInv(); renderClock(); goRoom(MA_PHONG_TO_ROOM[d.ma_phong_hien_tai]||"A",45); updateObjective(); toast("Đã tải bản lưu Chương 5.");
-    }).catch(function(){ toast("Chưa có bản lưu Chương 5 hoặc chưa đăng nhập."); });
+    }).catch(function(err){ toast(err && err.status === 404 && /ban luu/i.test(err.message || "") ? "Chưa có bản lưu Chương 5 trên máy chủ." : errText(err, "tải game")); });
   }
   function qdRefreshServerInv(){
     QD.getInventory().then(function(res){ $("gameUser").textContent="Đã đăng nhập, lưu được lên máy chủ."; var items=(res&&res.data)||[]; $("serverInv").textContent=items.length?"Túi đồ máy chủ ("+items.length+" loại): "+items.map(function(i){return i.ten_vat_pham;}).join(", "):"Túi đồ máy chủ: trống."; }, function(){ $("gameUser").textContent="Chưa đăng nhập (chơi khách)."; $("serverInv").textContent="Chưa đăng nhập: túi đồ máy chủ chưa đồng bộ."; });
   }
   window.QD_SNAPSHOT = function(){ if(!S.started) return null; return { chap:5, state:Object.assign({}, S, { elapsedMs: Date.now() - S.startTime }), inv:inv.slice(), maLuu:maLuu, roomName:ROOM_NAMES[S.room]||"Quầy thuốc", progress:($("objectiveText")?$("objectiveText").textContent:""), savedAt:Date.now() }; };
-  window.QD_RESTORE = function(snap){ if(!snap||!snap.state) return false; Object.assign(S, snap.state); S.started=true; S.startTime=Date.now()-(snap.state.elapsedMs||0); inv=Array.isArray(snap.inv)?snap.inv.slice():[]; if(snap.maLuu) maLuu=snap.maLuu; selected=null; $("introOverlay").classList.remove("open"); renderInv(); renderClock(); goRoom(S.room||"A",45); updateObjective(); return true; };
-  window.QD_SERVER_SAVE = function(){ if(S.started) qdSave(false); };
+  window.QD_RESTORE = function(snap){ if(!snap||!snap.state) return false; Object.assign(S, snap.state); S.started=true; S.startTime=Date.now()-(snap.state.elapsedMs||0); window.QD_HINTS_USED_BASE=S.hintsUsed||0; inv=Array.isArray(snap.inv)?snap.inv.slice():[]; if(snap.maLuu) maLuu=snap.maLuu; selected=null; $("introOverlay").classList.remove("open"); renderInv(); renderClock(); goRoom(S.room||"A",45); updateObjective(); return true; };
+  window.QD_SERVER_SAVE = function(){ if(S.started) qdSave(false); else toast("Hãy bắt đầu chơi trước khi lưu."); };
   window.QD_SERVER_LOAD = qdLoad;
-  $("btnSave").addEventListener("click", function(){ if(S.started) qdSave(false); });
-  $("btnLoad").addEventListener("click", qdLoad);
   setupHotspots(); qdRefreshServerInv(); renderInv();
 })();
