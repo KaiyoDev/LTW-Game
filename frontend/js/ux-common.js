@@ -1005,15 +1005,40 @@
     });
   }
 
-  /* 10. Tự động lưu (Auto-Save) + Quản lý 3 ô lưu (Multi-Slot) + Chơi lại xóa sạch bản lưu tự động */
+  /* 10. Tự động lưu (Auto-Save) + Quản lý 3 ô lưu (Multi-Slot) gắn theo từng tài khoản.
+         Khách chưa đăng nhập chỉ chơi thử, không lưu vào trình duyệt và không đọc được bản lưu của tài khoản cũ. */
   function initAutoAndSlotSaves(){
     var chap = detectChapter();
-    var AUTO_KEY = "qd_autosave_ch_" + chap;
     var FRESH_KEY = "qd_fresh_ch_" + chap;
-    function slotKey(n){ return "qd_slot_ch_" + chap + "_" + n; }
-    function readJson(k){ try{ var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
-    function writeJson(k, obj){ try{ localStorage.setItem(k, JSON.stringify(obj)); }catch(e){} }
-    function delKey(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+    /* Dọn sạch key lưu cũ không gắn tài khoản (nếu còn sót từ phiên bản trước) */
+    try {
+      localStorage.removeItem("qd_autosave_ch_" + chap);
+      for(var legacy = 1; legacy <= 3; legacy++){
+        localStorage.removeItem("qd_slot_ch_" + chap + "_" + legacy);
+      }
+    } catch(e){}
+
+    function getAccountKey(){
+      var logged = (window.QD && typeof QD.isLoggedIn === "function" && QD.isLoggedIn()) ||
+        (function(){ try { return localStorage.getItem("qd_logged_in") === "1"; } catch(e){ return false; } })();
+      if(!logged) return "";
+      var u = (window.QD && typeof QD.getUser === "function" && QD.getUser()) || "";
+      if(!u){ try { u = localStorage.getItem("qd_user") || ""; } catch(e){} }
+      u = String(u || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+      return u;
+    }
+    function autoKey(){
+      var acc = getAccountKey();
+      return acc ? ("qd_autosave_u_" + acc + "_ch_" + chap) : "";
+    }
+    function slotKey(n){
+      var acc = getAccountKey();
+      return acc ? ("qd_slot_u_" + acc + "_ch_" + chap + "_" + n) : "";
+    }
+    function readJson(k){ if(!k) return null; try{ var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+    function writeJson(k, obj){ if(!k) return; try{ localStorage.setItem(k, JSON.stringify(obj)); }catch(e){} }
+    function delKey(k){ if(!k) return; try{ localStorage.removeItem(k); }catch(e){} }
     function fmtSavedTime(ts){
       if(!ts) return "";
       var d = new Date(ts);
@@ -1026,26 +1051,27 @@
     }
 
     function doAutoSave(){
-      if(typeof window.QD_SNAPSHOT !== "function") return;
+      var ak = autoKey();
+      if(!ak || typeof window.QD_SNAPSHOT !== "function") return;
       var snap = window.QD_SNAPSHOT();
       if(!snap || !snap.state || !snap.state.started) return;
-      if(snap.state.ended){ delKey(AUTO_KEY); return; }
-      writeJson(AUTO_KEY, snap);
+      if(snap.state.ended){ delKey(ak); return; }
+      writeJson(ak, snap);
     }
 
-    /* Tự động khôi phục nếu người chơi thoát ngang giữa chương (không phải bấm Chơi lại) */
+    /* Tự động khôi phục CHỈ KHI đã đăng nhập và đúng tài khoản hiện tại (không phải bấm Chơi lại) */
     var isFresh = false;
     try { isFresh = sessionStorage.getItem(FRESH_KEY) === "1"; sessionStorage.removeItem(FRESH_KEY); } catch(e){}
-    if(!isFresh && typeof window.QD_RESTORE === "function"){
-      var autoSnap = readJson(AUTO_KEY);
+    if(!isFresh && getAccountKey() && typeof window.QD_RESTORE === "function"){
+      var autoSnap = readJson(autoKey());
       if(autoSnap && autoSnap.state && !autoSnap.state.ended){
         if(window.QD_RESTORE(autoSnap)){
-          showToast("Đã tự động khôi phục tiến trình đang chơi dở.");
+          showToast("Đã tự động khôi phục tiến trình của tài khoản.");
         }
       }
     }
 
-    /* Tự động lưu định kỳ mỗi 3 giây, sau mỗi thao tác và ngay khi thoát trang */
+    /* Tự động lưu định kỳ mỗi 3 giây, sau mỗi thao tác và ngay khi thoát trang (chỉ khi đã đăng nhập) */
     setInterval(doAutoSave, 3000);
     document.addEventListener("click", function(e){
       if(e.target.closest("#sceneShell, #closeCard, #inventory")) setTimeout(doAutoSave, 350);
@@ -1053,20 +1079,36 @@
     window.addEventListener("beforeunload", doAutoSave);
     document.addEventListener("visibilitychange", function(){ if(document.hidden) doAutoSave(); });
 
-    /* Nút Chơi lại: xóa sạch bản lưu tự động để vào lại từ đầu hoàn toàn, không tự tải lại tiến trình cũ */
+    /* Nút Chơi lại: xóa sạch bản lưu tự động của tài khoản hiện tại để chơi lại từ đầu */
     var btnReset = $("btnReset");
     if(btnReset){
       btnReset.addEventListener("click", function(e){
-        delKey(AUTO_KEY);
+        delKey(autoKey());
         try { sessionStorage.setItem(FRESH_KEY, "1"); } catch(err){}
       }, true);
     }
 
-    /* Modal Quản lý nhiều bản lưu (3 Ô lưu + Tự động + Đồng bộ Máy chủ MySQL) */
+    /* Modal Quản lý nhiều bản lưu (chỉ dành cho tài khoản đã đăng nhập) */
     function openSaveManager(mode){
       var ov = $("closeOverlay"), card = $("closeCard");
       if(!ov || !card) return;
-      var autoSnap = readJson(AUTO_KEY);
+      var acc = getAccountKey();
+      if(!acc){
+        card.innerHTML =
+          '<button class="close-x" type="button" data-close>✕</button>' +
+          '<h2>Cần đăng nhập để lưu game</h2>' +
+          '<p class="sub">Chế độ khách chỉ dùng để chơi thử và không lưu tiến trình trên trình duyệt. Hãy đăng nhập hoặc tạo tài khoản để sử dụng tự động lưu, 3 ô lưu riêng và đồng bộ tiến trình.</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">' +
+            '<a class="btn small" href="auth.html">Đăng nhập / Đăng ký</a>' +
+            '<button class="btn ghost small" type="button" data-close>Tiếp tục chơi thử</button>' +
+          '</div>';
+        ov.classList.add("open");
+        card.querySelectorAll("[data-close]").forEach(function(b){ b.onclick = function(){ ov.classList.remove("open"); }; });
+        return;
+      }
+
+      var ak = autoKey();
+      var autoSnap = readJson(ak);
       var rowsHtml = [1, 2, 3].map(function(n){
         var sn = readJson(slotKey(n));
         var meta = sn
@@ -1085,7 +1127,7 @@
       card.innerHTML =
         '<button class="close-x" type="button" data-close>✕</button>' +
         '<h2>' + (mode === "load" ? "Tải bản lưu" : "Quản lý bản lưu") + ' · Chương ' + chap + '</h2>' +
-        '<p class="sub">Tiến trình luôn được <b>tự động lưu</b> khi bạn chơi hoặc thoát ngang. Bạn cũng có thể tạo tối đa 3 bản lưu riêng tại đây:</p>' +
+        '<p class="sub">Tài khoản <b>' + acc + '</b>: tiến trình được <b>tự động lưu</b> riêng cho tài khoản này và có thêm 3 ô lưu thủ công:</p>' +
         '<div class="save-slots">' +
           '<div class="save-slot-row auto">' +
             '<div class="save-slot-info"><b>TỰ ĐỘNG LƯU (AUTO)</b>' +
@@ -1110,7 +1152,7 @@
           var snap = typeof window.QD_SNAPSHOT === "function" ? window.QD_SNAPSHOT() : null;
           if(!snap){ showToast("Hãy bắt đầu chơi trước khi lưu."); return; }
           writeJson(slotKey(n), snap);
-          writeJson(AUTO_KEY, snap);
+          writeJson(autoKey(), snap);
           showToast("Đã lưu vào Ô lưu " + n + "!");
           openSaveManager(mode);
         };
@@ -1121,7 +1163,7 @@
           var sn = readJson(slotKey(n));
           if(sn && typeof window.QD_RESTORE === "function"){
             window.QD_RESTORE(sn);
-            writeJson(AUTO_KEY, sn);
+            writeJson(autoKey(), sn);
             ov.classList.remove("open");
             showToast("Đã tải Ô lưu " + n + "!");
           }
