@@ -1298,6 +1298,48 @@
     }
   }
 
+  /* 12. Cổng đăng nhập cho Chương 2–6: khách chỉ chơi thử miễn phí Chương 1, cần đăng nhập để chơi tiếp */
+  function initChapterLoginGate(){
+    var chap = detectChapter();
+    if(chap <= 1) return;
+
+    function showGate(){
+      var ov = $("introOverlay");
+      if(!ov) return;
+      var card = ov.querySelector(".card, .modal, .close-card") || ov.firstElementChild;
+      if(!card) return;
+      ov.classList.add("open");
+      card.innerHTML =
+        '<div class="brief-wrap">' +
+          '<div class="brief-top">' +
+            '<span class="brief-stamp">CHƯƠNG 0' + chap + ' · YÊU CẦU TÀI KHOẢN</span>' +
+          '</div>' +
+          '<h2 class="brief-title">Đăng nhập để tiếp tục điều tra Chương ' + chap + '</h2>' +
+          '<p class="brief-body">Chế độ khách chỉ mở miễn phí <b>Chương 1</b> để trải nghiệm. Hãy đăng nhập hoặc tạo tài khoản miễn phí để mở khóa trọn bộ <b>Chương 2 đến Chương 6</b>, tự động lưu tiến trình riêng và ghi danh Bảng xếp hạng.</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">' +
+            '<a class="btn small" href="auth.html">Đăng nhập / Đăng ký →</a>' +
+            '<a class="btn ghost small" href="game.html">Chơi thử Chương 1</a>' +
+            '<a class="btn ghost small" href="index.html">Về trang chủ</a>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var loggedLocal = (window.QD && typeof QD.isLoggedIn === "function" && QD.isLoggedIn()) ||
+      (function(){ try { return localStorage.getItem("qd_logged_in") === "1"; } catch(e){ return false; } })();
+    if(!loggedLocal){
+      showGate();
+      return;
+    }
+    if(window.QD && typeof QD.api === "function"){
+      QD.api("me").catch(function(err){
+        if(err && err.status === 401){
+          if(QD.clearSession) QD.clearSession();
+          showGate();
+        }
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function(){
     injectStyles();
     cleanUI();
@@ -1310,5 +1352,6 @@
     initStoryBriefing();
     initAutoAndSlotSaves();
     initGeneralObjectives();
+    initChapterLoginGate();
   });
 })();

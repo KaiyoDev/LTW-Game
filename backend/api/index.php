@@ -703,9 +703,12 @@ if ($action === 'solve') {
         tra_loi_loi('Cau do nay chua co dap an.', 409);
     }
 
-    // Che do khach (chua dang nhap): chi doi chieu dap_an tren server de choi thu,
-    // KHONG ghi LUU_GAME, TIEN_DO_CAU_DO hay TUI_DO.
+    // Che do khach (chua dang nhap): chi mo choi thu Chuong 1 (doi chieu dap_an tren server,
+    // KHONG ghi DB). Tu Chuong 2 tro di bat buoc dang nhap de tiep tuc.
     if ($ma_nguoi_choi <= 0) {
+        if ((int) $cau_do['ma_chuong'] !== 1) {
+            tra_loi_loi('Vui long dang nhap de tiep tuc choi tu Chuong 2 tro di.', 401);
+        }
         $dung = (bo_dau($dap_an_gui) === bo_dau($cau_do['dap_an']));
         $vat_pham_thuong = null;
         if ($dung && $cau_do['ma_vat_pham_thuong'] !== null) {
