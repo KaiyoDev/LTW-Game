@@ -677,7 +677,7 @@ if ($action === 'solve') {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
         tra_loi_loi('Chi chap nhan POST.', 405);
     }
-    $ma_nguoi_choi = can_dang_nhap();
+    $ma_nguoi_choi = !empty($_SESSION['ma_nguoi_choi']) ? (int) $_SESSION['ma_nguoi_choi'] : 0;
     $du_lieu = doc_du_lieu();
     $ma_cau_do = (int) ($du_lieu['ma_cau_do'] ?? 0);
     $dap_an_gui = is_string($du_lieu['dap_an'] ?? null) ? $du_lieu['dap_an'] : '';
@@ -701,6 +701,25 @@ if ($action === 'solve') {
     }
     if ($cau_do['dap_an'] === null || $cau_do['dap_an'] === '') {
         tra_loi_loi('Cau do nay chua co dap an.', 409);
+    }
+
+    // Che do khach (chua dang nhap): chi doi chieu dap_an tren server de choi thu,
+    // KHONG ghi LUU_GAME, TIEN_DO_CAU_DO hay TUI_DO.
+    if ($ma_nguoi_choi <= 0) {
+        $dung = (bo_dau($dap_an_gui) === bo_dau($cau_do['dap_an']));
+        $vat_pham_thuong = null;
+        if ($dung && $cau_do['ma_vat_pham_thuong'] !== null) {
+            $lay_thuong = $pdo->prepare('SELECT ma_vat_pham, ten_vat_pham, mo_ta FROM VAT_PHAM WHERE ma_vat_pham = ?');
+            $lay_thuong->execute([(int) $cau_do['ma_vat_pham_thuong']]);
+            $vat_pham_thuong = $lay_thuong->fetch() ?: null;
+        }
+        tra_loi([
+            'ma_cau_do' => $ma_cau_do,
+            'correct' => $dung,
+            'da_hoan_thanh' => $dung,
+            'guest' => true,
+            'vat_pham_thuong' => $vat_pham_thuong,
+        ]);
     }
 
     if ($cau_do['ma_vat_pham_can'] !== null) {

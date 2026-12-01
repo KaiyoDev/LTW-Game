@@ -473,11 +473,14 @@
     return !err.status || err.status === 401 || err.status === 404;
   }
   function serverPickup(id){
+    if(window.QD && typeof QD.isLoggedIn === "function" && !QD.isLoggedIn()){
+      return Promise.resolve(true);
+    }
     return QD.api("pickup", { method:"POST", body:{ ma_vat_pham: VAT_PHAM_IDS[id] } }).then(function(){
       qdRefreshServerInv();
       return true;
     }, function(err){
-      if(serverUnavailable(err)){ toast("Chưa đồng bộ túi đồ lên server: " + err.message); return true; }
+      if(serverUnavailable(err)){ return true; }
       toast("Server từ chối nhặt đồ: " + err.message);
       return false;
     });
