@@ -190,6 +190,7 @@
     if(window.QD){
       QD.solve(ma, ans, maLuu).then(function(r){
         var d = (r && r.data) || {};
+        if(d.ma_luu) maLuu = d.ma_luu;
         if(d.correct === true){ qdRefreshServerInv(); f(); }
         else { toast("Chưa đúng, thử lại."); if(onWrong) onWrong(); }
       }, function(err){
@@ -826,7 +827,7 @@
   function qdSave(done){
     var body = { ma_chuong:4, ma_phong_hien_tai:ROOM_TO_MA_PHONG[S.room], thoi_gian_choi:Math.floor((S.started?Date.now()-S.startTime:0)/1000), so_goi_y_da_dung:S.hintsUsed, da_hoan_thanh:!!done, cau_do_da_giai:Object.keys(CAU_DO_FLAGS).filter(function(m){ return S[CAU_DO_FLAGS[m]]; }).map(Number) };
     if(maLuu) body.ma_luu = maLuu;
-    QD.saveGame(body).then(function(r){ if(r&&r.data&&r.data.ma_luu) maLuu=r.data.ma_luu; if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu,{clockMin:S.clockMin,busEvent:S.busEvent,leaveCount:S.leaveCount,nhanhPhu:S.nhanhPhu,overtimeDone:S.overtimeDone,limitMin:S.limitMin}); toast(done?"Đã lưu: Chương 4 hoàn thành.":"Đã lưu tiến trình Chương 4."); qdRefreshServerInv(); if(done) QD.api("leaderboard",{method:"POST",body:{ma_chuong:4,ma_luu:maLuu}}).catch(function(){}); }, function(err){ toast(errText(err, "lưu game")); });
+    QD.saveGame(body).then(function(r){ if(r&&r.data&&r.data.ma_luu) maLuu=r.data.ma_luu; if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu,{clockMin:S.clockMin,busEvent:S.busEvent,leaveCount:S.leaveCount,nhanhPhu:S.nhanhPhu,overtimeDone:S.overtimeDone,limitMin:S.limitMin,inv:inv.slice()}); toast(done?"Đã lưu: Chương 4 hoàn thành.":"Đã lưu tiến trình Chương 4."); qdRefreshServerInv(); if(done) QD.api("leaderboard",{method:"POST",body:{ma_chuong:4,ma_luu:maLuu}}).catch(function(){}); }, function(err){ toast(errText(err, "lưu game")); });
   }
   function qdLoad(){
     QD.loadGame(4).then(function(res){
@@ -846,6 +847,7 @@
       }
       S.ended = !!d.da_hoan_thanh; S.started=true; S.startTime=Date.now()-(d.thoi_gian_choi||0)*1000; $("introOverlay").classList.remove("open");
       inv=["busticket"]; if(S.p42Done) inv.push("torch"); if(S.p45Done) inv.push("boxlabel"); if(S.p47Done){ inv.push("page4"); inv.push("medlabel"); }
+      if(ex && Array.isArray(ex.inv)) ex.inv.forEach(function(id){ if(ITEM_NAMES[id] && !has(id)) inv.push(id); });
       renderInv(); renderClock(); goRoom(MA_PHONG_TO_ROOM[d.ma_phong_hien_tai]||"A",45); updateObjective(); toast("Đã tải bản lưu Chương 4.");
     }).catch(function(err){ toast(err && err.status === 404 && /ban luu/i.test(err.message || "") ? "Chưa có bản lưu Chương 4 trên máy chủ." : errText(err, "tải game")); });
   }

@@ -487,6 +487,7 @@
     if(maLuu) body.ma_luu = maLuu;
     QD.api("solve", { method:"POST", body: body }).then(function(res){
       var d = (res && res.data) || {};
+      if(d.ma_luu) maLuu = d.ma_luu;
       if(d.correct !== true){ sndError(); onFail("Chưa đúng, thử lại."); return; }
       var v = d.vat_pham_thuong;
       var ma = (v && typeof v === "object") ? v.ma_vat_pham : v;

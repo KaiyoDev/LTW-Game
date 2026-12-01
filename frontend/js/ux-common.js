@@ -548,7 +548,10 @@
           showHintModal();
         }, function(err){
           if(err && err.status === 402){ hintCount = 0; syncBadge(); openTopupModal(); }
-          else { hintCount = Math.max(0, hintCount - 1); usedCount++; syncBadge(); notifyHintUsed(); showHintModal(); }
+          else {
+            var t = $("toast");
+            if(t){ t.textContent = "Không kết nối được máy chủ để trừ lượt gợi ý. Thử lại sau."; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 2600); }
+          }
         });
       } else {
         hintCount = Math.max(0, hintCount - 1);
@@ -791,11 +794,14 @@
     if(!logged) return "";
     var u = (window.QD && typeof QD.getUser === "function" && QD.getUser()) || "";
     if(!u){ try { u = localStorage.getItem("qd_user") || ""; } catch(e){} }
-    return String(u || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+    return encodeURIComponent(String(u || "").trim().toLowerCase());
   }
+  /* Tai khoan tai thoi diem mo trang: tranh ghi cheo khi doi tk giua tab. */
+  var OWNER_ACC = getExtraAccKey();
+  window.QD_UX_OWNER = OWNER_ACC;
   window.QD_UX_SAVE_EXTRA = function(maLuu, state){
     var acc = getExtraAccKey();
-    if(!maLuu || !acc) return;
+    if(!maLuu || !acc || acc !== OWNER_ACC) return;
     try { localStorage.setItem("qd_save_extra_u_" + acc + "_" + maLuu, JSON.stringify(state || {})); } catch(e){}
   };
   window.QD_UX_LOAD_EXTRA = function(maLuu){
@@ -1044,9 +1050,11 @@
       if(!logged) return "";
       var u = (window.QD && typeof QD.getUser === "function" && QD.getUser()) || "";
       if(!u){ try { u = localStorage.getItem("qd_user") || ""; } catch(e){} }
-      u = String(u || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+      u = encodeURIComponent(String(u || "").trim().toLowerCase());
       return u;
     }
+    /* Tai khoan tai thoi diem mo trang: chi tu dong luu khi khong bi doi tk giua cho. */
+    var ownerAcc = getAccountKey();
     function autoKey(){
       var acc = getAccountKey();
       return acc ? ("qd_autosave_u_" + acc + "_ch_" + chap) : "";
@@ -1070,6 +1078,7 @@
     }
 
     function doAutoSave(){
+      if(getAccountKey() !== ownerAcc) return;
       var ak = autoKey();
       if(!ak || typeof window.QD_SNAPSHOT !== "function") return;
       var snap = window.QD_SNAPSHOT();
@@ -1114,6 +1123,15 @@
       var ov = $("closeOverlay"), card = $("closeCard");
       if(!ov || !card) return;
       var acc = getAccountKey();
+      if(acc !== (window.QD_UX_OWNER || "")){
+        card.innerHTML =
+          '<button class="close-x" type="button" data-close>✕</button>' +
+          '<h2>Tài khoản đã đổi</h2>' +
+          '<p class="sub">Trình duyệt vẫn giữ tiến trình của tài khoản cũ. Hãy tải lại trang để chuyển đổi tài khoản sạch, tránh ghi chéo bản lưu.</p>';
+        ov.classList.add("open");
+        card.querySelectorAll("[data-close]").forEach(function(b){ b.onclick = function(){ ov.classList.remove("open"); }; });
+        return;
+      }
       if(!acc){
         card.innerHTML =
           '<button class="close-x" type="button" data-close>✕</button>' +

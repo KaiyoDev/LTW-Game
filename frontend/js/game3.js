@@ -340,6 +340,7 @@
     if(window.QD){
       QD.solve(maCauDo, dapAn, maLuu).then(function(r){
         var d = (r && r.data) || {};
+        if(d.ma_luu) maLuu = d.ma_luu;
         if(d.correct === true){ qdRefreshServerInv(); finish(); }
         else { toast("Chưa đúng, thử lại."); if(onWrong) onWrong(); }
       }, function(err){

@@ -315,6 +315,7 @@
     if(window.QD){
       QD.solve(maCauDo, dapAn, maLuu).then(function(r){
         var d = (r && r.data) || {};
+        if(d.ma_luu) maLuu = d.ma_luu;
         if(d.correct === true){ qdRefreshServerInv(); finish(); }
         else { toast("Chưa đúng, thử lại."); if(onWrong) onWrong(); }
       }, function(err){
@@ -1376,7 +1377,7 @@
     if(maLuu) body.ma_luu = maLuu;
     QD.saveGame(body).then(function(res){
       if(res && res.data && res.data.ma_luu) maLuu = res.data.ma_luu;
-      if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu, { clockMin:S.clockMin, blackout:S.blackout, nhanhPhu:S.nhanhPhu, overtimeDone:S.overtimeDone, gotKettle:S.gotKettle, saw1975:S.saw1975 });
+      if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu, { clockMin:S.clockMin, blackout:S.blackout, nhanhPhu:S.nhanhPhu, overtimeDone:S.overtimeDone, gotKettle:S.gotKettle, saw1975:S.saw1975, inv: inv.slice() });
       toast(done ? "Đã lưu: Chương 2 hoàn thành." : "Đã lưu tiến trình Chương 2 lên máy chủ.");
       qdRefreshServerInv();
       if(done){
@@ -1421,6 +1422,7 @@
       S.ended = !!d.da_hoan_thanh; S.started = true;
       $("introOverlay").classList.remove("open");
       inv = ["ticket"];
+      if(ex && Array.isArray(ex.inv)) ex.inv.forEach(function(id){ if(ITEM_NAMES[id] && !has(id)) inv.push(id); });
       if(S.p21Done) inv.push("flashlight");
       if(S.p22Done){ inv.push("roomkey"); inv.push("film"); }
       if(S.p27Done){ inv.push("page2"); inv.push("filmlid"); }
