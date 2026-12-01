@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <title>Quạ Đen: Sáu Vụ Án Sài Gòn 1998</title>
+  <meta name="description" content="Quạ Đen, Sáu Vụ Án Sài Gòn 1998. Game point-and-click trinh thám, phá án qua 6 chương, 20 phòng và 46 câu đố." />
+  <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=qd22" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="css/style.min.css?v=qd23" />
 </head>
 <body>
   <header class="topnav home-nav">
@@ -236,9 +239,9 @@
     </div>
   </footer>
 
-  <script src="config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/auth.js"></script>
+  <script>window.QUA_DEN_API_BASE=(function(){var l=window.location||{},p=l.pathname||"",i=p.indexOf("/frontend/");if(i!==-1&&l.origin&&l.origin!=="null")return l.origin+p.slice(0,i)+"/backend/api";if(l.origin&&l.origin!=="null"&&/^https?:/.test(l.protocol||""))return l.origin+"/backend/api";return "http://localhost:8000/backend/api";})();window.QUA_DEN_CHUONG_HIEN_TAI=1;</script>
+  <script src="js/api.min.js?v=qd31" defer></script>
+  <script src="js/auth.min.js?v=qd31" defer></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       var drawer = document.getElementById("navDrawer"), bd = document.getElementById("drawerBackdrop");
@@ -250,21 +253,24 @@
       document.getElementById("linkKhoHoSo").addEventListener("click", function () { toggleDrawer(false); });
       document.getElementById("linkKhaoSat").addEventListener("click", function () { toggleDrawer(false); });
 
-      /* Chỉ hiện mục Quản trị Admin khi tài khoản đang đăng nhập có quyền admin,
-         và ẩn nút Đăng ký trong drawer khi đã đăng nhập. */
-      QD.api("me").then(function (res) {
-        var u = res && res.data;
-        if (u && u.vai_tro === "admin") {
-          var t = document.getElementById("navAdminTop");
-          var d = document.getElementById("navAdminDrawer");
-          if (t) t.classList.remove("hidden");
-          if (d) d.classList.remove("hidden");
-        }
-        if (u && u.ma_nguoi_choi) {
-          var regD = document.getElementById("navRegisterDrawer");
-          if (regD) regD.classList.add("hidden");
-        }
-      }).catch(function () {});
+      /* Chỉ gọi action=me khi đã có dấu hiệu đăng nhập/session để tránh 401 console error cho khách vãng lai. */
+      var hasSessionHint = (window.QD && typeof QD.isLoggedIn === "function" && QD.isLoggedIn()) ||
+        (document.cookie && document.cookie.indexOf("PHPSESSID=") !== -1);
+      if (hasSessionHint) {
+        QD.api("me").then(function (res) {
+          var u = res && res.data;
+          if (u && u.vai_tro === "admin") {
+            var t = document.getElementById("navAdminTop");
+            var d = document.getElementById("navAdminDrawer");
+            if (t) t.classList.remove("hidden");
+            if (d) d.classList.remove("hidden");
+          }
+          if (u && u.ma_nguoi_choi) {
+            var regD = document.getElementById("navRegisterDrawer");
+            if (regD) regD.classList.add("hidden");
+          }
+        }).catch(function () {});
+      }
 
       if ("IntersectionObserver" in window) {
         var io = new IntersectionObserver(function (entries) {

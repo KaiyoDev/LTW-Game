@@ -17,6 +17,8 @@
   --font-apple: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif !important;
 }
 
+.hidden { display: none !important; }
+
 /* Ép dùng Be Vietnam Pro toàn bộ vùng chữ ở cả 6 chương để KHÔNG BAO GIỜ bị tách dấu tiếng Việt (ố, ế, ầ...) */
 body,
 .dialogue, .dialogue .who, #dialogueText,

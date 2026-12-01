@@ -131,3 +131,15 @@ INSERT INTO CAU_DO (ma_cau_do, ma_phong, ten_cau_do, thu_tu) VALUES
 (6, 1, 'Tu ao va to giay gap theo nep cu', 6),
 (7, 3, 'Guong cam tay hung nang vao khe toi duoi bon nuoc', 7),
 (8, 1, 'Noi doi nguoi la qua cua phong', 8);
+
+
+CREATE TABLE DANH_GIA (
+  ma_danh_gia INT AUTO_INCREMENT PRIMARY KEY,
+  ma_nguoi_choi INT NULL,
+  ten_hien_thi VARCHAR(80) NOT NULL,
+  so_sao TINYINT NOT NULL,
+  do_kho VARCHAR(40) NOT NULL DEFAULT 'Vua phai',
+  nhan_xet TEXT NULL,
+  ngay_tao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_danh_gia_nguoi_choi FOREIGN KEY (ma_nguoi_choi) REFERENCES NGUOI_CHOI(ma_nguoi_choi) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

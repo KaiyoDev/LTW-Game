@@ -72,6 +72,7 @@
     try {
       localStorage.removeItem(LOGIN_FLAG_KEY);
       localStorage.removeItem(USER_KEY);
+      localStorage.removeItem("qd_guest_hints");
     } catch (e) { /* bỏ qua */ }
   }
 
@@ -125,7 +126,7 @@
       }).then(function () {
         clearLoggedInUI();
         updateAuthUI();
-        if (window.location.pathname.indexOf("game.html") >= 0) {
+        if (/game[2-6]?\.html/i.test(window.location.pathname)) {
           window.location.href = "index.html";
         }
       });

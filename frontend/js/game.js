@@ -473,11 +473,14 @@
     return !err.status || err.status === 401 || err.status === 404;
   }
   function serverPickup(id){
+    if(window.QD && typeof QD.isLoggedIn === "function" && !QD.isLoggedIn()){
+      return Promise.resolve(true);
+    }
     return QD.api("pickup", { method:"POST", body:{ ma_vat_pham: VAT_PHAM_IDS[id] } }).then(function(){
       qdRefreshServerInv();
       return true;
     }, function(err){
-      if(serverUnavailable(err)){ toast("Chưa đồng bộ túi đồ lên server: " + err.message); return true; }
+      if(serverUnavailable(err)){ return true; }
       toast("Server từ chối nhặt đồ: " + err.message);
       return false;
     });
@@ -487,6 +490,7 @@
     if(maLuu) body.ma_luu = maLuu;
     QD.api("solve", { method:"POST", body: body }).then(function(res){
       var d = (res && res.data) || {};
+      if(d.ma_luu) maLuu = d.ma_luu;
       if(d.correct !== true){ sndError(); onFail("Chưa đúng, thử lại."); return; }
       var v = d.vat_pham_thuong;
       var ma = (v && typeof v === "object") ? v.ma_vat_pham : v;
@@ -1615,7 +1619,7 @@
     if(maLuu) body.ma_luu = maLuu;
     QD.saveGame(body).then(function(res){
       if(res && res.data && res.data.ma_luu) maLuu = res.data.ma_luu;
-      if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu, { clockMin:S.clockMin, event0910:S.event0910, nhanhPhu:S.nhanhPhu });
+      if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu, { clockMin:S.clockMin, event0910:S.event0910, nhanhPhu:S.nhanhPhu, inv:inv.slice() });
       toast(done ? "Đã lưu: Chương 1 hoàn thành." : "Đã lưu tiến trình Chương 1 lên máy chủ.");
       qdRefreshServerInv();
       if(done){
@@ -1675,6 +1679,12 @@
       goRoom(MA_PHONG_TO_ROOM[d.ma_phong_hien_tai] || "A", 45);
       return QD.getInventory().then(function(r){
         applyServerInv((r && r.data) || []);
+        if(ex && Array.isArray(ex.inv)){
+          ex.inv.forEach(function(id){ if(ITEM_NAMES[id] && !has(id)) inv.push(id); });
+        }
+        if(S.potDone && !S.tapeDone && !has("tape")) inv.push("tape");
+        renderInv();
+        syncSceneVisuals();
         qdRefreshServerInv();
         updateObjective();
         say("Đã tải bản lưu. Tiếp tục tìm Trang sổ số 1.");
@@ -1686,6 +1696,11 @@
   }
   function qdRefreshServerInv(){
     var box = $("serverInv");
+    if(window.QD && typeof QD.isLoggedIn === "function" && !QD.isLoggedIn()){
+      $("gameUser").textContent = "Chế độ khách: chơi thử Chương 1, không lưu tiến trình.";
+      if(box) box.textContent = "Chưa đăng nhập: túi đồ trên máy chủ chưa đồng bộ.";
+      return;
+    }
     QD.getInventory().then(function(res){
       $("gameUser").textContent = "Đã đăng nhập, tiến trình lưu được lên máy chủ.";
       var items = (res && res.data) || [];
@@ -1708,17 +1723,13 @@
   window.QD_RESTORE = function(snap){
     if(!snap || !snap.state) return false;
     Object.assign(S, snap.state); S.started = true; S.startTime = Date.now() - (snap.state.elapsedMs || 0);
+    window.QD_HINTS_USED_BASE = S.hintsUsed || 0;
     inv = Array.isArray(snap.inv) ? snap.inv.slice() : []; if(snap.maLuu) maLuu = snap.maLuu; selected = null;
     $("introOverlay").classList.remove("open");
     renderInv(); renderClock(); syncSceneVisuals(); goRoom(S.room || "A", 45); updateObjective(); return true;
   };
   window.QD_SERVER_SAVE = function(){ if(S.started) qdSave(false); else toast("Bấm Bước vào phòng trọ để bắt đầu chơi trước."); };
   window.QD_SERVER_LOAD = qdLoad;
-  $("btnSave").addEventListener("click", function(){
-    if(S.started) qdSave(false);
-    else toast("Bấm Bước vào phòng trọ để bắt đầu chơi trước.");
-  });
-  $("btnLoad").addEventListener("click", qdLoad);
 
   setupHotspots();
   qdRefreshServerInv();

@@ -10,24 +10,19 @@
   var LOGIN_FLAG_KEY = "qd_logged_in";
   var USER_KEY = "qd_user";
 
-  function getToken() {
-    try { return localStorage.getItem("qd_token") || ""; } catch (e) { return ""; }
-  }
-  function setSessionUser(username, token) {
+  /* Dang nhap bang session cookie PHP, khong dung token (xem AGENTS.md). */
+  function setSessionUser(username) {
     try {
       localStorage.setItem(LOGIN_FLAG_KEY, "1");
       if (username) localStorage.setItem(USER_KEY, username);
-      if (token) localStorage.setItem("qd_token", token);
     } catch (e) { /* bỏ qua khi trình duyệt chặn localStorage */ }
   }
-  function setToken(token, username) {
-    setSessionUser(username, token);
-  }
-  function clearToken() {
+  function clearSession() {
     try {
       localStorage.removeItem(LOGIN_FLAG_KEY);
-      localStorage.removeItem("qd_token");
       localStorage.removeItem(USER_KEY);
+      /* Don di san qd_token cua ban cu. */
+      localStorage.removeItem("qd_token");
     } catch (e) { /* bỏ qua */ }
   }
   function getUser() {
@@ -35,7 +30,7 @@
   }
   function isLoggedIn() {
     try {
-      return localStorage.getItem(LOGIN_FLAG_KEY) === "1" || !!getToken();
+      return localStorage.getItem(LOGIN_FLAG_KEY) === "1";
     } catch (e) {
       return false;
     }
@@ -73,7 +68,7 @@
         try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
         if (!res.ok || (data && data.ok === false)) {
           if (res.status === 401) {
-            clearToken();
+            clearSession();
           }
           var msg = (data && (data.error || data.message)) || ("Lỗi " + res.status + " từ máy chủ.");
           var err = new Error(msg);
@@ -103,15 +98,14 @@
       body: { ten_dang_nhap: tenDangNhap, mat_khau: matKhau }
     }).then(function (res) {
       var payload = unwrap(res) || {};
-      var token = payload.token || payload.access_token || "";
       var user = (payload.nguoi_choi && payload.nguoi_choi.ten_dang_nhap) ||
                  payload.ten_dang_nhap || tenDangNhap;
-      setSessionUser(user, token);
+      setSessionUser(user);
       return res;
     });
   }
   function logout() {
-    clearToken();
+    clearSession();
     return api("logout", { method: "POST" }).catch(function () {
       return null;
     });
@@ -172,9 +166,6 @@
     api: api,
     buildUrl: buildUrl,
     unwrap: unwrap,
-    getToken: getToken,
-    setToken: setToken,
-    clearToken: clearToken,
     getUser: getUser,
     isLoggedIn: isLoggedIn,
     register: register,

@@ -114,6 +114,7 @@ LTW-Game/
    ```bash
    mysql -u root -p < backend/db/schema.sql
    mysql -u root -p < backend/db/seed.sql
+   mysql -u root -p < backend/db/migrate-v2.sql
    ```
 3. **Khởi động server từ thư mục gốc dự án:**
    ```bash

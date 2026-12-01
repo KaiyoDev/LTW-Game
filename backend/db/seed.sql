@@ -136,7 +136,7 @@ INSERT INTO MANH_MOI (ma_manh_moi, ma_cau_do, noi_dung) VALUES
 (3, 12, 'Nghe ky tieng go cua cua chu Bao trong so bia den.'),
 (4, 15, 'Ma ket co 4 so, suy ra tu ngay nhap lo hang ghi trong so cua nha thuoc.'),
 (5, 16, 'Lo thuoc nhe hon chuan 47 gram, do la bang chung Long rut thuoc.'),
-(6, 18, 'Gac luu tru la noi chu Bao tron, leo len tu xuong in.');
+(6, 18, 'Gac luu tru la noi chu Bao tron.');
 
 -- 9. Bo sung dap an va manh moi chuan kich ban cho 4 cau do Chuong 1 (1.3, 1.5, 1.6, 1.7).
 UPDATE CAU_DO SET
@@ -153,7 +153,7 @@ WHERE ma_cau_do = 5;
 
 UPDATE CAU_DO SET
   ma_phong = 1,
-  mo_ta = 'Ngan keo cua tu ao khoa bang chia dong nho. Ben trong co to giay gap theo nep cu va ban do chia lam 4 goc.',
+  mo_ta = 'Ngan keo cua tu ao khoa bang chia dong nho. Ben trong co to giay va ban do chia lam 4 goc.',
   dap_an = 'gap theo nep cu',
   ma_vat_pham_can = 1
 WHERE ma_cau_do = 6;
@@ -263,20 +263,20 @@ INSERT INTO VAT_PHAM (ma_vat_pham, ten_vat_pham, mo_ta, ma_do_vat) VALUES
 (19, 'Cuon day du', 'Cuon day du ben tren ban sua chua, dung ket hop voi nam cham nho.', 27),
 (20, 'Nam cham buoc day', 'Nam cham nho da buoc chac vao dau day du, tha duoc xuong ong nhua hep.', 27),
 (21, 'Vit nap ong', 'Chiec vit sat giu nap ong thong gio keo len tu ong nhua hep trong kho.', 29),
-(22, 'Ve xe do so 7', 'Ve xe do da dung tuyen Sai Gon di Can Tho, xe so 7 ngay 26/02, kep trong ong giay.', 31);
+(22, 'Ve xe do da dung', 'Ve xe do da dung tuyen Sai Gon di Can Tho ngay 26/02, kep trong ong giay.', 31);
 
-UPDATE VAT_PHAM SET mo_ta = 'Trang so tay chep so can that chuyen 05/02: 220 kg (so ghi 240 kg), kep ve xe do xe so 7 ngay 26/02.' WHERE ma_vat_pham = 4;
+UPDATE VAT_PHAM SET mo_ta = 'Trang so tay chep so can that chuyen 05/02: 220 kg (so ghi 240 kg), kep ve xe do da dung ngay 26/02.' WHERE ma_vat_pham = 4;
 
 UPDATE CAU_DO SET ma_phong = 8, ten_cau_do = 'Go cua theo nhip rieng cua chu Bao', thu_tu = 1, mo_ta = 'Go cua tiem Chinh Phat theo nhip rieng trong so bia den.', dap_an = '2-nghi-3', ma_vat_pham_can = NULL, ma_vat_pham_thuong = NULL WHERE ma_cau_do = 11;
 UPDATE CAU_DO SET ma_phong = 8, ten_cau_do = 'Doi chieu so nhan may voi loi ke ong Chinh', thu_tu = 2, mo_ta = 'Xem so nhan may ngay 25/02 de ong Chinh cho len gac xep.', dap_an = '08:30', ma_vat_pham_can = NULL, ma_vat_pham_thuong = NULL WHERE ma_cau_do = 12;
 
 INSERT INTO CAU_DO (ma_cau_do, ma_phong, ten_cau_do, thu_tu, mo_ta, dap_an, ma_vat_pham_can, ma_vat_pham_thuong) VALUES
-(24, 9, 'Van num tan so toi cho het re', 3, 'Chon dung chiec radio co dau khac qua duoi day trong kho, van num tan so toi khoang het re nghe loi nhan chu Bao.', 'het re', 16, 17),
+(24, 9, 'Van num tan so toi cho het re', 3, 'Chon dung chiec radio cua chu Bao trong kho, van num tan so toi vi tri ro tieng de nghe loi nhan.', 'het re', 16, 17),
 (25, 9, 'Chon dung linh kien theo hinh chan cam', 4, 'Chon dung tu dien 3 chan co chan giua dai hon hai chan ben de lap vao mach radio.', '3 chan giua dai', NULL, NULL),
 (26, 9, 'Nghe doan bang trong radio va ghi so can', 5, 'Nghe 3 lan can trong bang va chon con so lam bang chung.', '220', NULL, NULL),
 (27, 10, 'Keo vit ra khoi ong hep bang nam cham buoc day', 6, 'Ket hop nam cham nho va cuon day du, tha xuong ong nhua hep hut vit sat va keo len tu tu.', 'nam cham day du', 20, 21),
 (28, 7, 'Xep thung do cu thanh bac thang len ong thong gio', 7, 'Xep 4 thung do cu thanh bac thang de leo toi nap ong thong gio.', 'to den nho', NULL, NULL),
-(29, 7, 'Quay quat tay va mo nap ong thong gio', 8, 'Dung tua vit va vit dung mo nap ong thong gio, quay quat tay deu de gio day ong giay ra mieng ong.', 'quat tay', 17, 4);
+(29, 7, 'Quay quat tay va mo nap ong thong gio', 8, 'Mo nap ong thong gio va van hanh bo phan tao luong gio de day ong giay ra mieng ong.', 'quat tay', 17, 4);
 
 INSERT INTO MANH_MOI (ma_cau_do, noi_dung) VALUES
 (11, 'Bia trong cuon so bia den ghi: go nhu hoi go cua phong tro.'),
@@ -286,7 +286,7 @@ INSERT INTO MANH_MOI (ma_cau_do, noi_dung) VALUES
 (26, 'Ba lan can trong bang, con so o giua la bang chung.'),
 (27, 'Lay nam cham nho va cuon day du tren ban, ghep trong tui do thanh Nam cham buoc day, roi tha xuong ong nhua keo cham.'),
 (28, 'Xep 4 thung do cu thanh bac thang tu duoi cung len tren cung.'),
-(29, 'Mo nap ong thong gio bang tua vit va vit da keo len, sau do giu nhip quay quat tay trong vach xanh.');
+(29, 'Mo nap ong thong gio bang tua vit va vit da keo len, sau do van hanh bo phan tao luong gio de day ong giay ra.');
 
 -- 13. Chuong 4, 5, 6: cap nhat ten phong, vat pham va du 23 cau do con lai (tong 46 cau do / 20 phong).
 UPDATE PHONG SET ten_phong = 'Quay ve va sanh cho', thu_tu = 1 WHERE ma_phong = 11;
@@ -315,15 +315,15 @@ UPDATE CAU_DO SET ma_phong=11, ten_cau_do='Doc bang gio xe bi mua nhoe duoi den'
 UPDATE CAU_DO SET ma_phong=11, ten_cau_do='Doi chieu so ban ve voi ve da dung', thu_tu=2, mo_ta='Doi chieu ve xe da dung ngay 26/02 voi so ban ve chi Hai.', dap_an='ghe 03,my tho', ma_vat_pham_can=NULL, ma_vat_pham_thuong=23 WHERE ma_cau_do=14;
 UPDATE CAU_DO SET ma_phong=16, ten_cau_do='Nhap ma ket sat nha thuoc (4 so duy nhat)', thu_tu=7, mo_ta='Xoay ma 4 so suy ra tu ngay nhap lo de mo ket lay Trang so so 5.', dap_an='0312', ma_vat_pham_can=NULL, ma_vat_pham_thuong=6 WHERE ma_cau_do=15;
 UPDATE CAU_DO SET ma_phong=14, ten_cau_do='Can lo thuoc tim lo nhe bat thuong', thu_tu=2, mo_ta='Can 3 lo tren can tieu ly, tim ra lo co nang khac thuong so voi chuan 250g.', dap_an='203 gram', ma_vat_pham_can=NULL, ma_vat_pham_thuong=8 WHERE ma_cau_do=16;
-UPDATE CAU_DO SET ma_phong=18, ten_cau_do='Giu ap luc may in deu tay trong vach do', thu_tu=4, mo_ta='Giu kim ap luc trong vach do suot luot in de in ro ban sao Trang so so 5.', dap_an='vach do', ma_vat_pham_can=29, ma_vat_pham_thuong=30 WHERE ma_cau_do=17;
-UPDATE CAU_DO SET ma_phong=20, ten_cau_do='Tra loi dung ky niem chung qua vach ngan', thu_tu=6, mo_ta='Nhac lai ky niem con dieu hinh con qua bang giay bao de chu Bao tin tuong.', dap_an='dieu qua giay bao', ma_vat_pham_can=NULL, ma_vat_pham_thuong=NULL WHERE ma_cau_do=18;
+UPDATE CAU_DO SET ma_phong=18, ten_cau_do='Giu ap luc may in deu tay trong vung an toan', thu_tu=4, mo_ta='Giu kim ap luc on dinh suot luot in de in ro ban sao Trang so so 5.', dap_an='vach do', ma_vat_pham_can=29, ma_vat_pham_thuong=30 WHERE ma_cau_do=17;
+UPDATE CAU_DO SET ma_phong=20, ten_cau_do='Tra loi dung ky niem chung qua vach ngan', thu_tu=6, mo_ta='Nhac lai dung ky niem chung hoi nho qua vach ngan de chu Bao tin tuong.', dap_an='dieu qua giay bao', ma_vat_pham_can=NULL, ma_vat_pham_thuong=NULL WHERE ma_cau_do=18;
 
 INSERT INTO CAU_DO (ma_cau_do, ma_phong, ten_cau_do, thu_tu, mo_ta, dap_an, ma_vat_pham_can, ma_vat_pham_thuong) VALUES
-(30, 12, 'Tim dung xe so 7 trong san do toi', 3, 'Soi den pin phan biet xe so 7 (co dau qua khac dau vet xuoc chan bun) voi xe so 9.', 'xe 7,dau qua', 23, NULL),
-(31, 13, 'Chinh guong chieu hau soi gam ghe sau', 4, 'Xoay guong chieu hau phan chieu vet den pin xuong duoi ghe sau tim vi tri hop do.', 'guong chieu hau', 23, NULL),
+(30, 12, 'Tim dung chiec xe cua chu Bao trong san do toi', 3, 'Soi den pin phan biet dung chiec xe cua chu Bao trong san do toi.', 'xe 7,dau qua', 23, NULL),
+(31, 13, 'Chinh guong chieu hau soi gam ghe sau', 4, 'Tan dung be mat phan chieu trong khoang xe de soi xuong duoi ghe sau tim vi tri hop do.', 'guong chieu hau', 23, NULL),
 (32, 13, 'Truot ba chot hop do theo ba huong', 5, 'Truot ba chot cua hop do theo dung thu tu huong de mo hop.', 'trai,xuong,phai', NULL, 24),
 (33, 13, 'Nghe cuon bang re theo ba moc thoi gian', 6, 'Nghe 3 doan cuon bang va ghep thanh manh moi ve chu ky gia o nha thuoc An Binh.', 'ky thay,an binh', NULL, NULL),
-(34, 13, 'Doi chat tai xe Nam bang ve va nhan hop', 7, 'Dua du ve xe da dung va nhan hop ghi chuyen 11/02 de tai xe Nam trao Trang so so 4.', 've xe,nhan hop', NULL, 5),
+(34, 13, 'Doi chat tai xe Nam bang ve va nhan hop', 7, 'Dua du hai bang chung thuyet phuc de tai xe Nam trao Trang so so 4.', 've xe,nhan hop', NULL, 5),
 (35, 14, 'Tim lo thuoc lo 114 bang hinh nap lo', 1, 'Chon dung lo thuoc nap khia va co dau hieu duoi day (tranh lo 141 nap thang).', 'nap hinh sao,dau qua', NULL, NULL),
 (36, 14, 'Mo day gia lo thuoc bang cach van nguoc chieu', 3, 'Tim cach mo day gia cua lo thuoc de lay cuon giay danh sach thung bi rut.', 'nguoc chieu', 8, 26),
 (37, 14, 'Doi chat anh Khoa bang so nhap kho va cuon giay', 4, 'Dua chu ky mau trong so nhap kho va cuon giay danh sach thung de Khoa thua nhan.', 'so nhap kho,cuon giay', NULL, NULL),
@@ -332,14 +332,20 @@ INSERT INTO CAU_DO (ma_cau_do, ma_phong, ten_cau_do, thu_tu, mo_ta, dap_an, ma_v
 (40, 16, 'Giu im lang dung luc trong cuoc goi cua Long', 8, 'Gia lam mot nhan vien de quan ly Long cup may trong luc giao lo.', 'nhan vien giao hang', NULL, 27),
 (41, 17, 'Dua ban in thu muc tim va so bia den cho ong Muc', 1, 'Go cua dung nhip, dua ban in thu dinh muc tim va dau hieu trong so bia den de vao nha in.', 'muc tim,dau qua', NULL, NULL),
 (42, 17, 'Ghep ban thao bi cat theo vet rang cua', 2, 'Ghep du cac dai ban thao theo mep rang cua de xac nhan tong so chuyen hang.', '6 chuyen', NULL, 28),
-(43, 18, 'Chon dung ban kem that 218 kg doi chieu Trang 5', 3, 'Phan biet ban kem that voi ban kem gia bang so va dau hieu.', '218 kg,dau khac', NULL, 29),
+(43, 18, 'Chon dung ban kem that doi chieu Trang so 5', 3, 'Phan biet ban kem that voi ban kem gia bang so va dau hieu.', '218 kg,dau khac', NULL, 29),
 (44, 19, 'Day xe giay theo ray mo loi len thang gac', 5, 'Chuyen chong giay chan loi bang xe day theo ray toi vach trong de mo duong len gac.', '2 chong giay', NULL, NULL),
-(45, 19, 'Hai nguoi cung mo vach ngan gac luu tru', 7, 'Keo va giu don bay ben kho giay trong luc ba Suong va chu Bao quay tay trong gac.', 'giu don bay', NULL, 7),
+(45, 19, 'Hai nguoi cung mo vach ngan gac luu tru', 7, 'Phoi hop cung ba Suong va chu Bao mo vach ngan gac luu tru.', 'giu don bay', NULL, 7),
 (46, 17, 'Giao ban in thu bi mo cho Long, giu ban chinh', 8, 'Giao dung to in thu cho Long de giu tron trang goc va ban sao Trang 5 cho cong an.', 'ban in thu bi mo', NULL, NULL);
 
--- 14. Do vat cho vat pham Chưong 6 (chia tu ho so, ban kem that) de pickup duoc.
+-- 14. Do vat cho vat pham Chuong 5 & 6 (medlabel, purpleprint, chia tu ho so, ban kem that, copy5) de pickup duoc.
 INSERT INTO DO_VAT (ma_do_vat, ma_phong, ten_do_vat, vi_tri_x, vi_tri_y) VALUES
 (32, 17, 'Tu ho so', 200, 200),
-(33, 18, 'May in cu ket giay', 300, 200);
+(33, 18, 'May in cu ket giay', 300, 200),
+(34, 14, 'Thung thuoc lo 114', 240, 280),
+(35, 16, 'Ket sat nha thuoc', 320, 240),
+(36, 18, 'Ban in sao Trang 5', 360, 240);
 UPDATE VAT_PHAM SET ma_do_vat = 32 WHERE ma_vat_pham = 28;
 UPDATE VAT_PHAM SET ma_do_vat = 33 WHERE ma_vat_pham = 29;
+UPDATE VAT_PHAM SET ma_do_vat = 34 WHERE ma_vat_pham = 25;
+UPDATE VAT_PHAM SET ma_do_vat = 35 WHERE ma_vat_pham = 27;
+UPDATE VAT_PHAM SET ma_do_vat = 36 WHERE ma_vat_pham = 30;

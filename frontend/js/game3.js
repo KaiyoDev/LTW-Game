@@ -340,6 +340,7 @@
     if(window.QD){
       QD.solve(maCauDo, dapAn, maLuu).then(function(r){
         var d = (r && r.data) || {};
+        if(d.ma_luu) maLuu = d.ma_luu;
         if(d.correct === true){ qdRefreshServerInv(); finish(); }
         else { toast("Chưa đúng, thử lại."); if(onWrong) onWrong(); }
       }, function(err){
@@ -1584,10 +1585,16 @@
       S.startTime = Date.now() - (d.thoi_gian_choi || 0) * 1000;
       S.ended = !!d.da_hoan_thanh; S.started = true;
       $("introOverlay").classList.remove("open");
-      inv = ["filmlid"];
-      if(S.p33Done){ inv.push("radio"); inv.push("driver"); }
-      if(S.p36Done){ S.gotTools = true; inv.push("magnetline"); inv.push("screw"); }
-      if(S.p38Done){ inv.push("page3"); inv.push("busticket"); }
+      var hasExInv = !!(ex && Array.isArray(ex.inv) && ex.inv.length);
+      if(hasExInv){
+        inv = ex.inv.slice();
+      } else {
+        inv = ["filmlid"];
+        if(S.p33Done){ inv.push("radio"); inv.push("driver"); }
+        if(S.gotTools && !S.p36Done){ inv.push("magnet"); inv.push("cord"); }
+        if(S.p36Done){ S.gotTools = true; inv.push("magnetline"); inv.push("screw"); }
+        if(S.p38Done){ inv.push("page3"); inv.push("busticket"); }
+      }
       selected = null;
       renderInv();
       renderClock();
@@ -1601,6 +1608,11 @@
   }
   function qdRefreshServerInv(){
     var box = $("serverInv");
+    if(window.QD && typeof QD.isLoggedIn === "function" && !QD.isLoggedIn()){
+      $("gameUser").textContent = "Chưa đăng nhập: cần đăng nhập để tiếp tục Chương 3.";
+      if(box) box.textContent = "Chưa đăng nhập: túi đồ trên máy chủ chưa đồng bộ.";
+      return;
+    }
     QD.getInventory().then(function(res){
       $("gameUser").textContent = "Đã đăng nhập, tiến trình lưu được lên máy chủ.";
       var items = (res && res.data) || [];
@@ -1623,17 +1635,13 @@
   window.QD_RESTORE = function(snap){
     if(!snap || !snap.state) return false;
     Object.assign(S, snap.state); S.started = true; S.startTime = Date.now() - (snap.state.elapsedMs || 0);
+    window.QD_HINTS_USED_BASE = S.hintsUsed || 0;
     inv = Array.isArray(snap.inv) ? snap.inv.slice() : []; if(snap.maLuu) maLuu = snap.maLuu; selected = null;
     $("introOverlay").classList.remove("open");
     renderInv(); renderClock(); syncSceneVisuals(); goRoom(S.room || "A", 45); updateObjective(); return true;
   };
-  window.QD_SERVER_SAVE = function(){ if(S.started) qdSave(false); };
+  window.QD_SERVER_SAVE = function(){ if(S.started) qdSave(false); else toast("Bấm Tới trước cửa tiệm để bắt đầu chơi trước."); };
   window.QD_SERVER_LOAD = qdLoad;
-  $("btnSave").addEventListener("click", function(){
-    if(S.started) qdSave(false);
-    else toast("Bấm Tới trước cửa tiệm để bắt đầu chơi trước.");
-  });
-  $("btnLoad").addEventListener("click", qdLoad);
 
   setupHotspots();
   qdRefreshServerInv();
