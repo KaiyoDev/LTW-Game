@@ -1308,8 +1308,8 @@
       }
     },
     ongTu: function(){
-      if(!S.p25Done || !S.p26Done){
-        say("Ông Tư nhìn An dè chừng. Cần tách xong tấm áp phích năm 1962 và nối xong loa trái nghe bằng chứng 224 kg rồi mới đối chất ông.", "Ông Tư:");
+      if(!S.p25Done && !S.p26Done){
+        say("Ông Tư nhìn An dè chừng. Hãy tách tấm áp phích năm 1962 trong kho hoặc nối loa trái nghe bằng chứng 224 kg rồi mới đối chất ông.", "Ông Tư:");
         return;
       }
       openPuzzle27();

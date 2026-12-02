@@ -814,9 +814,20 @@ if ($action === 'solve') {
         }
     } else {
         $thu_tu_can = (int) $cau_do['thu_tu'];
-        // Chuong 2: 2.5 (ma 21) va 2.6 (ma 22) song song, khong doi nhau.
+        // Chuong 2: 2.5 (ma 21) va 2.6 (ma 22) song song; cau 2.7 (ma 23) chi can
+        // xong 2.1->2.4 VA it nhat 1 trong 2 nhanh (2.5 ap phich HOAC 2.6 day loa).
         if ($ma_chuong === 2 && ((int) $ma_cau_do === 21 || (int) $ma_cau_do === 22)) {
             $thu_tu_can = 5;
+        }
+        if ($ma_chuong === 2 && (int) $ma_cau_do === 23) {
+            $thu_tu_can = 5;
+            $kiem_tien_do->execute([$ma_luu, 21]);
+            $ok21 = $kiem_tien_do->fetch() !== false;
+            $kiem_tien_do->execute([$ma_luu, 22]);
+            $ok22 = $kiem_tien_do->fetch() !== false;
+            if (!$ok21 && !$ok22) {
+                tra_loi_loi('Chua hoan thanh cau do tien de.', 409);
+            }
         }
 
         $lay_tien_quyet = $pdo->prepare(
