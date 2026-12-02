@@ -463,10 +463,15 @@
 
   /* ================= CHUYỂN PHÒNG ================= */
   function syncSceneVisuals(){
+    var out = $("shopOutsideLayer");
+    if(out) out.style.display = S.p31Done ? "none" : "block";
+    document.querySelectorAll('#scene-A [data-act="counterLedger"], #scene-A [data-act="curtainToBench"]').forEach(function(h){
+      h.style.display = S.p31Done ? "" : "none";
+    });
     var sign = $("shopLockedSign");
     if(sign) sign.style.display = S.p31Done ? "none" : "block";
     var br = $("benchRadioArt");
-    if(br) br.style.opacity = has("radio") ? "1" : "0.32";
+    if(br) br.style.display = has("radio") ? "block" : "none";
     var bc = $("benchCraftItems");
     if(bc) bc.style.display = S.gotTools ? "none" : "block";
     var sg = $("screwGlint");
@@ -1335,9 +1340,9 @@
   }
 
   function finishChapter3(){
-    if(solvedCount() < 8){
-      say("Chưa thể kết thúc chương! An còn câu đố chưa giải. Kiểm tra mục tiêu và hoàn thành đủ 8 câu.");
-      toast("Chưa đủ 8 câu đố Chương 3!");
+    if(!S.p38Done){
+      say("Chưa thể kết thúc chương! Hãy mở nắp ống thông gió trên gác xép lấy Trang sổ số 3 trước.");
+      toast("Cần lấy Trang sổ số 3 ở gác xép trước!");
       return;
     }
     S.ended = true;
@@ -1633,6 +1638,7 @@
   window.QD_SERVER_LOAD = qdLoad;
 
   setupHotspots();
+  syncSceneVisuals();
   qdRefreshServerInv();
   renderInv();
 })();

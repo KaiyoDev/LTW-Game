@@ -650,6 +650,61 @@
                 <g fill="#fff1c2" opacity=".32" pointer-events="none">
                   <circle cx="164" cy="260" r="1.6"/><circle cx="212" cy="312" r="1.2"/><circle cx="268" cy="364" r="1.8"/><circle cx="192" cy="396" r="1.4"/><circle cx="310" cy="442" r="1.5"/>
                 </g>
+
+                <!-- BỐI CẢNH MẶT TIỀN BÊN NGOÀI ĐƯỜNG NHẬT TẢO (hiển thị trước khi gõ cửa vào tiệm) -->
+                <g id="shopOutsideLayer">
+                  <!-- Bầu trời chiều 14:00 & tường mặt tiền cũ -->
+                  <rect width="800" height="445" fill="#2c261f"/>
+                  <rect width="800" height="125" fill="#463b2d"/>
+                  <!-- Dây điện khu Nhật Tảo -->
+                  <path d="M0 44 Q240 76 520 48 T800 56" stroke="#151310" stroke-width="2" fill="none" opacity=".75"/>
+                  <path d="M0 62 Q280 96 560 66 T800 72" stroke="#151310" stroke-width="1.5" fill="none" opacity=".6"/>
+                  <!-- Vỉa hè gạch lát ngoài trời -->
+                  <rect y="445" width="800" height="155" fill="#292520"/>
+                  <line x1="0" y1="445" x2="800" y2="445" stroke="#141210" stroke-width="4"/>
+                  <g stroke="#1c1915" stroke-width="1.4" opacity=".65">
+                    <line x1="0" y1="490" x2="800" y2="490"/><line x1="0" y1="540" x2="800" y2="540"/>
+                    <line x1="120" y1="445" x2="80" y2="600"/><line x1="280" y1="445" x2="260" y2="600"/>
+                    <line x1="440" y1="445" x2="445" y2="600"/><line x1="600" y1="445" x2="625" y2="600"/>
+                    <line x1="740" y1="445" x2="775" y2="600"/>
+                  </g>
+                  <!-- Mái tôn lượn sóng phía trên mặt tiền -->
+                  <polygon points="18,108 782,108 796,144 4,144" fill="#243a33" stroke="#121c19" stroke-width="2.5"/>
+                  <g stroke="#172621" stroke-width="2">
+                    <line x1="80" y1="108" x2="72" y2="144"/><line x1="160" y1="108" x2="154" y2="144"/>
+                    <line x1="240" y1="108" x2="236" y2="144"/><line x1="320" y1="108" x2="318" y2="144"/>
+                    <line x1="400" y1="108" x2="400" y2="144"/><line x1="480" y1="108" x2="482" y2="144"/>
+                    <line x1="560" y1="108" x2="564" y2="144"/><line x1="640" y1="108" x2="646" y2="144"/>
+                    <line x1="720" y1="108" x2="728" y2="144"/>
+                  </g>
+                  <!-- Bảng hiệu ngoài phố -->
+                  <rect x="210" y="26" width="380" height="72" rx="6" fill="#172c26" stroke="#cfa95c" stroke-width="3"/>
+                  <rect x="217" y="33" width="366" height="58" rx="3" fill="none" stroke="#cfa95c" stroke-opacity=".45" stroke-width="1.2"/>
+                  <text x="400" y="59" text-anchor="middle" fill="#f3ead4" font-family="Be Vietnam Pro,sans-serif" font-size="22" font-weight="900" letter-spacing="1.5">SỬA RADIO CHÍNH PHÁT</text>
+                  <text x="400" y="80" text-anchor="middle" fill="#cfa95c" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="2">MẶT TIỀN NHẬT TẢO · QUẬN 10 · 14:00</text>
+                  <!-- Cửa sắt kéo đóng kín phần mặt tiền bên phải -->
+                  <rect x="260" y="164" width="486" height="281" fill="#1b1f21" stroke="#101214" stroke-width="3"/>
+                  <g stroke="#2c3336" stroke-width="2">
+                    <line x1="295" y1="164" x2="295" y2="445"/><line x1="335" y1="164" x2="335" y2="445"/>
+                    <line x1="375" y1="164" x2="375" y2="445"/><line x1="415" y1="164" x2="415" y2="445"/>
+                    <line x1="455" y1="164" x2="455" y2="445"/><line x1="495" y1="164" x2="495" y2="445"/>
+                    <line x1="535" y1="164" x2="535" y2="445"/><line x1="575" y1="164" x2="575" y2="445"/>
+                    <line x1="615" y1="164" x2="615" y2="445"/><line x1="655" y1="164" x2="655" y2="445"/>
+                    <line x1="695" y1="164" x2="695" y2="445"/>
+                  </g>
+                  <rect x="390" y="246" width="226" height="92" rx="5" fill="#181715" stroke="#cfa95c" stroke-width="2"/>
+                  <text x="503" y="280" text-anchor="middle" fill="#f3ead4" font-family="Be Vietnam Pro,sans-serif" font-size="14" font-weight="800">CHUYÊN RADIO · CASSETTE</text>
+                  <text x="503" y="302" text-anchor="middle" fill="#9ea3aa" font-family="JetBrains Mono,monospace" font-size="10.5">KHÁCH QUEN GÕ CỬA BÊN TRÁI</text>
+                  <text x="503" y="322" text-anchor="middle" fill="#cfa95c" font-family="JetBrains Mono,monospace" font-size="10">14:00 · CỬA ĐANG KHÓA TRONG</text>
+                  <!-- Cửa gỗ khóa trong ở bên trái (trùng khớp hotspot shopDoor) -->
+                  <rect x="44" y="156" width="152" height="289" rx="3" fill="#412b1b" stroke="#160f0a" stroke-width="3.5"/>
+                  <rect x="60" y="176" width="120" height="122" fill="#2c241b" stroke="#1c130d" stroke-width="2.2"/>
+                  <line x1="120" y1="176" x2="120" y2="298" stroke="#1c130d" stroke-width="2"/>
+                  <line x1="60" y1="237" x2="180" y2="237" stroke="#1c130d" stroke-width="2"/>
+                  <rect x="66" y="218" width="108" height="36" rx="4" fill="#8c2620" stroke="#f0d9a8" stroke-width="1.6"/>
+                  <text x="120" y="241" text-anchor="middle" fill="#fff7e6" font-family="Be Vietnam Pro,sans-serif" font-size="11.5" font-weight="800">GÕ CỬA ĐỂ VÀO</text>
+                  <circle cx="176" cy="348" r="6" fill="#cfa95c" stroke="#160f0a" stroke-width="1.5"/>
+                </g>
               </svg>
 
               <button class="hotspot" data-act="shopDoor" style="left:4%;top:22%;width:16.5%;height:50%" aria-label="Cửa tiệm & chuông cửa (gõ theo nhịp)"></button>
@@ -872,8 +927,8 @@
               </svg>
 
               <button class="hotspot" data-act="backToCounter" style="left:2%;top:22%;width:11%;height:50%" aria-label="Cửa vải về Quầy tiệm"></button>
-              <button class="hotspot" data-act="repairBench" style="left:17%;top:40%;width:30%;height:32%" aria-label="Bàn sửa chữa: radio & mạch tụ điện"></button>
-              <button class="hotspot" data-act="toolBox" style="left:47%;top:45%;width:21%;height:26%" aria-label="Hộp dụng cụ, nam châm & dây dù"></button>
+              <button class="hotspot" data-act="repairBench" style="left:16%;top:40%;width:29%;height:32%" aria-label="Bàn sửa chữa: radio & mạch tụ điện"></button>
+              <button class="hotspot" data-act="toolBox" style="left:48%;top:45%;width:20%;height:26%" aria-label="Hộp dụng cụ, nam châm & dây dù"></button>
               <button class="hotspot" data-act="npcMai" style="left:70%;top:36%;width:12%;height:40%" aria-label="Trần Ngọc Mai (phụ tiệm)"></button>
               <button class="hotspot" data-act="doorToKho" style="left:85.5%;top:20%;width:12%;height:52%" aria-label="Cửa gỗ vào Kho linh kiện"></button>
             </div>
@@ -1344,7 +1399,7 @@
     <script src="config.js"></script>
     <script src="js/api.js?v=qd34"></script>
     <script src="js/auth.js?v=qd34"></script>
-    <script src="js/game3.js?v=qd36"></script>
+    <script src="js/game3.js?v=qd37"></script>
     <script src="js/ux-common.js?v=qd34"></script>
   </body>
 </html>
