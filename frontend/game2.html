@@ -907,22 +907,11 @@
                   <text x="747" y="141" text-anchor="middle" fill="#ffebb3" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">KHO MÁY</text>
                   <circle cx="725" cy="312" r="4.6" fill="url(#c2rB_brass)" stroke="#1a110b" stroke-width="1.2"/>
                 </g>
-                <!-- Hộp cầu dao điện trên tường (nhiệm vụ phụ khi cúp điện) -->
-                <g id="breakerBoxArt">
-                  <rect x="488" y="138" width="54" height="72" rx="4" fill="#232528" stroke="#111214" stroke-width="2.2"/>
-                  <rect x="494" y="146" width="42" height="56" rx="2" fill="#181a1d" stroke="#3c4046" stroke-width="1.2"/>
-                  <text x="515" y="158" text-anchor="middle" fill="#c7b998" font-family="monospace" font-size="7" font-weight="700">CẦU DAO</text>
-                  <rect x="502" y="166" width="6" height="16" rx="1.5" fill="#4f545c"/>
-                  <rect x="512" y="166" width="6" height="16" rx="1.5" fill="#4f545c"/>
-                  <rect x="522" y="166" width="6" height="16" rx="1.5" fill="#8f2622"/>
-                  <circle class="c2-breaker-led" cx="515" cy="194" r="3.5" fill="#63c782"/>
-                </g>
               </svg>
 
               <button class="hotspot" data-act="doorToLobby" style="left:1.5%;top:32%;width:7.5%;height:41%" aria-label="Cửa về Sảnh rạp"></button>
               <button class="hotspot" data-act="speakerLeft" style="left:9.5%;top:54%;width:10.5%;height:20%" aria-label="Loa trái sau màn ảnh (4 dây loa rời)"></button>
               <button class="hotspot" data-act="seatG7" style="left:41%;top:54%;width:27%;height:20%" aria-label="Hàng ghế G · Ghế G7"></button>
-              <button class="hotspot" data-act="breakerBox" style="left:58%;top:28%;width:9.5%;height:19%" aria-label="Hộp cầu dao điện rạp Lệ Thanh"></button>
               <button class="hotspot" data-act="projector" style="left:70%;top:27%;width:15%;height:46%" aria-label="Máy chiếu phim 35mm cổ"></button>
               <button class="hotspot" data-act="doorToKho" style="left:88%;top:21%;width:10.5%;height:52%" aria-label="Cửa lên Kho áp phích & phòng máy"></button>
             </div>
@@ -1098,10 +1087,22 @@
                   <ellipse cx="730" cy="283" rx="23" ry="7" fill="#89929a" stroke="#222529" stroke-width="1.6"/>
                   <ellipse cx="730" cy="283" rx="14" ry="4" fill="none" stroke="#4f565c" stroke-width="1"/>
                 </g>
+                <!-- Hộp cầu dao điện trong Kho áp phích (nhiệm vụ phụ khi cúp điện) -->
+                <g id="breakerBoxArt">
+                  <rect x="366" y="128" width="52" height="72" rx="4" fill="#232528" stroke="#111214" stroke-width="2.2"/>
+                  <rect x="372" y="136" width="40" height="56" rx="2" fill="#181a1d" stroke="#3c4046" stroke-width="1.2"/>
+                  <text x="392" y="148" text-anchor="middle" fill="#c7b998" font-family="monospace" font-size="6.8" font-weight="700">CẦU DAO</text>
+                  <rect x="378" y="156" width="5" height="15" rx="1.2" fill="#4f545c"/>
+                  <rect x="386" y="156" width="5" height="15" rx="1.2" fill="#4f545c"/>
+                  <rect x="394" y="156" width="5" height="15" rx="1.2" fill="#4f545c"/>
+                  <rect x="402" y="156" width="5" height="15" rx="1.2" fill="#8f2622"/>
+                  <circle class="c2-breaker-led" cx="392" cy="184" r="3.5" fill="#63c782"/>
+                </g>
               </svg>
 
               <button class="hotspot" data-act="doorBackHall" style="left:2%;top:24%;width:10%;height:48%" aria-label="Cửa về Phòng chiếu"></button>
               <button class="hotspot" data-act="posterRack" style="left:15%;top:18%;width:30%;height:54%" aria-label="Kệ áp phích cổ (tấm 1962 dán chồng)"></button>
+              <button class="hotspot" data-act="breakerBox" style="left:45.5%;top:28.5%;width:7%;height:17%" aria-label="Hộp cầu dao điện rạp Lệ Thanh"></button>
               <button class="hotspot" data-act="ongTu" style="left:51%;top:36%;width:12%;height:40%" aria-label="Ông Trần Văn Tư (Chủ rạp Lệ Thanh)"></button>
               <button class="hotspot" data-act="tuDesk" style="left:68%;top:39%;width:28%;height:34%" aria-label="Bàn ông Tư: ấm nước sôi & khăn mỏng"></button>
             </div>
@@ -1229,7 +1230,7 @@
     <script src="config.js"></script>
     <script src="js/api.js?v=qd34"></script>
     <script src="js/auth.js?v=qd34"></script>
-    <script src="js/game2.js?v=qd36"></script>
+    <script src="js/game2.js?v=qd37"></script>
     <script src="js/ux-common.js?v=qd33"></script>
   </body>
 </html>

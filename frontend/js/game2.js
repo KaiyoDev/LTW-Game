@@ -1144,67 +1144,97 @@
 
   function openBreakerBox(){
     if(!S.blackout && !S.breakerFixed){
-      say("Hộp cầu dao điện rạp Lệ Thanh. Cả 3 cần gạt đang đóng bình thường, đèn báo xanh sáng đều.");
+      say("Hộp cầu dao điện trong Kho áp phích. Đèn báo xanh đang sáng ổn định (220V).");
       return;
     }
     if(S.breakerFixed){
-      say("Cầu dao đã được đóng lại an toàn. Đèn toàn rạp Lệ Thanh đang sáng bình thường.");
+      say("Cầu dao đã được cân tải 220V ổn định. Đèn toàn rạp Lệ Thanh đang sáng bình thường.");
       return;
     }
-    var sw = [false, false, false];
-    function renderBreaker(){
-      var labels = [
-        "1 · Mạch đèn phòng chiếu",
-        "2 · Mạch kho áp phích & máy chiếu",
-        "3 · Cầu dao tổng rạp Lệ Thanh"
-      ];
+    var circuits = [
+      { id:"A", name:"Mạch A · Đèn sảnh rạp", v:60, bad:false, on:false },
+      { id:"B", name:"Mạch B · Đèn phòng chiếu", v:90, bad:false, on:false },
+      { id:"C", name:"Mạch C · Đèn kho áp phích", v:70, bad:false, on:false },
+      { id:"D", name:"Mạch D · Máy chiếu cũ (khét mùi)", v:110, bad:true, on:false }
+    ];
+    function totalV(){
+      return circuits.reduce(function(sum, c){ return sum + (c.on ? c.v : 0); }, 0);
+    }
+    function renderBreaker(msg){
+      var v = totalV();
+      var gaugeColor = v === 220 ? "#63c782" : (v > 220 ? "#e04338" : "#cfa95c");
+      var pct = Math.min(100, Math.round((v / 330) * 100));
+      var svg =
+        '<svg viewBox="0 0 220 130" fill="none">' +
+          '<rect x="10" y="8" width="200" height="114" rx="6" fill="#17191d" stroke="#3c4048" stroke-width="2"/>' +
+          '<text x="110" y="28" text-anchor="middle" fill="#c7b998" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">ĐỒNG HỒ TẢI ĐIỆN RẠP</text>' +
+          '<rect x="28" y="42" width="164" height="16" rx="4" fill="#0c0d10" stroke="#33373f"/>' +
+          '<rect x="28" y="42" width="' + Math.round(1.64 * pct) + '" height="16" rx="4" fill="' + gaugeColor + '"/>' +
+          '<line x1="137" y1="38" x2="137" y2="62" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="2 2"/>' +
+          '<text x="110" y="86" text-anchor="middle" fill="' + gaugeColor + '" font-family="JetBrains Mono,monospace" font-size="22" font-weight="800">' + v + 'V</text>' +
+          '<text x="110" y="106" text-anchor="middle" fill="#9a9da6" font-family="Be Vietnam Pro,sans-serif" font-size="9.5">Mức chuẩn an toàn: đúng 220V (tránh mạch chập)</text>' +
+        '</svg>';
       openModal(
         '<button class="close-x" type="button" data-close>✕</button>' +
-        '<h2>Nhiệm vụ phụ · Sửa hộp cầu dao</h2>' +
-        '<p class="sub">Quá tải điện sau lượt chiếu phim khiến cầu dao ngắt toàn rạp. Hãy đóng lần lượt từng mạch phụ rồi mới đóng cầu dao tổng (<b>1 → 2 → 3</b>) để có điện lại:</p>' +
-        '<div style="display:flex;flex-direction:column;gap:8px;margin:12px 0">' +
-          sw.map(function(on, idx){
-            return '<button class="btn ' + (on ? '' : 'ghost') + '" type="button" data-sw="' + idx + '" style="justify-content:space-between;width:100%">' +
-              '<span>' + labels[idx] + '</span>' +
-              '<span style="font-family:JetBrains Mono,monospace;font-size:.76rem">' + (on ? 'ĐANG BẬT ●' : 'ĐÃ NGẮT ○') + '</span>' +
-            '</button>';
-          }).join("") +
-        '</div>' +
-        '<p class="sub" id="breakerMsg" style="min-height:1.3em"></p>'
+        '<h2>Nhiệm vụ phụ · Cân tải cầu dao (220V)</h2>' +
+        '<p class="sub">Quá tải điện sau lượt chiếu phim khiến cầu dao tổng nhảy ngắt. Hãy chọn đúng các mạch đèn đạt đúng <b>220V</b> (ngắt mạch bị chập) rồi gạt cầu dao tổng:</p>' +
+        '<div class="puzzle-split">' +
+          '<div class="puzzle-pane">' +
+            '<span class="puzzle-step-tag">Bước 1 · Đồng hồ tải</span>' +
+            '<div class="puzzle-svg-wrap">' + svg + '</div>' +
+            '<p class="sub" id="breakerMsg" style="min-height:1.4em">' + (msg || "Gợi ý: tổng công suất các mạch đèn không chập phải vừa khít 220V.") + '</p>' +
+          '</div>' +
+          '<div class="puzzle-pane" style="justify-content:center">' +
+            '<span class="puzzle-step-tag">Bước 2 · Bật/tắt từng mạch</span>' +
+            '<div style="display:flex;flex-direction:column;gap:7px;width:100%">' +
+              circuits.map(function(c, idx){
+                return '<button class="btn ' + (c.on ? '' : 'ghost') + ' small" type="button" data-sw="' + idx + '" style="justify-content:space-between;width:100%">' +
+                  '<span>' + c.name + ' (+' + c.v + 'V)</span>' +
+                  '<span style="font-family:JetBrains Mono,monospace">' + (c.on ? 'BẬT ●' : 'TẮT ○') + '</span>' +
+                '</button>';
+              }).join("") +
+              '<button class="btn" type="button" id="btnMainBreaker" style="margin-top:6px;width:100%">Gạt cầu dao tổng</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
       );
       $("closeCard").querySelectorAll("[data-sw]").forEach(function(b){
         b.addEventListener("click", function(){
           var idx = parseInt(b.getAttribute("data-sw"), 10);
-          if(sw[idx]) return;
-          if((idx === 1 && !sw[0]) || (idx === 2 && (!sw[0] || !sw[1]))){
-            sw = [false, false, false];
-            sndWrong();
-            shake($("closeCard"));
-            renderBreaker();
-            var m = $("breakerMsg");
-            if(m) m.textContent = "Tạch! Đóng sai thứ tự khiến cầu dao tổng nhảy ngắt lại. Hãy đóng đúng thứ tự 1 → 2 → 3.";
-            return;
-          }
-          sw[idx] = true;
+          circuits[idx].on = !circuits[idx].on;
           sndClick();
-          if(sw[0] && sw[1] && sw[2]){
-            S.blackout = false;
-            S.breakerFixed = true;
-            sndOk();
-            syncSceneVisuals();
-            renderClock();
-            closeModal();
-            say("Tách! Đèn toàn bộ rạp Lệ Thanh bật sáng trở lại! Bạn không cần soi đèn pin trong bóng tối nữa.");
-            toast("Đã sửa cầu dao thành công! Toàn rạp đã có điện lại.");
-            return;
-          }
-          renderBreaker();
-          var m2 = $("breakerMsg");
-          if(m2) m2.textContent = "Đã bật mạch " + (idx + 1) + ". Tiếp tục đóng mạch kế tiếp.";
+          renderBreaker("");
         });
       });
+      $("btnMainBreaker").addEventListener("click", function(){
+        var hasBad = circuits.some(function(c){ return c.bad && c.on; });
+        var curV = totalV();
+        if(hasBad){
+          circuits.forEach(function(c){ c.on = false; });
+          sndWrong();
+          shake($("closeCard"));
+          renderBreaker("Xẹt lửa! Mạch D (máy chiếu cũ) đang bị chập làm nhảy cầu dao tổng. Hãy ngắt Mạch D!");
+          return;
+        }
+        if(curV !== 220){
+          sndWrong();
+          shake($("closeCard"));
+          renderBreaker("Tổng tải đang là " + curV + "V (cần đúng 220V). Hãy điều chỉnh lại các công tắc mạch!");
+          return;
+        }
+        S.blackout = false;
+        S.breakerFixed = true;
+        sndOk();
+        if(shellEl) shellEl.classList.remove("blackout-on");
+        if(blackoutEl) blackoutEl.classList.remove("on");
+        syncSceneVisuals();
+        renderClock();
+        closeModal();
+        say("Tách! Cầu dao 220V đóng êm ru, đèn toàn bộ Kho áp phích và Rạp Lệ Thanh bật sáng ngay lập tức!");
+        toast("Đã sửa cầu dao thành công! Toàn rạp có điện trở lại.");
+      });
     }
-    renderBreaker();
+    renderBreaker("");
   }
 
   /* ================= HÀNH ĐỘNG HOTSPOT ================= */
