@@ -25,7 +25,7 @@
     ongTu: ["ticket", "roomkey"],
     /* Chương 3 */
     repairBench: ["radio"],
-    narrowPipe: ["magnetline"],
+    narrowPipe: ["magnetline", "magnet", "string"],
     airVent: ["driver", "screw"],
     /* Chương 4 */
     bus7: ["torch"],
