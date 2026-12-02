@@ -82,7 +82,9 @@
         });
       }
       function adminPost(payload) {
-        return QD.api("admin_action", { method: "POST", body: payload }).then(loadOverview);
+        return QD.api("admin_action", { method: "POST", body: payload }).then(loadOverview, function (err) {
+          alert((err && err.message) || "Thao tác thất bại.");
+        });
       }
       function loadOverview() {
         var st = document.getElementById("admStatus");
@@ -104,7 +106,8 @@
               '</td><td><span class="role-pill ' + esc(u.vai_tro) + '">' + esc(u.vai_tro) + "</span></td><td>" + u.luot_goi_y +
               '</td><td style="display:flex;gap:6px;flex-wrap:wrap;">' +
               '<button class="adm-btn" data-act="role" data-id="' + u.ma_nguoi_choi + '" data-val="' + nextRole + '">Đổi thành ' + nextRole + "</button>" +
-              '<button class="adm-btn" data-act="hints" data-id="' + u.ma_nguoi_choi + '">+5 gợi ý</button></td></tr>';
+              '<button class="adm-btn" data-act="hints" data-id="' + u.ma_nguoi_choi + '">+5 gợi ý</button>' +
+              '<button class="adm-btn danger" data-act="del_user" data-id="' + u.ma_nguoi_choi + '" data-name="' + esc(u.ten_dang_nhap) + '">Xóa</button></td></tr>';
           }).join("");
 
           var sb = document.getElementById("admScores");
@@ -126,6 +129,12 @@
               else if (a === "hints") adminPost({ type: "add_hints", id: id, value: 5 });
               else if (a === "del_score") adminPost({ type: "delete_score", id: id });
               else if (a === "del_fb") adminPost({ type: "delete_feedback", id: id });
+              else if (a === "del_user") {
+                var uname = btn.dataset.name || ("#" + id);
+                if (window.confirm("Xóa tài khoản \"" + uname + "\" cùng toàn bộ bản lưu, túi đồ và điểm xếp hạng của người này?")) {
+                  adminPost({ type: "delete_user", id: id });
+                }
+              }
             });
           });
         }, function (err) {

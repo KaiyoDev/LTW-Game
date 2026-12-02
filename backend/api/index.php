@@ -1048,6 +1048,28 @@ if ($action === 'admin_action') {
         $st->execute([$id]);
         tra_loi(['deleted' => true]);
     }
+    if ($type === 'delete_user') {
+        if ($id === $ma_admin) {
+            tra_loi_loi('Khong the tu xoa tai khoan dang dang nhap.', 400);
+        }
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('DELETE t FROM TIEN_DO_CAU_DO t JOIN LUU_GAME l ON l.ma_luu = t.ma_luu WHERE l.ma_nguoi_choi = ?')->execute([$id]);
+            $pdo->prepare('DELETE FROM LUU_GAME WHERE ma_nguoi_choi = ?')->execute([$id]);
+            $pdo->prepare('DELETE FROM TUI_DO WHERE ma_nguoi_choi = ?')->execute([$id]);
+            $pdo->prepare('DELETE FROM BANG_XEP_HANG WHERE ma_nguoi_choi = ?')->execute([$id]);
+            $pdo->prepare('UPDATE DANH_GIA SET ma_nguoi_choi = NULL WHERE ma_nguoi_choi = ?')->execute([$id]);
+            $st = $pdo->prepare('DELETE FROM NGUOI_CHOI WHERE ma_nguoi_choi = ?');
+            $st->execute([$id]);
+            $pdo->commit();
+        } catch (Exception $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+        tra_loi(['deleted' => true]);
+    }
     tra_loi_loi('Loai thao tac khong hop le.');
 }
 
