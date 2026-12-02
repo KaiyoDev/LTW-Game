@@ -292,11 +292,7 @@
     if(!btn) return;
     btn.classList.toggle("show", has("magnet") && has("string") && !has("magnetline"));
   }
-  $("btnCombine").addEventListener("click", function(){
-    if(isWalking || keyDir !== 0){
-      toast("An phải đứng yên mới kết hợp được hai vật phẩm!");
-      return;
-    }
+  function combineMagnetString(){
     if(has("magnet") && has("string")){
       removeItem("magnet");
       removeItem("string");
@@ -305,7 +301,12 @@
       renderInv();
       say("An buộc chắc thỏi nam châm nhỏ vào đầu dây dù! Giờ có thể thả xuống ống nhựa hẹp trong kho.");
       toast("Đã kết hợp: Nam châm buộc dây!");
+      return true;
     }
+    return false;
+  }
+  $("btnCombine").addEventListener("click", function(){
+    combineMagnetString();
   });
   function renderInv(){
     var box = $("inventory"); box.innerHTML = "";
@@ -998,17 +999,15 @@
       return;
     }
     if(selected !== "magnetline"){
-      if(has("magnetline")){
-        pulseItem("magnetline");
-        say("Chọn Nam châm dây trong túi đồ rồi bấm vào ống nhựa hẹp để thả xuống hút vít.");
-        toast("Chọn Nam châm dây trong túi!");
-      } else if(has("magnet") && has("string")){
-        say("An đã có Nam châm nhỏ và Cuộn dây dù. Hãy bấm nút '✦ Ghép Nam châm + Dây dù' ở góc trên túi đồ (khi đứng yên) trước!");
-        toast("Bấm nút Ghép Nam châm + Dây dù ở túi đồ!");
+      if(has("magnet") && has("string")){
+        combineMagnetString();
+      } else if(has("magnetline")){
+        selected = "magnetline";
+        renderInv();
       } else {
         say("Chiếc vít sắt rơi sâu trong ống nhựa hẹp, tay và tua vít đều không tới. Hãy kiểm tra Hộp dụng cụ trên Bàn sửa chữa lấy Nam châm nhỏ và Cuộn dây dù.");
+        return;
       }
-      return;
     }
     var depth = 0, attached = false;
     openModal(
@@ -1591,7 +1590,7 @@
       } else {
         inv = ["filmlid"];
         if(S.p33Done){ inv.push("radio"); inv.push("driver"); }
-        if(S.gotTools && !S.p36Done){ inv.push("magnet"); inv.push("cord"); }
+        if(S.gotTools && !S.p36Done){ inv.push("magnet"); inv.push("string"); }
         if(S.p36Done){ S.gotTools = true; inv.push("magnetline"); inv.push("screw"); }
         if(S.p38Done){ inv.push("page3"); inv.push("busticket"); }
       }
