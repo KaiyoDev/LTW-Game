@@ -109,6 +109,9 @@
           rgba(4,4,5,.93) 100%);
       }
       .blackout-mask.on{ opacity:1; }
+      .c2-room-light{ transition:opacity .35s ease; }
+      .scene-shell.blackout-on .c2-room-light{ opacity:0 !important; }
+      .scene-shell.blackout-on .c2-breaker-led{ fill:#e04338 !important; }
 
       .hotspot{
         position:absolute; background:transparent; border:none; padding:0; margin:0;
@@ -508,7 +511,7 @@
                 <rect x="0" y="432" width="800" height="24" fill="url(#c2rA_aoFloor)"/>
 
                 <!-- Bảng hiệu đồng RẠP LỆ THANH · 1962 có đèn dây tóc -->
-                <ellipse cx="400" cy="60" rx="255" ry="54" fill="url(#c2rA_marqueeGlow)"/>
+                <ellipse class="c2-room-light" cx="400" cy="60" rx="255" ry="54" fill="url(#c2rA_marqueeGlow)"/>
                 <line x1="252" y1="0" x2="252" y2="24" stroke="#cfa95c" stroke-width="2.5"/>
                 <line x1="548" y1="0" x2="548" y2="24" stroke="#cfa95c" stroke-width="2.5"/>
                 <rect x="214" y="28" width="376" height="58" rx="9" fill="#000" opacity=".32"/>
@@ -549,7 +552,7 @@
                   <line x1="118" y1="145" x2="332" y2="145" stroke="#cfa95c" stroke-width="1.4" opacity=".6"/>
                   <!-- Ô kính bán vé + ánh đèn ấm bên trong -->
                   <rect x="134" y="164" width="182" height="136" rx="3" fill="#1b1411" stroke="url(#c2rA_brass)" stroke-width="2.6"/>
-                  <rect x="136" y="166" width="178" height="132" fill="url(#c2rA_boothLamp)"/>
+                  <rect class="c2-room-light" x="136" y="166" width="178" height="132" fill="url(#c2rA_boothLamp)"/>
 
                   <!-- Chị Trần Ngọc Phượng (Rusty Lake Hand-Crafted) -->
                   <g transform="translate(225, 224)">
@@ -743,7 +746,7 @@
                   <rect x="468" y="48" width="96" height="220" rx="2" fill="none"/>
                 </g>
                 <!-- Đèn tường đồng dịu giữa phòng -->
-                <circle cx="456" cy="144" r="46" fill="url(#c2rB_sconce)"/>
+                <circle class="c2-room-light" cx="456" cy="144" r="46" fill="url(#c2rB_sconce)"/>
                 <path d="M448 148 L464 148 L460 132 L452 132 Z" fill="url(#c2rB_brass)" stroke="#1b120d" stroke-width="1.3"/>
                 <rect x="453" y="148" width="6" height="10" fill="#5e4420"/>
 
@@ -904,11 +907,22 @@
                   <text x="747" y="141" text-anchor="middle" fill="#ffebb3" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">KHO MÁY</text>
                   <circle cx="725" cy="312" r="4.6" fill="url(#c2rB_brass)" stroke="#1a110b" stroke-width="1.2"/>
                 </g>
+                <!-- Hộp cầu dao điện trên tường (nhiệm vụ phụ khi cúp điện) -->
+                <g id="breakerBoxArt">
+                  <rect x="488" y="138" width="54" height="72" rx="4" fill="#232528" stroke="#111214" stroke-width="2.2"/>
+                  <rect x="494" y="146" width="42" height="56" rx="2" fill="#181a1d" stroke="#3c4046" stroke-width="1.2"/>
+                  <text x="515" y="158" text-anchor="middle" fill="#c7b998" font-family="monospace" font-size="7" font-weight="700">CẦU DAO</text>
+                  <rect x="502" y="166" width="6" height="16" rx="1.5" fill="#4f545c"/>
+                  <rect x="512" y="166" width="6" height="16" rx="1.5" fill="#4f545c"/>
+                  <rect x="522" y="166" width="6" height="16" rx="1.5" fill="#8f2622"/>
+                  <circle class="c2-breaker-led" cx="515" cy="194" r="3.5" fill="#63c782"/>
+                </g>
               </svg>
 
               <button class="hotspot" data-act="doorToLobby" style="left:1.5%;top:32%;width:7.5%;height:41%" aria-label="Cửa về Sảnh rạp"></button>
               <button class="hotspot" data-act="speakerLeft" style="left:9.5%;top:54%;width:10.5%;height:20%" aria-label="Loa trái sau màn ảnh (4 dây loa rời)"></button>
               <button class="hotspot" data-act="seatG7" style="left:41%;top:54%;width:27%;height:20%" aria-label="Hàng ghế G · Ghế G7"></button>
+              <button class="hotspot" data-act="breakerBox" style="left:58%;top:28%;width:9.5%;height:19%" aria-label="Hộp cầu dao điện rạp Lệ Thanh"></button>
               <button class="hotspot" data-act="projector" style="left:70%;top:27%;width:15%;height:46%" aria-label="Máy chiếu phim 35mm cổ"></button>
               <button class="hotspot" data-act="doorToKho" style="left:88%;top:21%;width:10.5%;height:52%" aria-label="Cửa lên Kho áp phích & phòng máy"></button>
             </div>
@@ -974,7 +988,7 @@
                 <line x1="400" y1="0" x2="400" y2="44" stroke="#161412" stroke-width="2.4"/>
                 <path d="M376 58 L424 58 L411 41 L389 41 Z" fill="#2b4d43" stroke="#12211d" stroke-width="2"/>
                 <circle cx="400" cy="61" r="6.5" fill="#ffebb3"/>
-                <polygon points="378,61 422,61 545,432 255,432" fill="url(#c2rC_lampCone)"/>
+                <polygon class="c2-room-light" points="378,61 422,61 545,432 255,432" fill="url(#c2rC_lampCone)"/>
 
                 <!-- Cửa bên trái xuống Phòng chiếu -->
                 <g>
@@ -1215,7 +1229,7 @@
     <script src="config.js"></script>
     <script src="js/api.js?v=qd34"></script>
     <script src="js/auth.js?v=qd34"></script>
-    <script src="js/game2.js?v=qd34"></script>
+    <script src="js/game2.js?v=qd35"></script>
     <script src="js/ux-common.js?v=qd33"></script>
   </body>
 </html>

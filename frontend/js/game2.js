@@ -84,7 +84,7 @@
   var S = {
     room:"A", started:false, startTime:0, ended:false,
     clockMin:630, /* 10:30 = 630, 12:10 = 730 */
-    blackout:false, nhanhPhu:false, overtimeDone:false,
+    blackout:false, breakerFixed:false, nhanhPhu:false, overtimeDone:false,
     p21Done:false, p22Done:false, p23Done:false, p24Done:false,
     p25Done:false, p26Done:false, p27Done:false,
     gotKettle:false, saw1975:false,
@@ -445,6 +445,7 @@
     if(led) led.setAttribute("fill", S.p26Done ? "#68b38c" : "#7d2220");
     var beam = $("projectorBeam");
     if(beam) beam.style.display = S.blackout ? "none" : "block";
+    if(shellEl) shellEl.classList.toggle("blackout-on", !!S.blackout);
     if(blackoutEl) blackoutEl.classList.toggle("on", S.blackout && S.room !== "A");
   }
   function goRoom(r, startX){
@@ -1141,8 +1142,74 @@
     qdSave(true);
   }
 
+  function openBreakerBox(){
+    if(!S.blackout && !S.breakerFixed){
+      say("Hộp cầu dao điện rạp Lệ Thanh. Cả 3 cần gạt đang đóng bình thường, đèn báo xanh sáng đều.");
+      return;
+    }
+    if(S.breakerFixed){
+      say("Cầu dao đã được đóng lại an toàn. Đèn toàn rạp Lệ Thanh đang sáng bình thường.");
+      return;
+    }
+    var sw = [false, false, false];
+    function renderBreaker(){
+      var labels = [
+        "1 · Mạch đèn phòng chiếu",
+        "2 · Mạch kho áp phích & máy chiếu",
+        "3 · Cầu dao tổng rạp Lệ Thanh"
+      ];
+      openModal(
+        '<button class="close-x" type="button" data-close>✕</button>' +
+        '<h2>Nhiệm vụ phụ · Sửa hộp cầu dao</h2>' +
+        '<p class="sub">Quá tải điện sau lượt chiếu phim khiến cầu dao ngắt toàn rạp. Hãy đóng lần lượt từng mạch phụ rồi mới đóng cầu dao tổng (<b>1 → 2 → 3</b>) để có điện lại:</p>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;margin:12px 0">' +
+          sw.map(function(on, idx){
+            return '<button class="btn ' + (on ? '' : 'ghost') + '" type="button" data-sw="' + idx + '" style="justify-content:space-between;width:100%">' +
+              '<span>' + labels[idx] + '</span>' +
+              '<span style="font-family:JetBrains Mono,monospace;font-size:.76rem">' + (on ? 'ĐANG BẬT ●' : 'ĐÃ NGẮT ○') + '</span>' +
+            '</button>';
+          }).join("") +
+        '</div>' +
+        '<p class="sub" id="breakerMsg" style="min-height:1.3em"></p>'
+      );
+      $("closeCard").querySelectorAll("[data-sw]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var idx = parseInt(b.getAttribute("data-sw"), 10);
+          if(sw[idx]) return;
+          if((idx === 1 && !sw[0]) || (idx === 2 && (!sw[0] || !sw[1]))){
+            sw = [false, false, false];
+            sndWrong();
+            shake($("closeCard"));
+            renderBreaker();
+            var m = $("breakerMsg");
+            if(m) m.textContent = "Tạch! Đóng sai thứ tự khiến cầu dao tổng nhảy ngắt lại. Hãy đóng đúng thứ tự 1 → 2 → 3.";
+            return;
+          }
+          sw[idx] = true;
+          sndClick();
+          if(sw[0] && sw[1] && sw[2]){
+            S.blackout = false;
+            S.breakerFixed = true;
+            sndOk();
+            syncSceneVisuals();
+            renderClock();
+            closeModal();
+            say("Tách! Đèn toàn bộ rạp Lệ Thanh bật sáng trở lại! Bạn không cần soi đèn pin trong bóng tối nữa.");
+            toast("Đã sửa cầu dao thành công! Toàn rạp đã có điện lại.");
+            return;
+          }
+          renderBreaker();
+          var m2 = $("breakerMsg");
+          if(m2) m2.textContent = "Đã bật mạch " + (idx + 1) + ". Tiếp tục đóng mạch kế tiếp.";
+        });
+      });
+    }
+    renderBreaker();
+  }
+
   /* ================= HÀNH ĐỘNG HOTSPOT ================= */
   var ACTIONS = {
+    breakerBox: openBreakerBox,
     ticketDesk: function(){
       if(!S.p21Done) openPuzzle21();
       else say("Chị Phượng khẽ gật đầu sau quầy vé: 'Có ai lạ hỏi thuê kho, em báo anh liền.'", "Chị Phượng:");
@@ -1377,7 +1444,7 @@
     if(maLuu) body.ma_luu = maLuu;
     QD.saveGame(body).then(function(res){
       if(res && res.data && res.data.ma_luu) maLuu = res.data.ma_luu;
-      if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu, { clockMin:S.clockMin, blackout:S.blackout, nhanhPhu:S.nhanhPhu, overtimeDone:S.overtimeDone, gotKettle:S.gotKettle, saw1975:S.saw1975, inv: inv.slice() });
+      if(window.QD_UX_SAVE_EXTRA) QD_UX_SAVE_EXTRA(maLuu, { clockMin:S.clockMin, blackout:S.blackout, breakerFixed:S.breakerFixed, nhanhPhu:S.nhanhPhu, overtimeDone:S.overtimeDone, gotKettle:S.gotKettle, saw1975:S.saw1975, inv: inv.slice() });
       toast(done ? "Đã lưu: Chương 2 hoàn thành." : "Đã lưu tiến trình Chương 2 lên máy chủ.");
       qdRefreshServerInv();
       if(done){
@@ -1409,6 +1476,7 @@
       if(ex){
         if(typeof ex.clockMin === "number") S.clockMin = ex.clockMin;
         if(typeof ex.blackout === "boolean") S.blackout = ex.blackout;
+        if(typeof ex.breakerFixed === "boolean") S.breakerFixed = ex.breakerFixed;
         if(typeof ex.nhanhPhu === "boolean") S.nhanhPhu = ex.nhanhPhu;
         if(typeof ex.overtimeDone === "boolean") S.overtimeDone = ex.overtimeDone;
         if(typeof ex.gotKettle === "boolean") S.gotKettle = ex.gotKettle;
