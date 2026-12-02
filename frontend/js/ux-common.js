@@ -1072,9 +1072,11 @@
     }
     /* Tai khoan tai thoi diem mo trang: chi tu dong luu khi khong bi doi tk giua cho. */
     var ownerAcc = getAccountKey();
+    var GUEST_AUTO_KEY = chap === 1 ? "qd_autosave_guest_ch_1" : "";
     function autoKey(){
       var acc = getAccountKey();
-      return acc ? ("qd_autosave_u_" + acc + "_ch_" + chap) : "";
+      if(acc) return "qd_autosave_u_" + acc + "_ch_" + chap;
+      return GUEST_AUTO_KEY;
     }
     function slotKey(n){
       var acc = getAccountKey();
@@ -1101,17 +1103,54 @@
       var snap = window.QD_SNAPSHOT();
       if(!snap || !snap.state || !snap.state.started) return;
       if(snap.state.ended){ delKey(ak); return; }
+      if(!ownerAcc){
+        snap = Object.assign({}, snap, { maLuu: null, guest: true });
+      }
       writeJson(ak, snap);
     }
 
-    /* Tự động khôi phục CHỈ KHI đã đăng nhập và đúng tài khoản hiện tại (không phải bấm Chơi lại) */
+    /* Tự động khôi phục:
+       - Khách ở Chương 1: tự khôi phục bản chơi thử riêng (qd_autosave_guest_ch_1), KHÔNG đọc bản lưu của tài khoản khác.
+       - Tài khoản đã đăng nhập: khôi phục bản lưu riêng của tài khoản; nếu chưa có mà phát hiện bản chơi thử của khách ở Chương 1 -> cho phép chọn chơi tiếp phần chơi thử đó. */
     var isFresh = false;
     try { isFresh = sessionStorage.getItem(FRESH_KEY) === "1"; sessionStorage.removeItem(FRESH_KEY); } catch(e){}
-    if(!isFresh && getAccountKey() && typeof window.QD_RESTORE === "function"){
-      var autoSnap = readJson(autoKey());
-      if(autoSnap && autoSnap.state && !autoSnap.state.ended){
-        if(window.QD_RESTORE(autoSnap)){
-          showToast("Đã tự động khôi phục tiến trình của tài khoản.");
+    if(!isFresh && typeof window.QD_RESTORE === "function"){
+      var curAuto = readJson(autoKey());
+      if(curAuto && curAuto.state && !curAuto.state.ended){
+        if(window.QD_RESTORE(curAuto)){
+          showToast(ownerAcc ? "Đã tự động khôi phục tiến trình của tài khoản." : "Đã khôi phục tiến trình chơi thử Chương 1 trên trình duyệt.");
+        }
+      } else if(ownerAcc && GUEST_AUTO_KEY){
+        var guestSnap = readJson(GUEST_AUTO_KEY);
+        if(guestSnap && guestSnap.state && !guestSnap.state.ended){
+          var ovG = $("closeOverlay"), cardG = $("closeCard");
+          if(ovG && cardG){
+            cardG.innerHTML =
+              '<button class="close-x" type="button" data-close>✕</button>' +
+              '<h2>Tiếp tục phần chơi thử Chương 1?</h2>' +
+              '<p class="sub">Trình duyệt đang có tiến trình chơi thử ở <b>' + (guestSnap.roomName || "Chương 1") + '</b> (' + fmtSavedTime(guestSnap.savedAt) + '). Bạn có muốn chuyển tiến trình này sang tài khoản <b>' + decodeURIComponent(ownerAcc) + '</b> để chơi tiếp không?</p>' +
+              '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">' +
+                '<button class="btn small" type="button" id="btnClaimGuest">Tiếp tục phần chơi thử →</button>' +
+                '<button class="btn ghost small" type="button" id="btnDropGuest">Bắt đầu mới từ đầu</button>' +
+              '</div>';
+            ovG.classList.add("open");
+            cardG.querySelectorAll("[data-close]").forEach(function(b){ b.onclick = function(){ ovG.classList.remove("open"); }; });
+            var btnC = $("btnClaimGuest"), btnD = $("btnDropGuest");
+            if(btnC) btnC.onclick = function(){
+              var claimed = Object.assign({}, guestSnap, { maLuu: null, guest: false });
+              if(window.QD_RESTORE(claimed)){
+                writeJson(autoKey(), claimed);
+                delKey(GUEST_AUTO_KEY);
+                ovG.classList.remove("open");
+                showToast("Đã chuyển tiếp tiến trình chơi thử sang tài khoản!");
+              }
+            };
+            if(btnD) btnD.onclick = function(){
+              delKey(GUEST_AUTO_KEY);
+              ovG.classList.remove("open");
+              showToast("Đã bắt đầu mới Chương 1.");
+            };
+          }
         }
       }
     }
