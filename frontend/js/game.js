@@ -1312,12 +1312,8 @@
   }
   function openTank(){
     if(S.pipeDone){
+      if(!S.strangerDone){ openStranger(); return; }
       say("Hai ống nhựa dưới bồn nước đã kéo ra. An đã lấy được Trang sổ số 1 từ ống có dấu quạ đen.");
-      return;
-    }
-    if(!S.paperDone){
-      say("An chưa biết bồn nước giấu gì bên trong. Hãy đọc tờ giấy gấp theo nếp cũ trong tủ áo trước (Câu 1.6).");
-      toast("Cần Câu 1.6 (Tờ giấy gấp theo nếp cũ) trước!");
       return;
     }
     if(selected === "hook"){
@@ -1365,15 +1361,23 @@
           S.pipeDone = true;
           removeItem("mirror");
           syncSceneVisuals();
-          closeModal();
           if(S.nhanhPhu){
             tickClock(30);
-            setObjective("Nhánh phụ: nhờ Tý buộc lại ống nhựa rồi về Phòng trọ số 4 đối mặt người lạ qua cửa sổ.");
-            say("Nhánh phụ (10:10): nhờ Tý lấy dây cước buộc lại ống nhựa, An vẫn giữ được Trang sổ số 1! Về Phòng số 4 bằng cửa sổ.");
+            say("Nhánh phụ (10:10): nhờ Tý lấy dây cước buộc lại ống nhựa, An vẫn giữ được Trang sổ số 1!");
           } else {
-            setObjective("Đã có Trang sổ số 1! Quay lại Phòng trọ số 4 bằng Cửa sổ, trả lời người lạ ngoài cửa.");
             say("Trong ống có dấu quạ đen là Trang sổ số 1 (19/01: sổ 240 kg, cân thật 226 kg), kẹp cuống vé rạp Lệ Thanh ghế G7!");
           }
+          setObjective("Đã có Trang sổ số 1! Trả lời người đàn ông lạ để khép lại Chương 1.");
+          openModal(
+            '<div style="text-align:center;padding:6px 0">' +
+              '<div style="display:inline-block;padding:4px 12px;border-radius:4px;background:rgba(130,217,154,.14);border:1px solid #82d99a;color:#82d99a;font-family:JetBrains Mono,monospace;font-size:.74rem;font-weight:700;letter-spacing:.14em;margin-bottom:10px">ĐÃ TÌM THẤY TRANG SỔ SỐ 1</div>' +
+              '<h2 style="padding-right:0">Trang sổ số 1 &amp; Cuống vé ghế G7</h2>' +
+              '<p style="padding-right:0;margin:10px 0 16px">An vừa cất Trang sổ số 1 vào túi thì nghe tiếng bước chân nặng nề vọng lên từ hành lang: người đàn ông lạ đã tới hỏi dò về giấy tờ của chú Bảo!</p>' +
+              '<button class="btn" type="button" id="btnFaceStrangerNow">Đối mặt người lạ để kết thúc Chương 1 →</button>' +
+            '</div>'
+          );
+          var fBtn = $("btnFaceStrangerNow");
+          if(fBtn) fBtn.addEventListener("click", function(){ sndClick(); openStranger(); });
         }, function(msg){
           busy = false;
           $("tankMsg").textContent = msg;

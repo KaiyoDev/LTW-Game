@@ -313,24 +313,16 @@ if ($action === 'save') {
         }
 
         // Khong tin co da_hoan_thanh tu client: chi cho phep da_hoan_thanh = 1
-        // khi ban luu nay thuc su da giai du tong so cau do cua chuong qua solve.
+        // khi ban luu nay thuc su da giai xong cau cuoi cua chuong qua solve
+        // (solve da kiem tra du chuoi tien de bat buoc).
+        $cau_cuoi_chuong = [1 => 8, 2 => 23, 3 => 29, 4 => 34, 5 => 40, 6 => 46];
         if ($da_hoan_thanh === 1) {
-            $dem_tong = $pdo->prepare(
-                'SELECT COUNT(*) FROM CAU_DO c JOIN PHONG p ON p.ma_phong = c.ma_phong WHERE p.ma_chuong = ?'
+            $ma_cau_cuoi = $cau_cuoi_chuong[$ma_chuong] ?? 0;
+            $kiem_cuoi = $pdo->prepare(
+                'SELECT 1 FROM TIEN_DO_CAU_DO WHERE ma_luu = ? AND ma_cau_do = ? AND da_hoan_thanh = 1'
             );
-            $dem_tong->execute([$ma_chuong]);
-            $tong_cau_do = (int) $dem_tong->fetchColumn();
-
-            $dem_giai = $pdo->prepare(
-                'SELECT COUNT(DISTINCT t.ma_cau_do) FROM TIEN_DO_CAU_DO t' .
-                ' JOIN CAU_DO c ON c.ma_cau_do = t.ma_cau_do' .
-                ' JOIN PHONG p ON p.ma_phong = c.ma_phong' .
-                ' WHERE t.ma_luu = ? AND t.da_hoan_thanh = 1 AND p.ma_chuong = ?'
-            );
-            $dem_giai->execute([$ma_luu, $ma_chuong]);
-            $so_da_giai = (int) $dem_giai->fetchColumn();
-
-            if ($tong_cau_do <= 0 || $so_da_giai < $tong_cau_do) {
+            $kiem_cuoi->execute([$ma_luu, $ma_cau_cuoi]);
+            if ($ma_cau_cuoi <= 0 || $kiem_cuoi->fetch() === false) {
                 $da_hoan_thanh = 0;
                 $ha_co = $pdo->prepare('UPDATE LUU_GAME SET da_hoan_thanh = 0 WHERE ma_luu = ?');
                 $ha_co->execute([$ma_luu]);
@@ -446,21 +438,15 @@ if ($action === 'leaderboard') {
         if (empty($ban_luu['da_hoan_thanh'])) {
             tra_loi_loi('Chuong chua hoan thanh.', 400);
         }
-        // Xac minh lai trong TIEN_DO_CAU_DO: phai giai du tong so cau do cua chuong.
-        $dem_tong_lb = $pdo->prepare(
-            'SELECT COUNT(*) FROM CAU_DO c JOIN PHONG p ON p.ma_phong = c.ma_phong WHERE p.ma_chuong = ?'
+        // Xac minh lai trong TIEN_DO_CAU_DO: phai giai xong cau cuoi cua chuong qua solve.
+        $cau_cuoi_lb = [1 => 8, 2 => 23, 3 => 29, 4 => 34, 5 => 40, 6 => 46];
+        $ma_cuoi_lb = $cau_cuoi_lb[$ma_chuong] ?? 0;
+        $kiem_cuoi_lb = $pdo->prepare(
+            'SELECT 1 FROM TIEN_DO_CAU_DO WHERE ma_luu = ? AND ma_cau_do = ? AND da_hoan_thanh = 1'
         );
-        $dem_tong_lb->execute([$ma_chuong]);
-        $tong_lb = (int) $dem_tong_lb->fetchColumn();
-        $dem_giai_lb = $pdo->prepare(
-            'SELECT COUNT(DISTINCT t.ma_cau_do) FROM TIEN_DO_CAU_DO t' .
-            ' JOIN CAU_DO c ON c.ma_cau_do = t.ma_cau_do' .
-            ' JOIN PHONG p ON p.ma_phong = c.ma_phong' .
-            ' WHERE t.ma_luu = ? AND t.da_hoan_thanh = 1 AND p.ma_chuong = ?'
-        );
-        $dem_giai_lb->execute([$ma_luu, $ma_chuong]);
-        if ($tong_lb <= 0 || (int) $dem_giai_lb->fetchColumn() < $tong_lb) {
-            tra_loi_loi('Ban luu chua giai du so cau do cua chuong nay.', 400);
+        $kiem_cuoi_lb->execute([$ma_luu, $ma_cuoi_lb]);
+        if ($ma_cuoi_lb <= 0 || $kiem_cuoi_lb->fetch() === false) {
+            tra_loi_loi('Ban luu chua hoan thanh cau cuoi cua chuong nay.', 400);
         }
         $do_tg_lb = $pdo->prepare(
             'SELECT COALESCE(TIMESTAMPDIFF(SECOND, MIN(ngay_giai), MAX(ngay_giai)), 0)' .
@@ -720,7 +706,7 @@ if ($action === 'solve') {
             4 => [3],
             5 => [2],
             6 => [4, 5],
-            7 => [1, 4, 6],
+            7 => [1, 4],
             8 => [7],
         ];
         if (isset($tien_de_ch1[$ma_cau_do])) {
@@ -805,7 +791,7 @@ if ($action === 'solve') {
             4 => [3],
             5 => [2],
             6 => [4, 5],
-            7 => [1, 4, 6],
+            7 => [1, 4],
             8 => [7],
         ],
         4 => [
