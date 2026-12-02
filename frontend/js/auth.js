@@ -133,6 +133,19 @@
     });
   }
 
+  function getPostLoginTarget() {
+    try {
+      var m = window.location.search.match(/[?&]next=([^&]+)/);
+      if (m && m[1]) {
+        var next = decodeURIComponent(m[1]).trim();
+        if (/^(index|game[2-6]?|leaderboard|admin)\.html([?#].*)?$/i.test(next)) {
+          return next;
+        }
+      }
+    } catch (e) { /* bỏ qua */ }
+    return "game.html";
+  }
+
   function bindLoginForm() {
     var form = $("loginForm");
     if (!form) return;
@@ -164,8 +177,8 @@
         var user = extractUsername(res, name);
         markLoggedInUI(user);
         updateAuthUI();
-        showMsg(msg, "Đăng nhập thành công. Đang chuyển vào game...", false);
-        setTimeout(function () { window.location.href = "game.html"; }, 600);
+        showMsg(msg, "Đăng nhập thành công. Đang quay lại game...", false);
+        setTimeout(function () { window.location.href = getPostLoginTarget(); }, 500);
       }).catch(function (err) {
         showMsg(
           msg,
@@ -232,8 +245,8 @@
           var user = extractUsername(loginRes, name);
           markLoggedInUI(user);
           updateAuthUI();
-          showMsg(msg, "Tạo tài khoản thành công. Đang chuyển vào game...", false);
-          setTimeout(function () { window.location.href = "game.html"; }, 600);
+          showMsg(msg, "Tạo tài khoản thành công. Đang quay lại game...", false);
+          setTimeout(function () { window.location.href = getPostLoginTarget(); }, 500);
         }).catch(function () {
           showMsg(msg, "Tạo tài khoản thành công, nhưng chưa tự đăng nhập được. Hãy đăng nhập ở khung bên trên.", false);
           if ($("loginName")) $("loginName").value = name;

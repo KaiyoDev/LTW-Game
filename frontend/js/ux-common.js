@@ -1109,12 +1109,53 @@
       writeJson(ak, snap);
     }
 
+    var chapFile = chap === 1 ? "game.html" : ("game" + chap + ".html");
+    var authHref = "auth.html?next=" + encodeURIComponent(chapFile);
+
+    /* Nút Đăng nhập ngay trên thanh topbar khi đang chơi khách (lưu ngay tiến trình trước khi chuyển) */
+    if(!ownerAcc){
+      var topActions = document.querySelector(".top-actions, .bar-actions, .topbar .actions") || ($("btnSave") && $("btnSave").parentElement);
+      if(topActions && !$("btnGuestLogin")){
+        var gl = document.createElement("a");
+        gl.id = "btnGuestLogin";
+        gl.className = "tbtn";
+        gl.href = authHref;
+        gl.textContent = "Đăng nhập";
+        gl.style.borderColor = "rgba(224,67,56,.85)";
+        gl.style.background = "rgba(224,67,56,.22)";
+        gl.style.color = "#ffffff";
+        gl.style.fontWeight = "800";
+        gl.addEventListener("click", function(){
+          doAutoSave();
+          try { if(chap === 1) sessionStorage.setItem("qd_resume_guest_ch1", "1"); } catch(e){}
+        });
+        topActions.appendChild(gl);
+      }
+    }
+
     /* Tự động khôi phục:
        - Khách ở Chương 1: tự khôi phục bản chơi thử riêng (qd_autosave_guest_ch_1), KHÔNG đọc bản lưu của tài khoản khác.
-       - Tài khoản đã đăng nhập: khôi phục bản lưu riêng của tài khoản; nếu chưa có mà phát hiện bản chơi thử của khách ở Chương 1 -> cho phép chọn chơi tiếp phần chơi thử đó. */
+       - Tài khoản đã đăng nhập:
+         + Nếu vừa bấm "Đăng nhập" trong lúc chơi thử Chương 1 (qd_resume_guest_ch1=1): chuyển thẳng tiến trình đang chơi dở sang tài khoản luôn!
+         + Ngược lại: khôi phục bản lưu riêng của tài khoản; nếu chưa có mà có bản chơi thử của khách -> hỏi tiếp tục hay chơi mới. */
     var isFresh = false;
-    try { isFresh = sessionStorage.getItem(FRESH_KEY) === "1"; sessionStorage.removeItem(FRESH_KEY); } catch(e){}
+    var resumeGuestNow = false;
+    try {
+      isFresh = sessionStorage.getItem(FRESH_KEY) === "1";
+      sessionStorage.removeItem(FRESH_KEY);
+      resumeGuestNow = sessionStorage.getItem("qd_resume_guest_ch1") === "1";
+      sessionStorage.removeItem("qd_resume_guest_ch1");
+    } catch(e){}
     if(!isFresh && typeof window.QD_RESTORE === "function"){
+      var guestSnapImmediate = (ownerAcc && GUEST_AUTO_KEY && resumeGuestNow) ? readJson(GUEST_AUTO_KEY) : null;
+      if(guestSnapImmediate && guestSnapImmediate.state && !guestSnapImmediate.state.ended){
+        var claimedNow = Object.assign({}, guestSnapImmediate, { maLuu: null, guest: false });
+        if(window.QD_RESTORE(claimedNow)){
+          writeJson(autoKey(), claimedNow);
+          delKey(GUEST_AUTO_KEY);
+          showToast("Đã đăng nhập và tiếp tục đúng tiến trình bạn đang chơi dở!");
+        }
+      } else {
       var curAuto = readJson(autoKey());
       if(curAuto && curAuto.state && !curAuto.state.ended){
         if(window.QD_RESTORE(curAuto)){
@@ -1152,6 +1193,7 @@
             };
           }
         }
+      }
       }
     }
 
@@ -1194,10 +1236,12 @@
           '<h2>Cần đăng nhập để lưu game</h2>' +
           '<p class="sub">Chế độ khách chỉ dùng để chơi thử và không lưu tiến trình trên trình duyệt. Hãy đăng nhập hoặc tạo tài khoản để sử dụng tự động lưu, 3 ô lưu riêng và đồng bộ tiến trình.</p>' +
           '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">' +
-            '<a class="btn small" href="auth.html">Đăng nhập / Đăng ký</a>' +
+            '<a class="btn small" id="btnModalGuestLogin" href="' + authHref + '">Đăng nhập / Đăng ký</a>' +
             '<button class="btn ghost small" type="button" data-close>Tiếp tục chơi thử</button>' +
           '</div>';
         ov.classList.add("open");
+        var mlBtn = $("btnModalGuestLogin");
+        if(mlBtn) mlBtn.addEventListener("click", function(){ doAutoSave(); try { if(chap === 1) sessionStorage.setItem("qd_resume_guest_ch1", "1"); } catch(e){} });
         card.querySelectorAll("[data-close]").forEach(function(b){ b.onclick = function(){ ov.classList.remove("open"); }; });
         return;
       }
@@ -1373,7 +1417,7 @@
           '<h2 class="brief-title">Đăng nhập để tiếp tục điều tra Chương ' + chap + '</h2>' +
           '<p class="brief-body">Chế độ khách chỉ mở miễn phí <b>Chương 1</b> để trải nghiệm. Hãy đăng nhập hoặc tạo tài khoản miễn phí để mở khóa trọn bộ <b>Chương 2 đến Chương 6</b>, tự động lưu tiến trình riêng và ghi danh Bảng xếp hạng.</p>' +
           '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">' +
-            '<a class="btn small" href="auth.html">Đăng nhập / Đăng ký →</a>' +
+            '<a class="btn small" href="auth.html?next=' + encodeURIComponent(chap === 1 ? "game.html" : ("game" + chap + ".html")) + '">Đăng nhập / Đăng ký →</a>' +
             '<a class="btn ghost small" href="game.html">Chơi thử Chương 1</a>' +
             '<a class="btn ghost small" href="index.html">Về trang chủ</a>' +
           '</div>' +
