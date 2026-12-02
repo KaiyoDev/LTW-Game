@@ -993,11 +993,6 @@
       say("Ống nhựa hẹp đã trống, bạn đã lấy lại chiếc Vít nắp ống thông gió.");
       return;
     }
-    if(!S.p35Done){
-      say("Chưa thể lên kế hoạch kéo vít khi chưa nghe cuộn băng (Câu 3.5). Hãy quay lại Bàn sửa chữa nghe cuộn băng trước.");
-      toast("Cần Câu 3.5 (Cuộn băng cân) trước!");
-      return;
-    }
     if(selected !== "magnetline"){
       if(has("magnet") && has("string")){
         combineMagnetString();
@@ -1209,11 +1204,6 @@
     if(!S.p37Done){
       say("Ống thông gió nằm cao quá tầm tay nửa mét! Hãy xếp 4 thùng đồ cũ dưới sàn thành bậc thang trước.");
       toast("Xếp 4 thùng đồ cũ trước (Câu 3.7)!");
-      return;
-    }
-    if(!S.p34Done || !S.p35Done){
-      say("An chưa hiểu rõ mạch radio và chưa nghe cuộn băng. Hãy hoàn thành Câu 3.4 (Tụ điện) và Câu 3.5 (Cuộn băng cân) trước.");
-      toast("Cần Câu 3.4 và 3.5 trước!");
       return;
     }
     if(!has("driver") || !has("screw")){
